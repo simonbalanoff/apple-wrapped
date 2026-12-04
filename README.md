@@ -54,9 +54,7 @@ The build is a portable static app in `site/dist/`; preview uses http://localhos
 
 ```sh
 npm run check
-npm run check:product
-npm run test:product
-npm run test:extension
+npm test
 ```
 
 The React tests compile the real JSX with Vite and render both the landing page and imported recap. Companion tests cover origin/tab/nonce isolation, cancellation, acknowledgment, and recovery. The verified captured Replay data normalizes to 11 months, 100 named songs, 20 artists, and the reported 97-day streak. The complete new cross-tab browser flow still requires a signed-in browser run.
@@ -68,13 +66,3 @@ The companion reads the named Apple Music session cookie and Apple's existing we
 Available summaries include annual totals, released monthly totals/winners, top-song play counts and peak months, artist/album/genre/playlist stats, streaks, and milestones. They are not a complete individual playback log. Genres and artist credits can overlap. Missing months aren't assumed to be zero, and annual/monthly totals are preserved independently. Apple can change these private interfaces. Apple Wrapped is independent of Apple.
 
 Real downloaded exports, `.env`, private `.p8` keys, build output, and generated ZIPs are ignored by Git. No personal export is bundled into sample mode.
-
-## Export inspection
-
-To inspect a downloaded Apple privacy CSV/ZIP locally:
-
-```sh
-python3 scripts/inspect_export.py data/apple-export/
-```
-
-Extension diagnostics remain for research; the production companion uses the direct local handoff.

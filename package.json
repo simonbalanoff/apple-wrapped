@@ -8,11 +8,8 @@
     "build": "node scripts/build-product.mjs && vite build",
     "preview": "vite preview",
     "prepare:companion": "node scripts/build-product.mjs",
-    "build:product": "npm run build",
-    "check": "npm run check:product && node --check extension/bootstrap.js && node --check extension/popup.js && node --check extension/inspect.js && node --check extension/fast-data.js",
-    "check:product": "node --check extension/background.js && node --check extension/import-service.js && node --check extension/replay-model.js && node --check extension/site-bridge.js && node --check extension/replay-agent.js && node --check extension/companion.js && node --check site/src/useReplay.js && node --check site/src/share.js && node --check scripts/build-product.mjs",
-    "test:extension": "node --test extension/*.test.js",
-    "test:product": "node --test extension/import-service.test.js extension/replay-model.test.js site/game.test.js site/react.test.js"
+    "check": "node --check extension/background.js && node --check extension/import-service.js && node --check extension/replay-model.js && node --check extension/site-bridge.js && node --check extension/replay-agent.js && node --check extension/companion.js && node --check site/src/useReplay.js && node --check site/src/share.js && node --check scripts/build-product.mjs && node --check extension/fast-data.js",
+    "test": "node --test extension/*.test.js site/*.test.js"
   },
   "engines": {
     "node": ">=22.12"
