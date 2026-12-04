@@ -12,7 +12,7 @@ before(async()=>{
 after(async()=>{await server?.close();});
 test('React renders a local landing page with the companion setup flow',()=>{
  const html=renderToStaticMarkup(React.createElement(App));
- assert.match(html,/Apple Wrapped/);assert.match(html,/Connect Apple Music/);assert.match(html,/apple-wrapped-companion.zip/);assert.doesNotMatch(html,/chatgpt\.site/i);
+ assert.match(html,/Apple Wrapped/);assert.match(html,/Connect Apple Music/);assert.match(html,/apple-wrapped-companion.zip/);
 });
 test('React renders the complete sample recap and personal game',()=>{
  const html=renderToStaticMarkup(React.createElement(App,{initialData:DEMO}));

@@ -11,4 +11,4 @@ The React + Vite app runs at http://localhost:3000. Components live in `src/App.
 
 `npm run build` creates the portable static build in `site/dist/`. `npm run preview` serves that build locally on port 3000. `npm run prepare:companion` regenerates the companion ZIP in `site/public/` using Node only.
 
-There is no OpenAI/Sites hosting configuration. The companion allows only the local app's origin and communicates directly with Apple for authentication and data retrieval. No API keys are required for the main app.
+The companion allows only the local app's origin and communicates directly with Apple for authentication and data retrieval. No API keys are required for the main app.

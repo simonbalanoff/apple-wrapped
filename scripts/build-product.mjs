@@ -1,6 +1,6 @@
 // Package the local Chrome companion using Node only. No hosted service or
 // external archiver is involved. This writes a standard deflated ZIP archive.
-import {readFile,writeFile,mkdir,rm} from 'node:fs/promises';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {deflateRawSync} from 'node:zlib';
 const root=new URL('../',import.meta.url);
 const files=['manifest.json','config.js','background.js','import-service.js','fast-data.js','replay-model.js','site-bridge.js','replay-agent.js','companion.html','companion.js'];
@@ -15,6 +15,4 @@ for(const file of files){
 const directory=Buffer.concat(central),end=Buffer.alloc(22);end.writeUInt32LE(0x06054b50,0);end.writeUInt16LE(files.length,8);end.writeUInt16LE(files.length,10);end.writeUInt32LE(directory.length,12);end.writeUInt32LE(offset,16);
 await mkdir(new URL('site/public',root),{recursive:true});
 await writeFile(new URL('site/public/apple-wrapped-companion.zip',root),Buffer.concat([...local,directory,end]));
-// Remove the obsolete generated hosted copy. The extension folder is canonical.
-await rm(new URL('site/companion',root),{recursive:true,force:true});
 console.log('Packaged Apple Wrapped local companion (10 production files).');
