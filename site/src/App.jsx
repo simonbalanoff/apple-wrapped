@@ -1,46 +1,108 @@
-import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {deriveStories} from '../../extension/replay-model.js';
-import {useReplay} from './useReplay.js';
-import {makeMystery} from './game.js';
-import {saveLineup} from './share.js';
-const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
-const format=value=>Number.isFinite(value)?new Intl.NumberFormat('en-US').format(value):'—';
-const date=value=>{const parsed=new Date(value?.slice(0,10)+'T12:00:00Z');return Number.isFinite(parsed.getTime())?parsed.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'}):'—';};
-function Wordmark(){return <a className="wordmark" href="#" aria-label="Apple Wrapped home">Apple Wrapped<span>.</span></a>;}
-function Modal({open,onClose,children}){const ref=useRef(null);useEffect(()=>{const dialog=ref.current;if(open&&!dialog.open)dialog.showModal();else if(!open&&dialog.open)dialog.close();},[open]);return <dialog ref={ref} onCancel={onClose}><button className="dialog-close" aria-label="Close" onClick={onClose}>×</button>{children}</dialog>;}
-function Landing({connect,sample}){return <section className="landing">
- <div className="hero-copy"><span className="eyebrow">APPLE MUSIC. A LITTLE MORE YOU.</span><h1>A YEAR<br/>WORTH<br/><em>REPLAYING.</em></h1><p className="intro">The obsessions. The unexpected turns. The songs that became a personality trait. Meet your year in music, remixed.</p><div className="hero-actions"><button className="primary" onClick={connect}>Connect Apple Music</button><button className="sample-button" onClick={sample}>Take a peek with sample data</button></div><p className="privacy-line"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 4 4.5v5c0 4 6 7.5 6 7.5s6-3.5 6-7.5v-5Z" fill="none" stroke="currentColor" strokeWidth="1.5"/><path d="m7 9 2 2 4-4" fill="none" stroke="currentColor" strokeWidth="1.5"/></svg>Sign in with Apple. Your stats stay in this browser.</p></div>
- <div className="hero-art" aria-label="A preview of your personal music recap"><div className="poster poster-back"><span>THE SOUNDTRACK<br/>WAS PERSONAL.</span><div className="poster-ring"/></div><div className="poster poster-front"><div className="poster-top"><span>APPLE WRAPPED ORIGINAL</span><span>VOL. 26</span></div><div className="poster-title">YOUR<br/><i>APPLE<br/>WRAPPED.</i></div><div className="record"><div className="record-label"><span>ON REPEAT</span><strong>26</strong><span>ALL YEAR LONG</span></div></div><div className="poster-bottom"><span>EVERY OBSESSION HAS A STORY.</span><span>PRESS PLAY ON YOURS.</span></div></div><div className="sticker">GOOD TASTE.<br/>GREAT STORIES.</div></div>
- <div className="landing-foot"><span>A FEW THINGS YOUR TOP FIVE WON’T TELL YOU</span><div><span>Your plot twists</span><span>Your longest streak</span><span>Your music mystery</span></div></div>
- </section>;}
-function Connecting({phase,error,cancel,retry}){const collecting=phase==='collecting';return <section className="connecting"><span className="eyebrow">LET’S GET YOUR SOUNDTRACK</span><div className="connection-record" aria-hidden="true"/><h1>{collecting?<>Your story is<br/>coming together.</>:<>A quick stop<br/>at Apple.</>}</h1><p>{collecting?'Collecting your released Replay summaries. We’ll return here automatically.':'Sign in on the Apple Music tab if asked. We’ll bring you back here when your Replay is ready.'}</p><ol className="steps"><li className="current">Connect with Apple</li><li className={collecting?'current':''}>Bring in your Replay</li><li>Meet your Apple Wrapped</li></ol>{error&&<><p role="alert" id="import-error">{error}</p><button className="primary" onClick={retry}>Try connecting again</button></>}<button className="text-button" onClick={cancel}>Cancel import</button></section>;}
-function Cover({item,secondary=false}){const [failed,setFailed]=useState(false);const art=item?.artwork;useEffect(()=>setFailed(false),[art]);let safe=false;try{const u=new URL(art);safe=u.protocol==='https:'&&/(^|\.)mzstatic\.com$/.test(u.hostname);}catch{}
- return safe&&!failed?<img className={`cover ${secondary?'secondary-cover':''}`} src={art} alt={item.name||'Album artwork'} loading="lazy" onError={()=>setFailed(true)}/>:<div className={`cover art-placeholder ${secondary?'secondary-cover':''}`} style={{background:['#c3a2fb','#ff8157','#d6fa52','#91b9e6'][(item?.name||'').length%4]}}>{(item?.name||'♪').split(/\s/).slice(0,2).map(word=>word[0]).join('')}</div>;
-}
-function Chapters({data}){const [active,setActive]=useState(data.months[0]?.month);const month=data.months.find(item=>item.month===active)||data.months[0];return <section className="chapter-section" id="chapters"><div className="section-title"><div><span className="eyebrow">THE PLOT THICKENS</span><h2>Your year had chapters.</h2></div><p>Every month, a different main character.<br/>Pick a chapter to hear its story.</p></div><div className="month-tabs" role="tablist" aria-label="Your music months">{data.months.map((item,index)=><button key={item.month} id={`month-${item.month}`} role="tab" aria-controls="chapter-panel" aria-selected={item.month===month?.month} tabIndex={item.month===month?.month?0:-1} className="month-tab" onClick={()=>setActive(item.month)} onKeyDown={event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?data.months.length-1:(index+(event.key==='ArrowRight'?1:-1)+data.months.length)%data.months.length;setActive(data.months[next].month);document.getElementById(`month-${data.months[next].month}`)?.focus();}}>{MONTHS[item.month-1].slice(0,3)}</button>)}</div><div className="chapter-card" id="chapter-panel" role="tabpanel" aria-labelledby={month?`month-${month.month}`:undefined}>{month?<><div className="chapter-art"><Cover item={month.topAlbum}/><Cover item={month.topSong} secondary/></div><div className="chapter-copy"><span className="eyebrow">{MONTHS[month.month-1].toUpperCase()} {data.year}</span><h3>{month.topArtist?.name?`${month.topArtist.name} had the floor.`:'Your soundtrack took shape.'}</h3><p>{month.topSong?.name?`The song at the center of it: ${month.topSong.name}.`:'A chapter worth coming back to.'}</p><div className="chapter-meta">{[['minutes',month.minutes],['songs',month.songs],['artists',month.artists]].map(([label,value])=><div key={label}><strong>{format(value)}</strong><span>{label}</span></div>)}</div></div></>:<p>Monthly summaries aren’t available yet. Your annual story is still here.</p>}</div></section>;}
-function Mystery({data}){const [round,setRound]=useState(1),[game,setGame]=useState(()=>makeMystery(data));const [picked,setPicked]=useState([]);const won=game&&picked.includes(game.answer.id);const done=won||picked.length>=3;
- const deal=()=>{setGame(previous=>makeMystery(data,previous?.answer.id));setPicked([]);setRound(value=>value+1);};
- const hint=!game?'We need at least four named songs with play counts.':picked.length===0?`It placed #${game.answer.rank} in your returned top-song list. Make your first guess.`:picked.length===1?`A clue: it’s by ${game.answer.artist}.`:game.answer.peakMonth?`Its biggest month was ${MONTHS[game.answer.peakMonth-1]}.`:'Trust your soundtrack.';
- return <section className="mystery-section"><div className="game-copy"><span className="eyebrow">YOU THINK YOU KNOW YOURSELF?</span><h2>Your music.<br/>Your <em>mystery.</em></h2><p>A song from your top list. Four choices. The clues are all yours.</p><button className="text-button" onClick={deal}>Deal another mystery</button></div><div className="game-card"><span className="eyebrow">YOUR PERSONAL MYSTERY · ROUND {round}</span><h3>{game?`You played this song ${format(game.answer.plays)} times. Which one was it?`:'Your mystery is still warming up.'}</h3><p>{hint}</p><div>{game?.choices.map(song=><button key={song.id} className={`game-answer ${done&&song.id===game.answer.id?'correct':picked.includes(song.id)?'wrong':''}`} disabled={done||picked.includes(song.id)} onClick={()=>setPicked(previous=>[...previous,song.id])}>{song.name}</button>)}</div><p role="status" aria-live="polite" id="game-result">{won?`That’s the one. You solved it in ${picked.length} ${picked.length===1?'guess':'guesses'}.`:done&&game?`It was ${game.answer.name}. There’s always the next mystery.`:''}</p></div></section>;
-}
-function Recap({data,refresh,forget,notify}){const stories=useMemo(()=>deriveStories(data),[data]);const song=stories.topSong;const names=data.topArtists.filter(item=>item.name).slice(0,9).map(item=>item.name);return <section>
- <div className="recap-tools"><span className="eyebrow">YOUR {data.year} APPLE WRAPPED</span><div>{data.demo&&<span className="pill">SAMPLE DATA</span>}<button className="text-button" onClick={refresh}>Refresh my Replay</button><button className="text-button" onClick={forget}>Forget my data</button></div></div>
- <section className="recap-hero"><div><span className="eyebrow">YOUR YEAR HAD A SOUND.</span><h1>HERE’S<br/>THE <em>STORY.</em></h1><p>{stories.champions>1?`${stories.champions} different monthly headliners. A few unexpected turns. This one could only be yours.`:'Your favorites stayed close. Here’s the soundtrack you kept coming back to.'}</p></div><div className="minutes-block"><span>MINUTES IN YOUR WORLD</span><strong>{format(data.totals.minutes)}</strong><p>That’s {format(Math.round(data.totals.minutes/60))} hours with a soundtrack.</p><a href="#chapters" className="round-link">Explore your year</a></div></section>
- <div className="stat-strip">{['songs','artists','albums','genres'].map(label=><div className="stat-item" key={label}><strong>{format(data.totals[label])}</strong><span>{label} in your year</span></div>)}</div>
- <Chapters data={data}/>
- <section className="split-stories"><article className="story-card volume-card"><span className="eyebrow">A LITTLE PLOT TWIST</span><h2>{stories.ratio>1?`${MONTHS[stories.most.month-1]} turned it up.`:'Every month had its moment.'}</h2><div className="bar-chart" aria-label="Monthly listening minutes">{data.months.map(month=><div className={`bar ${month.month===stories.most?.month?'highlight':''}`} key={month.month} title={`${MONTHS[month.month-1]}: ${format(month.minutes)} minutes`}><div style={{height:Math.max(2,(month.minutes||0)/(stories.most?.minutes||1)*115)}}/><span>{MONTHS[month.month-1].slice(0,1)}</span></div>)}</div><p>{stories.ratio>1?`${format(stories.most.minutes)} minutes in ${MONTHS[stories.most.month-1]}. That’s ${stories.ratio}× your listening in ${MONTHS[stories.least.month-1]}. Same you. Different volume.`:'Monthly totals appear as Apple releases them.'}</p></article><article className="story-card streak-card"><span className="eyebrow">YOU KEPT SHOWING UP</span><div className="streak-visual" aria-hidden="true">{Array.from({length:65},(_,index)=><span key={index} className="streak-dot"/>)}</div><h2>{data.streak?`${data.streak.days} days.`:'On repeat.'}</h2><p>{data.streak?`Your longest listening streak ran ${date(data.streak.start)}–${date(data.streak.end)}. One day after another, you kept the soundtrack going.`:'Apple hasn’t returned a listening streak for this year.'}</p></article></section>
- <section className="obsession-section"><div className="section-title"><div><span className="eyebrow">THE ONE YOU COULDN’T LEAVE ALONE</span><h2>Some songs just stick.</h2></div><p>Your favorite, with the receipts.</p></div><div className="obsession-card">{song?<><Cover item={song}/><div><h3>{song.name}</h3><p className="artist-name">{song.artist}</p><div className="obsession-count">{format(song.plays)}<span> plays this year</span></div><div className="timeline">{[['First recorded this year',date(song.firstPlayed)],['Biggest month',song.peakMonth?MONTHS[song.peakMonth-1]:'Not returned'],['Last recorded this year',date(song.lastPlayed)]].map(([label,value])=><div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div></div></>:<p>Song counts haven’t arrived in this import yet.</p>}</div></section>
- <Mystery data={data}/>
- <section className="lineup-section"><div className="section-title"><div><span className="eyebrow">YOUR HEADLINERS, TOGETHER AT LAST</span><h2>A lineup only you could make.</h2></div><button className="secondary" onClick={async()=>{try{await saveLineup(data);notify('Your lineup is ready to save and share.');}catch(error){notify(error.message);}}}>Save my lineup</button></div><div className="lineup-poster"><span className="eyebrow">APPLE WRAPPED PRESENTS</span><h2>YOUR {data.year}<br/>APPLE<br/>WRAPPED</h2><div className="lineup-artists">{names[0]&&<span className="headliner">{names[0]}</span>}<span>{names.slice(1,4).join(' · ')}</span><span className="smaller">{names.slice(4).join(' · ')}</span></div><div className="lineup-footer"><span>{format(data.totals.minutes)} MINUTES · {format(data.totals.artists)} ARTISTS</span><span>YOUR YEAR. YOUR FESTIVAL.</span></div></div></section>
- <details className="data-note"><summary>About your data</summary><p>{data.demo?'You’re viewing fictional sample data. Connect Apple Music for your own story.':`Imported ${new Date(data.importedAt).toLocaleDateString()}. ${data.coverage.monthsReturned} released monthly summaries, ${data.topSongs.length} returned top songs. ${data.coverage.monthlyNext?'Additional monthly pages remain; this import is partial. ':''}Missing months are not counted as zero. Annual and monthly totals are preserved independently.`}</p><p>Built from Apple’s Replay summaries, not individual playback events. Artist and genre credits may overlap. Apple Wrapped is an independent project, not affiliated with Apple.</p></details>
- </section>;}
-export default function App({initialData=null}){
- const replay=useReplay(initialData);const [modal,setModal]=useState(null),awaitingInstall=useRef(false);
- const connect=()=>{if(!replay.connect()){awaitingInstall.current=true;setModal('setup');}};
- useEffect(()=>{if(replay.connected&&awaitingInstall.current){awaitingInstall.current=false;setModal(null);replay.connect();}},[replay.connected,replay.connect]);
- const closeModal=()=>{awaitingInstall.current=false;setModal(null);};
- return <><header className="nav"><Wordmark/><div className="nav-right"><span className={`companion-status ${replay.connected?'connected':''}`}>{replay.connected?'Companion connected':'Local Chrome companion'}</span><button className="text-button" onClick={()=>setModal('info')}>How it works</button></div></header><main>{replay.phase!=='idle'?<Connecting phase={replay.phase} error={replay.error} cancel={replay.cancel} retry={connect}/>:replay.data?<Recap key={`${replay.data.importedAt}-${replay.data.demo}`} data={replay.data} refresh={connect} forget={replay.forget} notify={replay.notify}/>:<Landing connect={connect} sample={replay.sample}/>}</main><footer className="footer"><Wordmark/><span>A little more than your top five.</span><button className="text-button" onClick={()=>setModal('info')}>Your data, explained</button></footer>
- <Modal open={modal==='setup'} onClose={closeModal}><span className="eyebrow">ONE SMALL COMPANION</span><h2>Make the connection.</h2><p>Apple Wrapped’s Chrome companion brings your Replay straight to this local app. Once it’s installed, imports happen automatically.</p><ol><li><a className="inline-link" href="/apple-wrapped-companion.zip" download>Download the companion</a> and unzip it.</li><li>Open <code>chrome://extensions</code>, enable <strong>Developer mode</strong>, and choose <strong>Load unpacked</strong>.</li><li>Select the unzipped folder containing <code>manifest.json</code>, or reload the existing extension from this repo.</li></ol><p className="muted">Desktop Chrome and Edge. No Apple developer account or API keys needed.</p><button className="primary" onClick={replay.check}>Check connection</button></Modal>
- <Modal open={modal==='info'} onClose={closeModal}><span className="eyebrow">KEEP THE GOOD STUFF PERSONAL</span><h2>Your stats.<br/>Your computer.</h2><p>Apple Wrapped is a local React app. The companion opens Apple Music so you can sign in directly with Apple, retrieves the released summaries, and returns you here.</p><p>Apple cookies and tokens stay in the companion and Apple page. Only normalized listening stats reach this app. Your recap is saved in this browser until you choose “Forget my data.”</p><p>Sample mode is fictional. Apple’s private endpoints can change and may occasionally require a companion update.</p></Modal>
- <div id="toast" className={replay.notice?'visible':''} role="status" aria-live="polite">{replay.notice}</div></>;
+import { useState } from "react";
+import { useReplay } from "./useReplay.js";
+import Setup from "./components/Setup.jsx";
+import StoryPlayer from "./slideshow/StoryPlayer.jsx";
+import { canViewReplay } from "./slideshow/registry.js";
+
+export default function App({ initialData = null, initialView = "setup" }) {
+  const replay = useReplay(initialData);
+  const [view, setView] = useState(initialView);
+  const [showInfo, setShowInfo] = useState(false);
+  const ready = canViewReplay(replay.data);
+  const showingStory = view === "story" && ready && replay.phase === "idle";
+  const start = () => {
+    if (ready && !["waiting-for-apple", "collecting"].includes(replay.phase)) {
+      if (replay.phase === "error") replay.cancel();
+      replay.notify("");
+      setView("story");
+      window.scrollTo({ top: 0 });
+    }
+  };
+  const sample = () => {
+    replay.notify("");
+    replay.sample();
+    setView("story");
+  };
+  return (
+    <>
+      {showingStory ? (
+        <StoryPlayer
+          key={`${replay.data.importedAt}-${replay.data.demo}`}
+          data={replay.data}
+          onExit={() => {
+            if (replay.data.demo) replay.dismissSample();
+            setView("setup");
+          }}
+          notify={replay.notify}
+        />
+      ) : (
+        <>
+          <header className="nav">
+            <a className="wordmark" href="#">
+              Apple Wrapped<span>.</span>
+            </a>
+            <div className="nav-right">
+              <span
+                className={`companion-status ${replay.connected ? "connected" : ""}`}
+              >
+                {replay.connected
+                  ? "Companion connected"
+                  : "Local Chrome companion"}
+              </span>
+              <button
+                className="text-button"
+                aria-expanded={showInfo}
+                aria-controls="data-info"
+                onClick={() => setShowInfo((value) => !value)}
+              >
+                How it works
+              </button>
+            </div>
+          </header>
+          <Setup replay={replay} onStart={start} onSample={sample} />
+          <footer className="footer">
+            <span>YOUR YEAR. YOUR MUSIC. YOUR STORY.</span>
+            <p>Independent project. Not affiliated with Apple.</p>
+          </footer>
+          {showInfo && (
+            <section className="data-info" id="data-info">
+              <h2>Your stats. Your computer.</h2>
+              <p>
+                The companion opens Apple Music so you can sign in directly with
+                Apple. Cookies and tokens stay in the companion and Apple page.
+                Only normalized listening stats reach this app and are saved in
+                this browser until you choose “Forget my data.”
+              </p>
+              <p>
+                Stories use released Replay summaries, not a complete playback
+                log. Missing months aren’t counted as zero. Annual and monthly
+                totals are kept independently; artist and genre credits may
+                overlap. Apple’s private endpoints can change.
+              </p>
+              {ready && !replay.data.demo && (
+                <p>
+                  Imported{" "}
+                  {new Date(replay.data.importedAt).toLocaleDateString()}.{" "}
+                  {replay.data.coverage?.monthsReturned ??
+                    replay.data.months.length}{" "}
+                  released monthly summaries, {replay.data.topSongs.length}{" "}
+                  returned top songs.{" "}
+                  {replay.data.coverage?.monthlyNext
+                    ? "Additional monthly pages remain; this import is partial."
+                    : ""}
+                </p>
+              )}
+            </section>
+          )}
+        </>
+      )}
+      <div
+        className={`toast ${replay.notice ? "visible" : ""}`}
+        role="status"
+        aria-live="polite"
+      >
+        {replay.notice}
+      </div>
+    </>
+  );
 }

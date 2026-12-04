@@ -1,0 +1,35 @@
+.streak-art {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  transform: rotate(-12deg);
+  font-size: clamp(3rem, 6vw, 6.5rem);
+  line-height: 0.9;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+}
+
+.streak-flower {
+  font-size: clamp(15rem, 30vw, 33rem);
+  line-height: 0.95;
+  animation: flower-turn 30s linear infinite;
+}
+
+@keyframes flower-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 700px) {
+  .streak-art {
+    font-size: 2.5rem;
+    flex-direction: row;
+    justify-content: center;
+    transform: rotate(-8deg);
+    gap: 6px;
+  }
+  .streak-flower {
+    font-size: 8rem;
+  }
+}

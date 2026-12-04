@@ -1,0 +1,70 @@
+.year-art {
+  position: relative;
+  display: grid;
+  place-content: center;
+  isolation: isolate;
+  aspect-ratio: 1;
+}
+
+.year-art > strong {
+  font-size: clamp(10rem, 19vw, 21rem);
+  line-height: 0.71;
+  letter-spacing: -0.13em;
+  transform: rotate(-10deg);
+  margin-right: 0.1em;
+}
+
+.year-art > strong > i {
+  font-family: Georgia, serif;
+  font-weight: 400;
+}
+
+.year-orbit {
+  position: absolute;
+  width: 120%;
+  height: 65%;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  transform: rotate(-35deg);
+  top: 25%;
+  left: -12%;
+  z-index: -1;
+  box-shadow:
+    0 0 0 28px color-mix(in srgb, var(--ink) 5%, transparent),
+    0 0 0 55px color-mix(in srgb, var(--ink) 5%, transparent);
+  animation: orbit-float 8s ease-in-out infinite;
+}
+
+@media (max-width: 700px) {
+  .opening-layout {
+    grid-template-columns: 1.4fr 1fr;
+    gap: 0;
+    padding-top: 45px;
+    padding-bottom: 50px;
+    min-height: 0;
+  }
+  .opening-layout .slide-description {
+    font-size: 0.95rem;
+    max-width: 260px;
+  }
+  .year-art {
+    align-self: center;
+    margin-right: -90px;
+    margin-left: -10px;
+    opacity: 0.6;
+    z-index: 0;
+  }
+  .year-art > strong {
+    font-size: 12rem;
+  }
+  .year-orbit {
+    width: 130%;
+  }
+  .year-art .art-sticker {
+    bottom: -45px;
+    right: 65px;
+    width: 85px;
+    height: 85px;
+    font-size: 0.65rem;
+  }
+}

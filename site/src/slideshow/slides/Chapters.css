@@ -1,0 +1,126 @@
+.monthly-chart {
+  display: flex;
+  height: 270px;
+  gap: 7px;
+  align-items: stretch;
+}
+
+.month-bar {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.7rem;
+}
+
+.bar-track {
+  height: 230px;
+  display: flex;
+  align-items: flex-end;
+}
+
+.bar-track > span {
+  display: block;
+  width: 100%;
+  background: var(--ink);
+  opacity: 0.35;
+  border-radius: 40px 40px 4px 4px;
+  transition: opacity 0.25s;
+  animation: bar-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: bottom;
+}
+
+.selected .bar-track > span,
+.month-bar:hover .bar-track > span {
+  opacity: 1;
+}
+
+.month-detail {
+  margin-top: 26px;
+  border-top: 1px solid #192e4640;
+  padding-top: 22px;
+  min-height: 140px;
+}
+
+.month-detail h2 {
+  font-size: 2.4rem;
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.month-detail p {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+@keyframes bar-rise {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@media (max-width: 1050px) {
+  .monthly-chart {
+    gap: 4px;
+  }
+  .month-bar {
+    font-size: 0.65rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .monthly-chart {
+    height: 185px;
+    gap: 6px;
+  }
+  .bar-track {
+    height: 155px;
+  }
+  .month-bar {
+    font-size: 0.65rem;
+    gap: 10px;
+  }
+  .month-detail {
+    margin-top: 12px;
+    min-height: 100px;
+    padding-top: 18px;
+  }
+  .month-detail h2 {
+    font-size: 2rem;
+  }
+  .chapters-visual .small-note {
+    margin-top: 8px;
+  }
+  .chapter-layout .small-note {
+    font-size: 0.8rem;
+    margin-top: 14px;
+  }
+}
+
+@media (max-width: 700px) {
+  .monthly-chart {
+    height: 140px;
+  }
+  .bar-track {
+    height: 115px;
+  }
+  .month-detail {
+    margin-top: 10px;
+    min-height: 0;
+    padding-top: 12px;
+  }
+  .month-detail h2 {
+    font-size: 1.7rem;
+    margin: 8px 0;
+  }
+}

@@ -1,0 +1,98 @@
+.stat-unit {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  margin-bottom: 20px;
+}
+
+.mini-stats {
+  display: flex;
+  gap: 30px;
+  margin-top: 35px;
+  padding-top: 24px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+.mini-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mini-stats strong {
+  font-size: 1.8rem;
+  letter-spacing: -0.05em;
+}
+
+.mini-stats span {
+  font-size: 0.875rem;
+}
+
+.sound-wave {
+  height: 380px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transform: rotate(-12deg);
+  position: relative;
+}
+
+.sound-wave > span {
+  width: 100%;
+  height: var(--bar);
+  background: var(--ink);
+  border-radius: 40px;
+  animation: wave-bounce 2s ease-in-out var(--delay) infinite alternate;
+  transform-origin: center;
+}
+
+@keyframes wave-bounce {
+  to {
+    transform: scaleY(0.65);
+  }
+}
+
+@media (max-width: 1050px) {
+  .sound-wave {
+    height: 300px;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 700px) {
+  .minutes-layout {
+    gap: 25px;
+  }
+  .minutes-layout .sound-wave {
+    height: 100px;
+    width: 90%;
+    margin: 10px auto 0;
+    transform: rotate(-5deg);
+    gap: 6px;
+  }
+  .mini-stats {
+    margin-top: 22px;
+    padding-top: 18px;
+    gap: 25px;
+  }
+  .mini-stats strong {
+    font-size: 1.5rem;
+  }
+  .mini-stats span {
+    font-size: 0.8rem;
+  }
+  .stat-unit {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .minutes-layout .sound-wave {
+    height: 65px;
+    margin-top: 0;
+  }
+  .mini-stats {
+    margin-top: 18px;
+    padding-top: 16px;
+  }
+}

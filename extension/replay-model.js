@@ -78,6 +78,6 @@ export function deriveStories(data) {
   const lastThreeMinutes = lastThree.reduce((sum, month) => sum + month.minutes, 0);
   const shares = data.totals.minutes > 0 ? Math.round(lastThreeMinutes / data.totals.minutes * 100) : null;
   return { most, least, ratio: least?.minutes > 0 ? Math.round(most.minutes / least.minutes * 10) / 10 : null,
-    lastThree, lastThreeShare: shares, topSong: data.topSongs.find(song => song.name && song.plays !== null) || null,
+    lastThree, lastThreeShare: shares, topSong: data.topSongs.find(song => song.name && Number.isFinite(song.plays)) || null,
     champions: new Set(months.map(month => month.topArtist?.id || month.topArtist?.name).filter(Boolean)).size };
 }
