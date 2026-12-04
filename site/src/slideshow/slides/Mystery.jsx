@@ -18,11 +18,11 @@ export default function Mystery({ data }) {
   return (
     <div className="slide-layout">
       <div className="slide-copy">
-        <p className="eyebrow">A QUICK PLOT TWIST</p>
+        <p className="eyebrow">A little music memory</p>
         <h1 id="slide-heading" tabIndex={-1}>
-          Know your
+          Remember
           <br />
-          <em>own taste?</em>
+          this one?
         </h1>
         <p className="slide-description">
           One of your top songs.
@@ -31,12 +31,9 @@ export default function Mystery({ data }) {
           <br />
           The clues are all yours.
         </p>
-        <div className="mystery-symbol" aria-hidden="true">
-          ?
-        </div>
       </div>
       <div className="mystery-card">
-        <span className="eyebrow">YOUR PERSONAL MUSIC MYSTERY</span>
+        <span className="eyebrow">Your music mystery</span>
         <h2>You played this song {format(game.answer.plays)} times.</h2>
         <p>{hint}</p>
         <div className="game-options">

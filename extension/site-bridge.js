@@ -7,7 +7,11 @@
   const onPageMessage = async event => {
     const message = event.data;
     if (event.source !== window || event.origin !== location.origin || message?.channel !== channel || message.source !== 'website') return;
-    if (message.type === 'HELLO') { send({ type: 'READY', version: chrome.runtime.getManifest().version }); return; }
+    if (message.type === 'HELLO') {
+      try { send({ type: 'READY', version: chrome.runtime.getManifest().version }); }
+      catch { send({ type: 'UNAVAILABLE' }); }
+      return;
+    }
     const actions = { START_IMPORT: 'APPLE_WRAPPED_START_IMPORT', RESUME_IMPORT: 'APPLE_WRAPPED_RESUME_IMPORT', ACK_IMPORT: 'APPLE_WRAPPED_ACK_IMPORT', CANCEL_IMPORT: 'APPLE_WRAPPED_CANCEL_IMPORT' };
     if (!actions[message.type] || !/^[a-f0-9]{32}$/.test(message.requestId || '')) return;
     try {

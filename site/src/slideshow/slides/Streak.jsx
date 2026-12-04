@@ -2,17 +2,17 @@ import "./Streak.css";
 import { date, format } from "../format.js";
 export default function Streak({ data }) {
   return (
-    <div className="slide-layout">
+    <div className="slide-layout streak-layout">
       <div className="slide-copy">
-        <p className="eyebrow">A LITTLE EVERY DAY BECAME A LOT</p>
+        <p className="eyebrow">Your longest listening streak</p>
         <h1 id="slide-heading" tabIndex={-1}>
-          You kept
+          Music was part
           <br />
-          <em>showing up.</em>
+          of every day.
         </h1>
         <div className="giant-stat">
           {format(data.streak.days)}
-          <span>days</span>
+          <span className="streak-days">days in a row</span>
         </div>
         <p className="slide-description">
           Your longest listening streak.
@@ -20,11 +20,6 @@ export default function Streak({ data }) {
           {date(data.streak.start)}–{date(data.streak.end)}.<br />
           One day after another, the music stayed.
         </p>
-      </div>
-      <div className="streak-art" aria-hidden="true">
-        <span>ON</span>
-        <span className="streak-flower">✳</span>
-        <span>REPEAT.</span>
       </div>
     </div>
   );

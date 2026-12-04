@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { useReplay } from "./useReplay.js";
 import Setup from "./components/Setup.jsx";
+import Settings from "./components/Settings.jsx";
+import FitViewport from "./components/FitViewport.jsx";
 import StoryPlayer from "./slideshow/StoryPlayer.jsx";
 import { canViewReplay } from "./slideshow/registry.js";
 
 export default function App({ initialData = null, initialView = "setup" }) {
   const replay = useReplay(initialData);
   const [view, setView] = useState(initialView);
-  const [showInfo, setShowInfo] = useState(false);
+  const [settings, setSettings] = useState(false);
   const ready = canViewReplay(replay.data);
   const showingStory = view === "story" && ready && replay.phase === "idle";
   const start = () => {
@@ -15,7 +17,6 @@ export default function App({ initialData = null, initialView = "setup" }) {
       if (replay.phase === "error") replay.cancel();
       replay.notify("");
       setView("story");
-      window.scrollTo({ top: 0 });
     }
   };
   const sample = () => {
@@ -29,72 +30,35 @@ export default function App({ initialData = null, initialView = "setup" }) {
         <StoryPlayer
           key={`${replay.data.importedAt}-${replay.data.demo}`}
           data={replay.data}
+          notify={replay.notify}
           onExit={() => {
             if (replay.data.demo) replay.dismissSample();
             setView("setup");
           }}
-          notify={replay.notify}
         />
       ) : (
-        <>
+        <div className="home-shell">
           <header className="nav">
             <a className="wordmark" href="#">
-              Apple Wrapped<span>.</span>
+              Apple Wrapped
             </a>
-            <div className="nav-right">
-              <span
-                className={`companion-status ${replay.connected ? "connected" : ""}`}
-              >
-                {replay.connected
-                  ? "Companion connected"
-                  : "Local Chrome companion"}
-              </span>
-              <button
-                className="text-button"
-                aria-expanded={showInfo}
-                aria-controls="data-info"
-                onClick={() => setShowInfo((value) => !value)}
-              >
-                How it works
-              </button>
-            </div>
+            <button className="text-button" onClick={() => setSettings(true)}>
+              Settings
+            </button>
           </header>
-          <Setup replay={replay} onStart={start} onSample={sample} />
+          <div className="home-stage">
+            <FitViewport>
+              <Setup replay={replay} onStart={start} onSample={sample} />
+            </FitViewport>
+          </div>
           <footer className="footer">
-            <span>YOUR YEAR. YOUR MUSIC. YOUR STORY.</span>
-            <p>Independent project. Not affiliated with Apple.</p>
+            <span>Your listening stats stay in this browser.</span>
+            <span>Not affiliated with Apple.</span>
           </footer>
-          {showInfo && (
-            <section className="data-info" id="data-info">
-              <h2>Your stats. Your computer.</h2>
-              <p>
-                The companion opens Apple Music so you can sign in directly with
-                Apple. Cookies and tokens stay in the companion and Apple page.
-                Only normalized listening stats reach this app and are saved in
-                this browser until you choose “Forget my data.”
-              </p>
-              <p>
-                Stories use released Replay summaries, not a complete playback
-                log. Missing months aren’t counted as zero. Annual and monthly
-                totals are kept independently; artist and genre credits may
-                overlap. Apple’s private endpoints can change.
-              </p>
-              {ready && !replay.data.demo && (
-                <p>
-                  Imported{" "}
-                  {new Date(replay.data.importedAt).toLocaleDateString()}.{" "}
-                  {replay.data.coverage?.monthsReturned ??
-                    replay.data.months.length}{" "}
-                  released monthly summaries, {replay.data.topSongs.length}{" "}
-                  returned top songs.{" "}
-                  {replay.data.coverage?.monthlyNext
-                    ? "Additional monthly pages remain; this import is partial."
-                    : ""}
-                </p>
-              )}
-            </section>
-          )}
-        </>
+        </div>
+      )}
+      {settings && (
+        <Settings replay={replay} onClose={() => setSettings(false)} />
       )}
       <div
         className={`toast ${replay.notice ? "visible" : ""}`}

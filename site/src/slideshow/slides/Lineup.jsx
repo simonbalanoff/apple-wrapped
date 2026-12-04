@@ -5,11 +5,11 @@ export default function Lineup({ data, notify }) {
   const artists = data.topArtists.filter((item) => item.name).slice(0, 9);
   return (
     <div className="lineup-layout">
-      <p className="eyebrow">APPLE WRAPPED PRESENTS · {data.year}</p>
+      <p className="eyebrow">Your Apple Wrapped · {data.year}</p>
       <h1 id="slide-heading" tabIndex={-1}>
         Your year.
         <br />
-        Your <em>festival.</em>
+        On repeat.
       </h1>
       {artists.length > 0 && (
         <div className="lineup-names">
@@ -29,11 +29,11 @@ export default function Lineup({ data, notify }) {
         </div>
       )}
       <p className="lineup-totals">
-        {format(data.totals.minutes)} MINUTES
+        {format(data.totals.minutes)} minutes
         {Number.isFinite(data.totals.artists)
-          ? ` · ${format(data.totals.artists)} ARTISTS`
+          ? ` · ${format(data.totals.artists)} artists`
           : ""}{" "}
-        · ALL YOU.
+        · Your year in music.
       </p>
       <button
         className="button dark-button"
@@ -48,7 +48,7 @@ export default function Lineup({ data, notify }) {
       >
         Save my lineup
       </button>
-      <p className="small-note">A little souvenir of your soundtrack.</p>
+      <p className="small-note">Keep a little of this year.</p>
     </div>
   );
 }

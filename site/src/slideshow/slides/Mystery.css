@@ -1,134 +1,87 @@
-.mystery-symbol {
-  font-family: Georgia, serif;
-  font-style: italic;
-  font-size: 9rem;
-  line-height: 0.8;
-  margin: 30px 0 0 25px;
-  opacity: 0.45;
-}
-
 .mystery-card {
-  background: #fff3df;
-  color: #3a1a24;
-  padding: 35px;
-  border-radius: 8px;
-  box-shadow: 12px 12px 0 #3a1a2428;
-  transform: rotate(2deg);
+  background: #ffffff15;
+  border: 1px solid #ffffff28;
+  backdrop-filter: blur(25px);
+  border-radius: 24px;
+  padding: 32px;
 }
-
-.mystery-card .eyebrow {
-  font-size: 0.7rem;
-}
-
 .mystery-card h2 {
-  font-size: 2rem;
-  line-height: 1.1;
-  letter-spacing: -0.05em;
-  margin: 20px 0;
+  font-size: 1.8rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  margin: 18px 0;
 }
-
 .mystery-card > p {
-  font-size: 1rem;
+  font-size: 0.95rem;
   line-height: 1.5;
+  opacity: 0.85;
 }
-
 .game-options {
-  margin: 20px 0;
+  margin: 24px 0;
+  display: grid;
+  gap: 9px;
 }
-
 .game-answer {
-  display: block;
   width: 100%;
-  background: transparent;
-  border: 1px solid #3a1a2440;
-  color: #3a1a24;
-  border-radius: 7px;
   padding: 14px 16px;
+  background: #ffffff0c;
+  color: #fff;
+  border: 1px solid #ffffff24;
+  border-radius: 12px;
   text-align: left;
-  margin-top: 10px;
-  font-size: 1rem;
+  font-size: 0.95rem;
+  transition: background 0.3s;
 }
-
 .game-answer:hover:not(:disabled) {
-  background: #f8dcc9;
+  background: #ffffff26;
 }
-
 .game-answer.correct {
-  background: #d9fb68;
-  border-color: #415023;
+  background: #b8e2d533;
+  border-color: #c2f5db99;
 }
-
 .game-answer.wrong {
-  background: #ffc6b8;
-  border-color: #a54736;
+  background: #e2b2bb22;
+  border-color: #efc6d15c;
 }
-
 .game-answer:disabled {
   opacity: 1;
 }
-
 .game-result {
-  min-height: 48px;
-  margin-bottom: 12px;
-  font-weight: 700;
+  min-height: 42px;
+  margin-bottom: 16px;
 }
-
-@media (max-width: 1050px) {
-  .mystery-card {
-    padding: 26px;
-  }
+.story-player .text-button {
+  border-bottom-color: #ffffff50;
+  font-size: 0.85rem;
 }
-
 @media (max-width: 700px) {
-  .mystery-symbol {
+  .slide-layout:has(.mystery-card) .slide-description {
     display: none;
   }
   .mystery-card {
-    padding: 25px;
-    transform: rotate(1deg);
-    margin-bottom: 10px;
+    padding: 22px;
+    border-radius: 20px;
   }
   .mystery-card h2 {
-    font-size: 1.7rem;
-  }
-}
-
-@media (max-width: 700px) {
-  .slide-layout:has(.mystery-card) .slide-copy h1 {
-    font-size: 2.5rem;
-  }
-  .mystery-symbol {
-    display: none;
-  }
-  .slide-layout:has(.mystery-card) .slide-copy > .slide-description {
-    display: none;
-  }
-  .mystery-card {
-    padding: 20px;
-    transform: none;
-    margin: 0;
-  }
-  .mystery-card h2 {
-    font-size: 1.5rem;
-    margin: 12px 0;
-  }
-  .mystery-card > p {
-    font-size: 0.875rem;
-  }
-  .game-options {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    font-size: 1.4rem;
     margin: 14px 0;
   }
+  .mystery-card > p {
+    font-size: 0.85rem;
+  }
+  .game-options {
+    grid-template-columns: 1fr 1fr;
+    margin: 16px 0;
+    gap: 8px;
+  }
   .game-answer {
-    margin: 0;
-    padding: 10px;
+    padding: 11px;
     min-height: 48px;
-    font-size: 0.875rem;
+    font-size: 0.8rem;
   }
   .game-result {
-    min-height: 40px;
-    margin-bottom: 8px;
+    min-height: 38px;
+    margin-bottom: 12px;
   }
 }

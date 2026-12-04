@@ -4,10 +4,9 @@ export default function Minutes({ data }) {
   return (
     <div className="slide-layout minutes-layout">
       <div className="slide-copy">
-        <p className="eyebrow">YOU MADE TIME FOR THE GOOD STUFF</p>
+        <p className="eyebrow">Your listening time</p>
         <h1 id="slide-heading" tabIndex={-1}>
-          Life had a<br />
-          <em>soundtrack.</em>
+          You made time for music.
         </h1>
         <div className="giant-stat">{format(data.totals.minutes)}</div>
         <p className="stat-unit">minutes with your music.</p>
@@ -25,17 +24,6 @@ export default function Minutes({ data }) {
               </div>
             ))}
         </div>
-      </div>
-      <div className="sound-wave" aria-hidden="true">
-        {Array.from({ length: 19 }, (_, i) => (
-          <span
-            key={i}
-            style={{
-              "--bar": `${20 + Math.sin(i * 0.8) ** 2 * 80}%`,
-              "--delay": `${i * -0.12}s`,
-            }}
-          />
-        ))}
       </div>
     </div>
   );

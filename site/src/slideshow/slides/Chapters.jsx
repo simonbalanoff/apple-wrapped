@@ -8,11 +8,11 @@ export default function Chapters({ data, stories }) {
   return (
     <div className="slide-layout chapter-layout">
       <div className="slide-copy">
-        <p className="eyebrow">SAME YOU. DIFFERENT VOLUME.</p>
+        <p className="eyebrow">Your listening, month by month</p>
         <h1 id="slide-heading" tabIndex={-1}>
           {MONTHS[stories.most.month - 1]}
           <br />
-          turned it <em>up.</em>
+          was your month.
         </h1>
         <p className="slide-description">
           <strong>{format(stories.most.minutes)} minutes.</strong> Your biggest
@@ -48,12 +48,12 @@ export default function Chapters({ data, stories }) {
         </div>
         <div className="month-detail" aria-live="polite">
           <span className="eyebrow">
-            {MONTHS[month.month - 1]} · {format(month.minutes)} MINUTES
+            {MONTHS[month.month - 1]} · {format(month.minutes)} minutes
           </span>
           <h2>{month.topArtist?.name || "Your own soundtrack."}</h2>
           {month.topSong?.name && <p>On repeat: {month.topSong.name}</p>}
         </div>
-        <p className="small-note">Tap a month to change the record.</p>
+        <p className="small-note">Choose a month to revisit it.</p>
       </div>
     </div>
   );

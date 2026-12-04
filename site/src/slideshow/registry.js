@@ -11,38 +11,38 @@ import Lineup from "./slides/Lineup.jsx";
 // Add a component here to add a page. Data-dependent pages declare their own gate.
 // Every component receives {data, stories, notify}; navigation stays in StoryPlayer.
 export const SLIDES = [
-  { id: "opening", label: "Your year", theme: "lime", component: Opening },
+  { id: "opening", label: "Your year", theme: "dawn", component: Opening },
   {
     id: "minutes",
     label: "Listening time",
-    theme: "purple",
+    theme: "lavender",
     component: Minutes,
   },
   {
     id: "song",
     label: "Your top song",
-    theme: "coral",
+    theme: "rose",
     component: TopSong,
     when: ({ stories }) => !!stories.topSong,
   },
   {
     id: "artists",
     label: "Your artists",
-    theme: "ink",
+    theme: "dusk",
     component: Artists,
     when: ({ data }) => data.topArtists.some((item) => item.name),
   },
   {
     id: "chapters",
     label: "Your months",
-    theme: "blue",
+    theme: "ocean",
     component: Chapters,
     when: ({ stories }) => !!stories.most,
   },
   {
     id: "streak",
     label: "Your streak",
-    theme: "pink",
+    theme: "blush",
     component: Streak,
     when: ({ data }) =>
       Number.isFinite(data.streak?.days) && data.streak.days > 0,
@@ -50,7 +50,7 @@ export const SLIDES = [
   {
     id: "mystery",
     label: "Music mystery",
-    theme: "coral",
+    theme: "rose",
     component: Mystery,
     interactive: true,
     when: ({ data }) =>
@@ -62,7 +62,7 @@ export const SLIDES = [
           .map((song) => `${song.name}|${song.artist}`),
       ).size >= 4,
   },
-  { id: "lineup", label: "Your lineup", theme: "lime", component: Lineup },
+  { id: "lineup", label: "Your lineup", theme: "dawn", component: Lineup },
 ];
 export const getSlides = (context) =>
   SLIDES.filter((slide) => !slide.when || slide.when(context));

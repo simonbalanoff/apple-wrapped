@@ -6,11 +6,11 @@ export default function TopSong({ stories }) {
   return (
     <div className="slide-layout">
       <div className="slide-copy">
-        <p className="eyebrow">THE ONE YOU COULDN’T LEAVE ALONE</p>
+        <p className="eyebrow">Your top song</p>
         <h1 id="slide-heading" tabIndex={-1}>
-          Again.
+          Always worth
           <br />
-          And <em>again.</em>
+          another listen.
         </h1>
         <h2 className="feature-name">{song.name}</h2>
         <p className="artist-credit">{song.artist}</p>
@@ -31,16 +31,10 @@ export default function TopSong({ stories }) {
         </dl>
       </div>
       <div className="record-art">
-        <div className="vinyl" aria-hidden="true" />
         <div className="record-sleeve">
           <Cover item={song} />
-          <span>YOUR MOST PLAYED SONG</span>
+          <span>Your most-played song</span>
         </div>
-        <span className="art-sticker">
-          REPEAT
-          <br />
-          OFFENDER
-        </span>
       </div>
     </div>
   );

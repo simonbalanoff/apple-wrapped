@@ -6,24 +6,20 @@ export default function Artists({ data }) {
   return (
     <div className="slide-layout">
       <div className="slide-copy">
-        <p className="eyebrow">YOU HAD YOUR PEOPLE</p>
+        <p className="eyebrow">Your top artists</p>
         <h1 id="slide-heading" tabIndex={-1}>
-          Your kind
+          The artists you
           <br />
-          of <em>company.</em>
+          came back to.
         </h1>
         <p className="slide-description">
-          {artists[0].name} led the cast.
+          {artists[0].name} was your most-listened-to artist.
           <br />
           These were your most-listened-to artists.
         </p>
         <div className="artist-medallion">
           <Cover item={artists[0]} />
-          <span>
-            YOUR
-            <br />
-            NUMBER ONE
-          </span>
+          <span>Your number one</span>
         </div>
       </div>
       <ol className="ranked-list">
@@ -38,9 +34,6 @@ export default function Artists({ data }) {
                 <p>{format(artist.minutes)} minutes</p>
               )}
             </div>
-            <span className="rank-star" aria-hidden="true">
-              ✳
-            </span>
           </li>
         ))}
       </ol>

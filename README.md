@@ -1,6 +1,6 @@
 # Apple Wrapped
 
-A local **React + Vite** app that turns your Apple Music Replay into an animated, colorful slideshow: listening time, favorite songs and artists, monthly plot twists, streaks, a personal guessing game, and a shareable lineup poster.
+A local **React + Vite** app that turns your Apple Music Replay into an animated slideshow with soft gradients: listening time, favorite songs and artists, monthly plot twists, streaks, a personal guessing game, and a shareable lineup poster.
 
 The app runs on your computer at **http://localhost:3000**. No hosted platform or cloud account is needed. Listening stats stay in your browser; Apple authentication stays with Apple and the companion.
 
@@ -63,7 +63,7 @@ Autoplay is optional and starts off. **Play automatically** advances every nine 
 {
   id: 'albums',
   label: 'Your albums',
-  theme: 'purple', // lime, purple, coral, ink, blue, or pink
+  theme: 'lavender', // dawn, lavender, rose, dusk, ocean, or blush
   component: Albums,
   when: ({data}) => data.topAlbums.some(album => album.name),
 }

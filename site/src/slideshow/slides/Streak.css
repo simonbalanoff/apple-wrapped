@@ -1,35 +1,20 @@
-.streak-art {
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  transform: rotate(-12deg);
-  font-size: clamp(3rem, 6vw, 6.5rem);
-  line-height: 0.9;
-  font-weight: 800;
-  letter-spacing: -0.06em;
+.slide-layout.streak-layout {
+  display: block;
+  text-align: center;
 }
-
-.streak-flower {
-  font-size: clamp(15rem, 30vw, 33rem);
-  line-height: 0.95;
-  animation: flower-turn 30s linear infinite;
+.streak-layout .slide-description {
+  margin: auto;
 }
-
-@keyframes flower-turn {
-  to {
-    transform: rotate(360deg);
-  }
+.streak-layout .giant-stat {
+  margin: 30px 0 25px;
 }
-
-@media (max-width: 700px) {
-  .streak-art {
-    font-size: 2.5rem;
-    flex-direction: row;
-    justify-content: center;
-    transform: rotate(-8deg);
-    gap: 6px;
-  }
-  .streak-flower {
-    font-size: 8rem;
-  }
+.streak-layout h1 {
+  font-size: clamp(2.3rem, 4.5vw, 4rem);
+}
+.giant-stat > .streak-days {
+  display: block;
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+  opacity: 0.8;
+  margin-top: 4px;
 }

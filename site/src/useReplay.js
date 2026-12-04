@@ -33,6 +33,9 @@ export function useReplay(initialData = null) {
     [error, setError] = useState(""),
     [notice, setNotice] = useState("");
   const pending = useRef(null);
+  const [checking, setChecking] = useState(true);
+  const probeRef = useRef(null);
+  const check = useCallback(() => probeRef.current?.(true), []);
   const clearPending = useCallback(() => {
     pending.current = null;
     try {
@@ -45,6 +48,19 @@ export function useReplay(initialData = null) {
       pending.current = saved;
       setPhase("waiting-for-apple");
     }
+    let deadline;
+    const probe = (showChecking = false) => {
+      clearTimeout(deadline);
+      if (showChecking) setChecking(true);
+      post("HELLO");
+      deadline = setTimeout(() => {
+        if (document.hidden) return;
+        connectedRef.current = false;
+        setConnected(false);
+        setChecking(false);
+      }, 2200);
+    };
+    probeRef.current = probe;
     const onMessage = (event) => {
       const message = event.data;
       if (
@@ -54,7 +70,16 @@ export function useReplay(initialData = null) {
         message.source !== "extension"
       )
         return;
+      if (message.type === "UNAVAILABLE") {
+        clearTimeout(deadline);
+        connectedRef.current = false;
+        setConnected(false);
+        setChecking(false);
+        return;
+      }
       if (message.type === "READY") {
+        clearTimeout(deadline);
+        setChecking(false);
         const first = !connectedRef.current;
         connectedRef.current = true;
         setConnected(true);
@@ -97,7 +122,7 @@ export function useReplay(initialData = null) {
           clearPending();
           setNotice(
             saved
-              ? "Your Apple Wrapped is ready. Welcome back."
+              ? "Your Replay has been imported."
               : "Your recap is ready, but browser storage is unavailable. It will not survive a refresh.",
           );
           window.scrollTo({ top: 0 });
@@ -108,18 +133,22 @@ export function useReplay(initialData = null) {
       }
     };
     window.addEventListener("message", onMessage);
-    post("HELLO");
-    let attempts = 0;
+    probe(true);
+    // Keep detecting the extension while this page is open, including after
+    // returning from Apple or re-enabling the extension.
     const timer = setInterval(() => {
-      if (connectedRef.current || attempts++ > 12) {
-        clearInterval(timer);
-        return;
-      }
-      post("HELLO");
-    }, 800);
+      if (!document.hidden) probe();
+    }, 5000);
+    const onVisible = () => {
+      if (!document.hidden) probe();
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
+      probeRef.current = null;
       window.removeEventListener("message", onMessage);
+      document.removeEventListener("visibilitychange", onVisible);
       clearInterval(timer);
+      clearTimeout(deadline);
     };
   }, [clearPending]);
   useEffect(() => {
@@ -175,6 +204,7 @@ export function useReplay(initialData = null) {
     dismissSample,
     data,
     connected,
+    checking,
     phase,
     error,
     notice,
@@ -183,6 +213,6 @@ export function useReplay(initialData = null) {
     forget,
     sample,
     notify: setNotice,
-    check: () => post("HELLO"),
+    check,
   };
 }

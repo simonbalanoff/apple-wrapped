@@ -1,147 +1,76 @@
 .record-art {
-  position: relative;
-  aspect-ratio: 1;
-  min-width: 0;
-}
-
-.record-sleeve {
-  position: absolute;
-  width: 82%;
-  left: 0;
-  top: 8%;
-  transform: rotate(-9deg);
-  box-shadow: 12px 12px 0 #3a1a2420;
-  background: var(--ink);
+  width: 100%;
+  max-width: 380px;
+  justify-self: center;
   padding: 14px;
-  color: var(--paper);
 }
-
+.record-sleeve {
+  width: 100%;
+}
 .record-sleeve .cover {
   aspect-ratio: 1;
   height: auto;
+  border-radius: 18px;
+  box-shadow: 0 30px 70px #33253b30;
 }
-
 .record-sleeve > span {
   display: block;
   text-align: center;
-  font-size: 0.65rem;
-  font-weight: 700;
-  padding: 14px 0 2px;
-  letter-spacing: 0.1em;
+  font-size: 0.8rem;
+  margin-top: 22px;
+  opacity: 0.7;
 }
-
-.record-art .art-sticker {
-  right: -3%;
-  bottom: -5%;
-  background: #d9fb68;
-  color: #26331f;
-}
-
-.vinyl {
-  width: 85%;
-  aspect-ratio: 1;
-  position: absolute;
-  right: -9%;
-  top: 0;
-  border-radius: 50%;
-  background: repeating-radial-gradient(#232621 0 3px, #444a39 4px 5px);
-  animation: spin 25s linear infinite;
-}
-
-.vinyl:after {
-  content: "";
-  position: absolute;
-  inset: 35%;
-  border-radius: 50%;
-  background: #c1a0f1;
-}
-
 .feature-name {
-  font-size: clamp(1.7rem, 3.2vw, 3.3rem);
-  line-height: 1.1;
-  letter-spacing: -0.045em;
+  font-size: clamp(1.8rem, 3vw, 3rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  margin: 30px 0 10px;
   overflow-wrap: anywhere;
-  margin: 32px 0 10px;
 }
-
 .artist-credit {
-  font-size: 1.2rem;
-  margin-bottom: 22px;
-  opacity: 0.8;
+  font-size: 1.1rem;
+  opacity: 0.7;
+  margin-bottom: 24px;
 }
-
 .song-receipt {
   display: flex;
-  gap: 30px;
-  margin: 28px 0 0;
-  border-top: 1px dashed var(--ink);
-  padding-top: 18px;
-  font-size: 0.875rem;
+  gap: 35px;
+  margin: 30px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid #ffffff25;
+  font-size: 0.85rem;
 }
-
 .song-receipt dt {
-  opacity: 0.8;
+  opacity: 0.65;
   margin-bottom: 8px;
 }
-
 .song-receipt dd {
   margin: 0;
-  font-weight: 700;
+  font-weight: 500;
 }
-
-@media (max-width: 1050px) {
-  .song-receipt {
-    gap: 20px;
-  }
-}
-
 @media (max-width: 700px) {
   .record-art {
-    width: 65%;
-    max-width: 270px;
-    margin: 8px auto 20px;
+    grid-row: 1;
+    width: 52%;
+    max-width: 200px;
+    padding: 0;
+  }
+  .record-sleeve > span {
+    display: none;
   }
   .feature-name {
-    font-size: 1.8rem;
-    margin-top: 25px;
+    font-size: 1.6rem;
+    margin-top: 16px;
   }
   .artist-credit {
     font-size: 1rem;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
   }
   .song-receipt {
+    font-size: 0.75rem;
+    gap: 24px;
     margin-top: 20px;
-    font-size: 0.8rem;
-  }
-  .record-sleeve {
-    padding: 10px;
-  }
-  .record-sleeve > span {
-    font-size: 0.55rem;
-    padding: 8px 0 0;
-  }
-}
-
-@media (max-width: 700px) {
-  .record-art {
-    width: 42%;
-    max-width: 160px;
-    margin: 8px auto 15px;
-  }
-  .feature-name {
-    margin-top: 16px;
-    font-size: 1.5rem;
-  }
-  .artist-credit {
-    margin-bottom: 12px;
-  }
-  .song-receipt {
-    margin-top: 14px;
-    padding-top: 12px;
-  }
-  .record-art .art-sticker {
-    width: 65px;
-    height: 65px;
-    font-size: 0.6rem;
+    padding-top: 14px;
   }
 }
