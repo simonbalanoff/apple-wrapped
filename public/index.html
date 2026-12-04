@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apple Music API lab</title>
+<style>
+body{font:16px system-ui;max-width:1050px;margin:50px auto;padding:0 24px;background:#111217;color:#eee}h1{font-size:36px}p{line-height:1.6;color:#bfc1cc}button{padding:12px 18px;margin:0 8px 12px 0;border:0;border-radius:8px;background:#fc4668;color:white;font:inherit;cursor:pointer}button:disabled{opacity:.4;cursor:default}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#090a0d;padding:18px;border-radius:8px;max-height:500px;overflow:auto;font-size:13px}article{border-top:1px solid #343640;padding:16px 0}code{color:#ffa3b4}summary{cursor:pointer}#status{white-space:pre-wrap}
+</style>
+<h1>What does Apple actually give us?</h1>
+<p>Test whether a normal website login can retrieve the detailed Replay stats. Connect Apple Music, then run the website login test. No extension or Replay website session is used. The test sends your MusicKit token to this local server for requests directly to Apple; it does not store or log it.</p>
+<button id="connect" disabled>Connect Apple Music</button>
+<label>Replay year <input id="year" type="number" min="2000" max="2100" value="2026"></label>
+<button id="login-test" disabled>Test website login → detailed Replay</button>
+<button id="run" disabled>Run original public API probes</button>
+<button id="download" disabled>Download results</button>
+<button id="disconnect" disabled>Disconnect & clear</button>
+<p id="status" role="status">Loading MusicKit…</p>
+<section id="login-results" aria-live="polite"></section>
+<p>Each probe fetches one response page. This checks available fields, not your complete history. Downloads contain personal listening data; keep them private.</p>
+<section id="results"></section>
+<script src="/lab.js"></script>
+<script src="https://js-cdn.music.apple.com/musickit/v3/musickit.js" async onerror="document.getElementById('status').textContent='Could not load MusicKit from Apple. Check your connection and reload.'"></script>
+</html>

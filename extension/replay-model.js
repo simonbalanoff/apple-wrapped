@@ -1,0 +1,83 @@
+const number = value => Number.isFinite(value) && value >= 0 ? value : null;
+const text = value => typeof value === 'string' ? value.slice(0, 600) : '';
+const image = value => {
+  try {
+    const url = new URL(String(value).replace('{w}', '500').replace('{h}', '500').replace('{f}', 'jpg'));
+    return url.protocol === 'https:' && /(^|\.)mzstatic\.com$/.test(url.hostname) && !url.search ? url.href : '';
+  } catch { return ''; }
+};
+const resource = (item, kind) => {
+  const relation = item?.relationships?.[kind]?.data;
+  return (Array.isArray(relation) ? relation[0] : relation) || item || {};
+};
+function ranked(item, kind, index) {
+  const catalog = resource(item, kind);
+  const a = catalog.attributes || {};
+  const metrics = item.attributes || {};
+  return {
+    id: text(catalog.id || item.id), rank: index + 1, name: text(a.name),
+    artist: text(a.artistName || a.albumArtistName), artwork: image(a.artwork?.url),
+    plays: number(metrics.playCount), minutes: number(metrics.listenTimeInMinutes),
+    peakMonth: number(metrics.peakMonth), firstPlayed: text(metrics.firstPlayed), lastPlayed: text(metrics.lastPlayed),
+    genres: (a.genreNames || []).filter(value => typeof value === 'string').slice(0, 15).map(text),
+    composer: text(a.composerName || a.attribution), durationMs: number(a.durationInMillis), releaseDate: text(a.releaseDate),
+  };
+}
+export function normalizeReplay(fast) {
+  const requests = fast?.api?.requests || [];
+  const successful = name => requests.find(request => request.name === name && request.status === 200)?.body;
+  const annual = successful('year-summary')?.data?.find(item => item.type === 'music-summaries' && Number(item.attributes?.year) === Number(fast.year));
+  if (!annual || number(annual.attributes?.listenTimeInMinutes) === null) throw new Error('Apple did not return annual listening stats. Sign in to Apple Music and try connecting again.');
+  const a = annual.attributes;
+  const list = (name, kind, request) => {
+    const preferred = successful(request)?.data;
+    const embedded = annual.views?.[name]?.data || [];
+    const items = preferred?.length ? preferred : embedded;
+    const byId = new Map(embedded.map(item => [item.id, item]));
+    return items.slice(0, 120).map((item, index) => {
+      const base = byId.get(item.id);
+      const merged = { ...base, ...item, attributes: { ...base?.attributes, ...item.attributes }, relationships: { ...base?.relationships, ...item.relationships } };
+      // Prefer the richest catalog relationship, not an id-only reference.
+      if (!resource(item, kind).attributes && base?.relationships?.[kind]) merged.relationships[kind] = base.relationships[kind];
+      return ranked(merged, kind, index);
+    });
+  };
+  const seenMonths = new Set();
+  const months = (successful('monthly-summaries')?.data || []).filter(item => {
+    const attrs = item.attributes || {};
+    if (item.type !== 'music-summaries' || attrs.period !== 'month' || Number(attrs.year) !== Number(fast.year) || !Number.isInteger(attrs.month) || attrs.month < 1 || attrs.month > 12 || seenMonths.has(attrs.month)) return false;
+    seenMonths.add(attrs.month); return true;
+  }).map(item => {
+    const attrs = item.attributes;
+    const winner = (key, kind) => ranked(item.relationships?.[key]?.data?.[0] || {}, kind, 0);
+    return { month: attrs.month, minutes: number(attrs.listenTimeInMinutes), songs: number(attrs.uniqueSongCount), artists: number(attrs.uniqueArtistCount),
+      topArtist: winner('top-artists-abridged', 'artist'), topSong: winner('top-songs-abridged', 'song'), topAlbum: winner('top-albums-abridged', 'album') };
+  }).sort((x, y) => x.month - y.month);
+  const streaks = (a.listeningStreaks || []).filter(streak => Number.isInteger(streak.lengthInDays) && streak.lengthInDays > 0)
+    .map(streak => ({ days: streak.lengthInDays, start: text(streak.startDate), end: text(streak.endDate) })).sort((x, y) => y.days - x.days);
+  return {
+    schemaVersion: 1, year: Number(a.year), importedAt: new Date().toISOString(), demo: false,
+    totals: { minutes: number(a.listenTimeInMinutes), songs: number(a.uniqueSongCount), artists: number(a.uniqueArtistCount), albums: number(a.uniqueAlbumCount), genres: number(a.uniqueGenreCount) },
+    dailyAverage: number(a.dailyAverageListenTimeInMinutes), streak: streaks[0] || null, months,
+    topSongs: list('top-songs', 'song', 'top-songs'), topArtists: list('top-artists', 'artist', 'top-artists'), topAlbums: list('top-albums', 'album', 'top-albums'),
+    topGenres: (annual.views?.['top-genres']?.data || []).slice(0, 15).map((item, index) => ({ name: text(item.attributes?.genreName || resource(item, 'genre').attributes?.name), minutes: number(item.attributes?.listenTimeInMinutes), rank: index + 1 })),
+    playlists: (annual.views?.['top-playlists']?.data || []).slice(0, 30).map((item, index) => ranked(item, 'playlist', index)),
+    coverage: { monthlyNext: !!successful('monthly-summaries')?.next, monthsReturned: months.length, note: 'Apple Replay summaries, not a complete playback log. Artist and genre categories can overlap. Monthly and annual totals are preserved independently.' },
+  };
+}
+export function validateReplay(value) {
+  if (!value || value.schemaVersion !== 1 || !Number.isInteger(value.year) || value.year < 2000 || value.year > 2100 || !Number.isFinite(value.totals?.minutes) || value.totals.minutes < 0) throw new Error('This import is not a valid Apple Wrapped recap.');
+  for (const key of ['months','topSongs','topArtists','topAlbums','topGenres','playlists']) if (!Array.isArray(value[key]) || value[key].length > 500) throw new Error('This import contains an invalid list.');
+  return value;
+}
+export function deriveStories(data) {
+  const months = data.months.filter(month => Number.isFinite(month.minutes));
+  const most = [...months].sort((a, b) => b.minutes - a.minutes)[0] || null;
+  const least = [...months].sort((a, b) => a.minutes - b.minutes)[0] || null;
+  const lastThree = months.slice(-3);
+  const lastThreeMinutes = lastThree.reduce((sum, month) => sum + month.minutes, 0);
+  const shares = data.totals.minutes > 0 ? Math.round(lastThreeMinutes / data.totals.minutes * 100) : null;
+  return { most, least, ratio: least?.minutes > 0 ? Math.round(most.minutes / least.minutes * 10) / 10 : null,
+    lastThree, lastThreeShare: shares, topSong: data.topSongs.find(song => song.name && song.plays !== null) || null,
+    champions: new Set(months.map(month => month.topArtist?.id || month.topArtist?.name).filter(Boolean)).size };
+}
