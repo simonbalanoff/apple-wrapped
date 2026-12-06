@@ -1,26 +1,10 @@
-import { useId, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { readReplayFile } from "../library.js";
+import { usePageActions } from "../slideshow/PageOptions.jsx";
 
 export function Evidence({ children }) {
-  const [open, setOpen] = useState(false),
-    id = useId();
-  return (
-    <div className="insight-evidence">
-      <button
-        className="evidence-toggle"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((v) => !v)}
-      >
-        About these numbers
-      </button>
-      {open && (
-        <p id={id} className="story-evidence">
-          {children}
-        </p>
-      )}
-    </div>
-  );
+  usePageActions({ evidence: <p>{children}</p> });
+  return null;
 }
 export function Metrics({ items }) {
   return (

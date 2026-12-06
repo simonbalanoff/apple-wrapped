@@ -69,6 +69,7 @@ export default function SongJourney({ data }) {
           {ranks.map((m) => (
             <div
               key={m.month}
+              style={{ "--bar-index": m.month - 1 }}
               title={`${MONTHS[m.month - 1]}: ${m.rank ? `rank ${m.rank}` : m.missing ? "month not returned" : "song not in returned list"}`}
             >
               <span className="journey-track">

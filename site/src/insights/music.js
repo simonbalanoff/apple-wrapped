@@ -280,8 +280,8 @@ export function extraStoryFacts(data) {
       "artist-share",
       "devotion",
       89,
-      "A big piece of your year belonged to one artist.",
-      "{artist} accounted for {share} of your annual listening minutes.",
+      "Your artist of the year.",
+      "{share} of your listening time went to {artist}.",
       { artist: favorite.artist.name, share: `${favorite.share.toFixed(1)}%` },
       [
         metric(favorite.artist.minutes, "minutes with this artist"),
@@ -301,8 +301,8 @@ export function extraStoryFacts(data) {
       "release-age",
       "era",
       88,
-      "Your favorites have some history.",
-      "Your dated favorites were {age} years old on average, weighted by how often you played them.",
+      "A little history on repeat.",
+      "Your dated favorites averaged {age} years old, weighted by plays.",
       { age: format(release.age) },
       [metric(release.age, "years · average catalog release age")],
       [
@@ -332,8 +332,8 @@ export function extraStoryFacts(data) {
       "comeback",
       "monthly",
       95,
-      "A familiar favorite came back.",
-      "{artist} led {first}, gave up the top spot, then returned to number one in {last}.",
+      "Back at number one.",
+      "{artist} led {first}, then returned to the top in {last}.",
       {
         artist: comeback.now.topArtist.name,
         first: MONTHS[comeback.before.month - 1],
@@ -363,7 +363,7 @@ export function extraStoryFacts(data) {
       "volume-jump",
       "momentum",
       82,
-      "Your listening shifted up a gear.",
+      "You turned it up.",
       "You listened {ratio} as much in {month} as in {previous}.",
       {
         ratio: `${jump.ratio.toFixed(1)}×`,

@@ -5,8 +5,6 @@ import Highlight from "./slides/Highlight.jsx";
 import Yearbook from "./slides/Yearbook.jsx";
 import Opening from "./slides/Opening.jsx";
 import Minutes from "./slides/Minutes.jsx";
-import TopSong from "./slides/TopSong.jsx";
-import Artists from "./slides/Artists.jsx";
 import Chapters from "./slides/Chapters.jsx";
 import Streak from "./slides/Streak.jsx";
 import Mystery from "./slides/Mystery.jsx";
@@ -18,6 +16,7 @@ import SongJourney from "./slides/SongJourney.jsx";
 import TimeMachine from "./slides/TimeMachine.jsx";
 import FriendCompare from "./slides/FriendCompare.jsx";
 import Milestones from "./slides/Milestones.jsx";
+import Rankings from "./slides/Rankings.jsx";
 import { DEMO_HISTORY } from "../demo.js";
 
 // Add a component here to add a page. Data-dependent pages declare their own gate.
@@ -30,20 +29,20 @@ export const SLIDES = [
     theme: "lavender",
     component: Minutes,
   },
-  {
-    id: "song",
-    label: "Your top song",
-    theme: "rose",
-    component: TopSong,
-    when: ({ stories }) => !!stories.topSong,
-  },
-  {
-    id: "artists",
-    label: "Your artists",
-    theme: "dusk",
-    component: Artists,
-    when: ({ data }) => data.topArtists.some((item) => item.name),
-  },
+  ...[
+    ["song", "songs", "Your top songs", "topSongs"],
+    ["artists", "artists", "Your top artists", "topArtists"],
+    ["albums", "albums", "Your top albums", "topAlbums"],
+    ["genres", "genres", "Your top genres", "topGenres"],
+    ["playlists", "playlists", "Your top playlists", "playlists"],
+  ].map(([id, category, label, field]) => ({
+    id,
+    category,
+    label,
+    theme: "lavender",
+    component: Rankings,
+    when: ({ data }) => data[field].some((item) => item?.name),
+  })),
   {
     id: "chapters",
     label: "Your months",
@@ -186,52 +185,81 @@ export function getSlides(context) {
   const available = new Map(
     getAvailableSlides({ ...context, facts }).map((slide) => [slide.id, slide]),
   );
-  const factsById = new Map(facts.candidates.map((fact) => [fact.id, fact]));
-  const selected = plan.stories.map((copy) => ({
+  const factById = new Map(facts.candidates.map((fact) => [fact.id, fact]));
+  const highlights = plan.stories.map((copy) => ({
     ...available.get(copy.id),
-    fact: factsById.get(copy.id),
+    fact: factById.get(copy.id),
     copy,
     generationSource: plan.source,
   }));
-  const ids = new Set(selected.map((slide) => slide.id));
-  const baseline = [];
-  if (
-    !ids.has("journey") &&
-    !ids.has("showdown") &&
-    !ids.has("outlier") &&
-    available.has("song") &&
-    !available.has("song-journeys")
-  )
-    baseline.push(available.get("song"));
-  if (
-    !ids.has("deep-dive") &&
-    !ids.has("reign") &&
-    available.has("artists") &&
-    !available.has("artist-cards")
-  )
-    baseline.push(available.get("artists"));
-  if (!selected.length && available.has("chapters"))
-    baseline.push(available.get("chapters"));
-  const end = [
-    "artist-cards",
-    "milestones",
-    "album-crate",
-    "song-journeys",
-    "receipts",
-    "time-machine",
-    "mystery",
-    "yearbook",
-    "friend-compare",
-    "lineup",
-  ]
+  const take = (id) => {
+    const index = highlights.findIndex((slide) => slide.id === id);
+    return index < 0 ? [] : highlights.splice(index, 1);
+  };
+  const favorites = ["song", "artists", "albums", "genres", "playlists"]
     .filter((id) => available.has(id))
     .map((id) => available.get(id));
+  const songHighlights = take("showdown");
+  const artistHighlights = ["artist-share", "deep-dive", "song-artist"].flatMap(
+    take,
+  );
+  const monthly = [
+    "eras",
+    "reign",
+    "comeback",
+    "volume-jump",
+    "wide-month",
+    "streak-story",
+  ].flatMap(take);
+  const identity = take("identity");
   return [
     available.get("opening"),
     available.get("minutes"),
-    ...selected,
-    ...baseline,
-    ...end,
+    ...favorites,
+    ...songHighlights,
+    ...artistHighlights,
+    ...monthly,
+    ...highlights,
+    ...identity,
+    ...(!plan.stories.length && available.has("chapters")
+      ? [available.get("chapters")]
+      : []),
+    ...["yearbook", "lineup"]
+      .filter((id) => available.has(id))
+      .map((id) => available.get(id)),
+  ];
+}
+
+// The deeper views are always reachable, without lengthening the main recap.
+export function getExploreSlides(context) {
+  const facts = buildStoryFacts(context.data);
+  const mainIds = new Set(getSlides(context).map((slide) => slide.id));
+  const all = getAvailableSlides({ ...context, facts });
+  const factById = new Map(facts.candidates.map((fact) => [fact.id, fact]));
+  const tools = [
+    "artist-cards",
+    "receipts",
+    "album-crate",
+    "song-journeys",
+    "time-machine",
+    "friend-compare",
+    "mystery",
+    "milestones",
+  ];
+  const pages = tools
+    .map((id) => all.find((slide) => slide.id === id))
+    .filter(Boolean);
+  return [
+    ...pages,
+    ...all
+      .filter((slide) => slide.highlight && !mainIds.has(slide.id))
+      .map((slide) => ({
+        ...slide,
+        fact: factById.get(slide.id),
+        copy: factById.get(slide.id),
+        generationSource: "local",
+        interactive: true,
+      })),
   ];
 }
 export function canViewReplay(data) {

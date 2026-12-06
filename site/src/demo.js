@@ -84,6 +84,8 @@ export const DEMO = {
     { name: "Alternative", minutes: 10000 },
     { name: "Electronic", minutes: 7000 },
     { name: "R&B", minutes: 5000 },
+    { name: "Soul", minutes: 4000 },
+    { name: "Indie", minutes: 3500 },
   ],
   playlists: [],
   coverage: {
@@ -142,6 +144,17 @@ DEMO.playlists = [
     plays: null,
     artwork: "",
   },
+  ...["On the way home", "Slow mornings", "Long walks", "After hours"].map(
+    (name, index) => ({
+      id: `sample-playlist-${index + 2}`,
+      rank: index + 2,
+      name,
+      artist: "",
+      minutes: 2800 - index * 400,
+      plays: null,
+      artwork: "",
+    }),
+  ),
 ];
 DEMO.months.forEach((month, i) => {
   month.topAlbum = DEMO.topAlbums[i % DEMO.topAlbums.length];
@@ -186,13 +199,11 @@ older.topArtists = [
     artwork: "",
   },
 ];
-older.topSongs = older.topSongs
-  .slice(3)
-  .map((s) => ({
-    ...s,
-    firstPlayed: s.firstPlayed.replace("2026", "2025"),
-    lastPlayed: s.lastPlayed.replace("2026", "2025"),
-  }));
+older.topSongs = older.topSongs.slice(3).map((s) => ({
+  ...s,
+  firstPlayed: s.firstPlayed.replace("2026", "2025"),
+  lastPlayed: s.lastPlayed.replace("2026", "2025"),
+}));
 export const DEMO_HISTORY = [older];
 export const DEMO_FRIEND = {
   ...structuredClone(DEMO),

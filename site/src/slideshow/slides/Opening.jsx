@@ -12,7 +12,7 @@ export default function Opening({ data }) {
         Your year.
       </h1>
       <p className="slide-description">
-        A little time to look back at what you loved.
+        Your favorites and the stories behind them.
       </p>
     </div>
   );

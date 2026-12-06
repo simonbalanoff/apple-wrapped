@@ -17,7 +17,12 @@ export default function TimeMachine({
   const result = compareYears(data, older);
   const difference = result.minutesDifference;
   return (
-    <div className="slide-layout insight-layout">
+    <div className="slide-layout insight-layout time-machine-layout">
+      <div className="time-machine-years" aria-hidden="true">
+        <span>{older.year}</span>
+        <i />
+        <span>{data.year}</span>
+      </div>
       <div className="slide-copy">
         <p className="eyebrow">
           Time machine · {older.year} to {data.year}

@@ -1,3 +1,4 @@
+import { usePageActions } from "../PageOptions.jsx";
 import { useState } from "react";
 import { artistCards } from "../../insights/music.js";
 import { Evidence, Metrics } from "../../insights/components.jsx";
@@ -25,6 +26,28 @@ export default function ArtistCards({ data, notify = () => {} }) {
       label: "returned months at number one",
     },
   ].filter(Boolean);
+  usePageActions({
+    save: {
+      label: "Save artist card",
+      run: async () => {
+        try {
+          await saveStoryCard({
+            year: data.year,
+            title: artist.name,
+            body: favorite
+              ? `Highest-ranked returned song: ${favorite.name}`
+              : "One of your artists of the year.",
+            metrics,
+            demo: data.demo,
+            filename: `artist-${selected + 1}`,
+          });
+          notify("Your artist card is ready to share.");
+        } catch {
+          notify("Could not save your artist card. Please try again.");
+        }
+      },
+    },
+  });
   return (
     <div className="slide-layout insight-layout artist-cards-layout">
       <div className="slide-copy">
@@ -54,30 +77,9 @@ export default function ArtistCards({ data, notify = () => {} }) {
           this exact artist credit; collaborations are not split. This is not a
           global fan ranking.
         </Evidence>
-        <button
-          className="button story-action"
-          onClick={async () => {
-            try {
-              await saveStoryCard({
-                year: data.year,
-                title: artist.name,
-                body: favorite
-                  ? `Highest-ranked returned song: ${favorite.name}`
-                  : "One of your artists of the year.",
-                metrics,
-                demo: data.demo,
-                filename: `artist-${selected + 1}`,
-              });
-              notify("Your artist card is ready to share.");
-            } catch {
-              notify("Could not save your artist card. Please try again.");
-            }
-          }}
-        >
-          Save artist card
-        </button>
       </div>
       <article
+        key={artist.id || artist.name}
         className="artist-collectible"
         aria-label={`${artist.name} artist card`}
       >

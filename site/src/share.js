@@ -5,9 +5,9 @@ export async function saveLineup(data) {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Image export is unavailable in this browser.");
   const background = ctx.createLinearGradient(0, 0, 1080, 1350);
-  background.addColorStop(0, "#c3a0a1");
-  background.addColorStop(0.45, "#aa7d8d");
-  background.addColorStop(1, "#596383");
+  background.addColorStop(0, "#c0608e");
+  background.addColorStop(0.45, "#9241a5");
+  background.addColorStop(1, "#3847a2");
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, 1080, 1350);
   const glow = ctx.createRadialGradient(100, 0, 0, 100, 0, 1100);

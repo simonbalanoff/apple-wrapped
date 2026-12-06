@@ -8,14 +8,12 @@ export default function Artists({ data }) {
       <div className="slide-copy">
         <p className="eyebrow">Your top artists</p>
         <h1 id="slide-heading" tabIndex={-1}>
-          The artists you
-          <br />
-          came back to.
+          Your most-played artists.
         </h1>
         <p className="slide-description">
-          {artists[0].name} was your most-listened-to artist.
-          <br />
-          These were your most-listened-to artists.
+          {Number.isFinite(data.totals.artists)
+            ? `${format(data.totals.artists)} artists in your year.`
+            : "The names you kept coming back to."}
         </p>
         <div className="artist-medallion">
           <Cover item={artists[0]} />

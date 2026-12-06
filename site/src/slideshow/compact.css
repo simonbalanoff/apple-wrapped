@@ -1,0 +1,488 @@
+/* Compact content before using FitViewport as a final fallback. */
+@media (max-width: 700px) {
+  .story-player .yearbook-layout {
+    padding-block: 14px;
+  }
+  .story-player .yearbook-layout h1 {
+    font-size: 2rem;
+    margin: 12px 0 20px;
+  }
+  .story-player .yearbook-grid .cover {
+    width: 64px;
+    height: 64px;
+  }
+  .story-player .yearbook-grid article {
+    padding: 8px 7px;
+    gap: 7px;
+  }
+  .story-player .yearbook-layout .insight-pager {
+    margin-top: 18px;
+  }
+  .story-player .yearbook-layout .small-note {
+    margin: 12px auto;
+  }
+}
+@media (max-width: 700px) and (max-height: 700px) {
+  .story-player .story-header {
+    padding: 10px 6% 2px;
+  }
+  .story-player .story-progress > button {
+    padding: 8px 0;
+  }
+  .story-player .keyboard-help {
+    display: none;
+  }
+  .story-player .story-controls {
+    padding-bottom: 12px;
+  }
+  .story-player .slide-layout {
+    padding: 12px 6%;
+    gap: 16px;
+  }
+  .story-player .slide-copy h1,
+  .story-player .highlight-layout .slide-copy h1 {
+    font-size: 1.75rem;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .story-player .slide-copy > .eyebrow {
+    margin-bottom: 8px;
+  }
+  .story-player .slide-description {
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+  .story-player .highlight-metrics {
+    margin-top: 14px;
+    gap: 16px;
+  }
+  .story-player .highlight-metrics span {
+    font-size: 0.75rem;
+  }
+  .story-player .highlight-actions {
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .story-player .highlight-actions .story-action {
+    min-height: 38px;
+    padding: 9px 13px;
+    font-size: 0.75rem;
+  }
+  .story-player .evidence-toggle {
+    font-size: 0.75rem;
+  }
+  .story-player .highlight-layout.highlight-showdown {
+    gap: 10px;
+  }
+  .story-player .highlight-showdown .slide-description {
+    margin: 0;
+  }
+  .story-player .podium-place {
+    padding: 12px;
+    gap: 8px;
+  }
+  .story-player .podium-art .cover {
+    width: 52px;
+    height: 52px;
+    font-size: 1.25rem;
+  }
+  .story-player .podium-caption {
+    min-height: 48px;
+  }
+  .story-player .podium-caption strong {
+    font-size: 0.8rem;
+  }
+  .story-player .podium-caption > span {
+    font-size: 0.75rem;
+    margin-top: 5px;
+  }
+  .story-player .podium-score strong {
+    font-size: 2.25rem;
+  }
+  .story-player .ranked-list {
+    padding: 6px 16px;
+  }
+  .story-player .ranked-list > li {
+    padding: 9px 0;
+    gap: 10px;
+  }
+  .story-player .ranked-list li > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+  }
+  .story-player .ranked-list h2 {
+    font-size: 1rem;
+  }
+  .story-player .ranked-list p {
+    font-size: 0.75rem;
+    white-space: nowrap;
+    margin: 0;
+  }
+  .story-player .artist-share-portrait {
+    max-width: 100px;
+  }
+  .story-player .artist-share-portrait > .cover {
+    aspect-ratio: 1;
+    border-radius: 16px;
+  }
+  .story-player .artist-share-label {
+    display: none;
+  }
+  .story-player .artist-spotlight > .cover {
+    width: 90px;
+    height: 90px;
+    margin: 15px auto 12px;
+  }
+  .story-player .artist-spotlight > strong {
+    font-size: 1.15rem;
+  }
+  .story-player .spotlight-number {
+    font-size: 5.5rem;
+  }
+  .story-player .highlight-identity .slide-copy {
+    padding: 10px 0;
+  }
+  .story-player .highlight-identity .slide-copy h1 {
+    margin: 14px auto;
+  }
+  .story-player .highlight-release-age .release-timeline li {
+    padding: 10px 0;
+  }
+  .story-player .highlight-release-age .release-timeline .cover {
+    width: 42px;
+    height: 42px;
+  }
+  .story-player .highlight-release-age .release-timeline strong {
+    font-size: 0.875rem;
+  }
+  .story-player .lineup-layout {
+    padding: 12px 6%;
+  }
+  .story-player .lineup-layout h1 {
+    font-size: 1.9rem;
+    margin: 12px 0 18px;
+  }
+  .story-player .lineup-names > strong {
+    font-size: 1.6rem;
+  }
+  .story-player .lineup-names > p {
+    font-size: 0.875rem;
+    margin-top: 9px;
+  }
+  .story-player .lineup-totals {
+    margin: 16px 0;
+  }
+  .story-player .lineup-layout .small-note {
+    display: none;
+  }
+  .story-player .yearbook-layout h1 {
+    font-size: 1.6rem;
+    margin-bottom: 14px;
+  }
+  .story-player .yearbook-grid {
+    gap: 8px;
+  }
+  .story-player .yearbook-grid .cover {
+    width: 44px;
+    height: 44px;
+    font-size: 0.8rem;
+  }
+  .story-player .yearbook-grid strong {
+    font-size: 0.7rem;
+  }
+  .story-player .yearbook-layout .insight-pager {
+    margin-top: 12px;
+  }
+  .story-player .yearbook-layout .small-note {
+    font-size: 0.7rem;
+    margin: 10px auto;
+  }
+  .story-player .yearbook-layout > .button {
+    min-height: 38px;
+    padding: 9px 16px;
+    font-size: 0.875rem;
+  }
+}
+@media (min-width: 701px) and (max-height: 600px) {
+  .story-player .story-header {
+    padding: 8px 4% 0;
+  }
+  .story-player .story-progress > button {
+    padding: 7px 0;
+  }
+  .story-player .keyboard-help {
+    display: none;
+  }
+  .story-player .story-controls {
+    padding: 6px 4% 10px;
+  }
+  .story-player .slide-layout {
+    padding: 10px 6%;
+    gap: 5%;
+  }
+  .story-player .slide-copy h1,
+  .story-player .highlight-layout .slide-copy h1 {
+    font-size: 1.8rem;
+    margin: 0 0 12px;
+  }
+  .story-player .slide-copy > .eyebrow {
+    margin-bottom: 8px;
+  }
+  .story-player .slide-description {
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+  .story-player .highlight-metrics {
+    margin-top: 14px;
+    gap: 18px;
+  }
+  .story-player .highlight-metrics strong {
+    font-size: 2rem;
+  }
+  .story-player .highlight-metrics span {
+    font-size: 0.75rem;
+  }
+  .story-player .highlight-actions {
+    margin-top: 16px;
+  }
+  .story-player .highlight-actions .story-action {
+    min-height: 36px;
+    padding: 8px 13px;
+    font-size: 0.8rem;
+  }
+  .story-player .evidence-toggle {
+    font-size: 0.75rem;
+  }
+  .story-player .opening-layout {
+    padding: 10px 6%;
+  }
+  .story-player .replay-year {
+    font-size: 5rem;
+  }
+  .story-player .opening-layout h1 {
+    font-size: 2rem;
+    margin: 8px 0 12px;
+  }
+  .story-player .minutes-layout h1 {
+    font-size: 1.8rem;
+  }
+  .story-player .giant-stat {
+    font-size: 4.5rem;
+    margin: 10px 0;
+  }
+  .story-player .mini-stats {
+    margin-top: 16px;
+    padding-top: 14px;
+    gap: 35px;
+  }
+  .story-player .mini-stats strong {
+    font-size: 1.25rem;
+  }
+  .story-player .stat-unit {
+    font-size: 1rem;
+  }
+  .story-player .minutes-layout .slide-description {
+    margin-top: 8px;
+  }
+  .story-player .artist-medallion {
+    display: none;
+  }
+  .story-player .ranked-list {
+    padding: 6px 18px;
+  }
+  .story-player .ranked-list > li {
+    padding: 8px 0;
+  }
+  .story-player .ranked-list li > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    flex: 1;
+  }
+  .story-player .ranked-list h2 {
+    font-size: 1rem;
+  }
+  .story-player .ranked-list p {
+    font-size: 0.75rem;
+    margin: 0;
+  }
+  .story-player .highlight-layout.highlight-showdown {
+    gap: 10px;
+  }
+  .story-player .song-podium {
+    gap: 20px;
+    padding: 0;
+  }
+  .story-player .podium-place {
+    grid-template-columns: 52px minmax(0, 1fr) 60px;
+    gap: 12px;
+    padding: 14px;
+  }
+  .story-player .podium-art .cover {
+    width: 52px;
+    height: 52px;
+    font-size: 1.25rem;
+  }
+  .story-player .podium-caption strong {
+    font-size: 0.875rem;
+  }
+  .story-player .podium-caption > span {
+    font-size: 0.75rem;
+  }
+  .story-player .podium-score {
+    grid-column: auto;
+    display: block;
+  }
+  .story-player .podium-score strong {
+    font-size: 2.25rem;
+  }
+  .story-player .podium-score > span {
+    display: block;
+  }
+  .story-player .artist-share-portrait {
+    max-width: 180px;
+  }
+  .story-player .artist-share-portrait > .cover {
+    aspect-ratio: 1;
+    border-radius: 60px 60px 18px 18px;
+  }
+  .story-player .artist-share-label {
+    bottom: 10px;
+    left: -10px;
+    right: 10px;
+    padding: 10px 14px;
+  }
+  .story-player .artist-share-label strong {
+    font-size: 1.8rem;
+  }
+  .story-player .artist-share-label span {
+    font-size: 0.75rem;
+  }
+  .story-player .artist-spotlight > .cover {
+    width: 110px;
+    height: 110px;
+    margin: 20px auto 12px;
+  }
+  .story-player .artist-spotlight > strong {
+    font-size: 1.35rem;
+  }
+  .story-player .spotlight-number {
+    font-size: 6rem;
+  }
+  .story-player .highlight-identity .slide-copy {
+    padding: 8px 0;
+  }
+  .story-player .highlight-identity .slide-copy h1 {
+    font-size: 2.5rem;
+    margin: 12px auto;
+  }
+  .story-player .highlight-identity .highlight-metrics {
+    margin-top: 12px;
+  }
+  .story-player .highlight-identity .highlight-actions {
+    margin-top: 12px;
+  }
+  .story-player .highlight-release-age .release-timeline li {
+    padding: 12px 0;
+  }
+  .story-player .highlight-release-age .release-timeline .cover {
+    width: 56px;
+    height: 56px;
+  }
+  .story-player .highlight-release-age .highlight-metrics strong {
+    font-size: 3.5rem;
+  }
+  .story-player .yearbook-layout {
+    padding: 8px 6%;
+  }
+  .story-player .yearbook-layout h1 {
+    font-size: 1.8rem;
+    margin: 8px 0 16px;
+  }
+  .story-player .yearbook-grid {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+  }
+  .story-player .yearbook-grid .cover {
+    width: 48px;
+    height: 48px;
+    font-size: 1rem;
+  }
+  .story-player .yearbook-grid article {
+    padding: 8px;
+    gap: 6px;
+  }
+  .story-player .yearbook-grid strong {
+    font-size: 0.75rem;
+  }
+  .story-player .yearbook-grid p {
+    display: none;
+  }
+  .story-player .yearbook-layout .insight-pager {
+    margin: 12px 0;
+  }
+  .story-player .yearbook-layout .small-note {
+    display: none;
+  }
+  .story-player .yearbook-layout > .button {
+    min-height: 36px;
+    padding: 8px 16px;
+    font-size: 0.875rem;
+  }
+  .story-player .lineup-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 6%;
+  }
+  .story-player .lineup-layout > .eyebrow {
+    grid-column: 1;
+  }
+  .story-player .lineup-layout h1 {
+    grid-column: 1;
+    grid-row: 2 / 4;
+    font-size: 2rem;
+    margin: 0;
+  }
+  .story-player .lineup-names {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .story-player .lineup-names > strong {
+    font-size: 1.6rem;
+  }
+  .story-player .lineup-names > p {
+    font-size: 0.875rem;
+    margin-top: 8px;
+  }
+  .story-player .lineup-totals {
+    grid-column: 2;
+    font-size: 0.75rem;
+    margin: 0;
+  }
+  .story-player .lineup-layout > .button {
+    grid-column: 2;
+    min-height: 36px;
+    padding: 8px 16px;
+  }
+  .story-player .lineup-layout > .small-note {
+    display: none;
+  }
+  .story-player .lineup-explore {
+    grid-column: 1;
+    grid-row: 4;
+    margin: 0;
+    font-size: 0.8rem;
+  }
+}
+@media (min-width: 701px) and (max-height: 600px) {
+  .story-player[data-scene="minutes"] .giant-stat {
+    font-size: 4.5rem;
+  }
+}

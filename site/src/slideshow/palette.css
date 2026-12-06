@@ -1,0 +1,45 @@
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e7d4ff;
+}
+@property --glow-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #74579a;
+}
+@property --glow-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #84547f;
+}
+@property --glow-c {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #394c79;
+}
+.story-player {
+  --paper: #211a36;
+  --ink: #faf7ff;
+  --accent: #e7d4ff;
+  --glow-a: #74579a;
+  --glow-b: #84547f;
+  --glow-c: #394c79;
+  transition:
+    --glow-a 1.4s ease,
+    --glow-b 1.4s ease,
+    --glow-c 1.4s ease,
+    --accent 1.4s ease;
+}
+.story-player[data-palette="indigo"] {
+  --glow-a: #625c9c;
+  --glow-b: #705b91;
+  --glow-c: #344f79;
+  --accent: #d3dcff;
+}
+.story-player[data-palette="berry"] {
+  --glow-a: #8b608f;
+  --glow-b: #925577;
+  --glow-c: #4b447a;
+  --accent: #f3d0e0;
+}

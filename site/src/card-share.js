@@ -14,9 +14,9 @@ export async function saveStoryCard({
   const ctx = canvas.getContext("2d");
   if (!ctx) throw Error("Image export is unavailable.");
   const gradient = ctx.createLinearGradient(0, 0, 1080, 1350);
-  gradient.addColorStop(0, "#ac9cbb");
-  gradient.addColorStop(0.5, "#8a839f");
-  gradient.addColorStop(1, "#405c78");
+  gradient.addColorStop(0, "#8756d9");
+  gradient.addColorStop(0.5, "#8f32a7");
+  gradient.addColorStop(1, "#214b94");
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 1080, 1350);
   ctx.fillStyle = "#ffffff";

@@ -27,9 +27,9 @@ export async function saveYearbook(data, months) {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw Error("Image export unavailable");
   const background = ctx.createLinearGradient(0, 0, 1080, 1350);
-  background.addColorStop(0, "#b8b6d4");
-  background.addColorStop(0.5, "#8983a9");
-  background.addColorStop(1, "#4d6485");
+  background.addColorStop(0, "#7761d5");
+  background.addColorStop(0.5, "#7250b9");
+  background.addColorStop(1, "#275798");
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, 1080, 1350);
   ctx.fillStyle = "#fff";

@@ -1,3 +1,4 @@
+import { usePageActions } from "../PageOptions.jsx";
 import { useState } from "react";
 import { receipt, hasCount } from "../../insights/music.js";
 import { Pager, Picker } from "../../insights/components.jsx";
@@ -27,6 +28,31 @@ export default function Receipts({ data }) {
   );
   const pages = Math.ceil(result.items.length / 5),
     rows = result.items.slice(page * 5, page * 5 + 5);
+  usePageActions({
+    save: result.items.length
+      ? {
+          label: "Save this list",
+          run: () => {
+            const lines = [
+              ["Rank", "Name", "Artist", "Plays", "Minutes"],
+              ...result.items.map((item, i) => [
+                item.rank || i + 1,
+                item.name,
+                item.artist,
+                hasCount(item.plays) ? item.plays : "",
+                hasCount(item.minutes) ? item.minutes : "",
+              ]),
+            ];
+            downloadFile(
+              lines.map((row) => row.map(csv).join(",")).join("\r\n"),
+              "text/csv;charset=utf-8",
+              `apple-wrapped-${data.year}-${category}-${month}.csv`,
+            );
+          },
+        }
+      : null,
+    evidence: <p>{result.note} A dash means Apple didn’t supply the figure.</p>,
+  });
   return (
     <div className="receipt-layout insight-layout">
       <div className="receipt-heading">
@@ -121,30 +147,6 @@ export default function Receipts({ data }) {
           onChange={setPage}
           label="receipt results"
         />
-        {result.items.length > 0 && (
-          <button
-            className="text-button"
-            onClick={() => {
-              const lines = [
-                ["Rank", "Name", "Artist", "Plays", "Minutes"],
-                ...result.items.map((item, i) => [
-                  item.rank || i + 1,
-                  item.name,
-                  item.artist,
-                  hasCount(item.plays) ? item.plays : "",
-                  hasCount(item.minutes) ? item.minutes : "",
-                ]),
-              ];
-              downloadFile(
-                lines.map((row) => row.map(csv).join(",")).join("\r\n"),
-                "text/csv;charset=utf-8",
-                `apple-wrapped-${data.year}-${category}-${month}.csv`,
-              );
-            }}
-          >
-            Save this list
-          </button>
-        )}
       </div>
     </div>
   );

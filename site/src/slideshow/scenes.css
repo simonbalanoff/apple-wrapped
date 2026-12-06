@@ -1,0 +1,355 @@
+/* Different story beats share navigation, not a single page template. */
+.story-player {
+  transition: --accent 1s ease;
+}
+.story-player[data-scene="receipts"] .receipt-paper {
+  border-radius: 4px;
+  background: #fffdf8;
+  box-shadow: 0 20px 55px #5b284b12;
+  position: relative;
+}
+.story-player[data-scene="receipts"] .receipt-paper::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: radial-gradient(circle at 5px 0, transparent 5px, #fffdf8 5.5px) 0
+    0 / 10px 6px repeat-x;
+}
+.story-player[data-scene="receipts"]
+  :is(.receipt-columns, .receipt-rank, .receipt-rows li > span) {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+}
+.story-player[data-scene="minutes"] .giant-stat {
+  font-size: clamp(4.5rem, 10vw, 8rem);
+  letter-spacing: -0.085em;
+}
+.story-player[data-scene="minutes"] .minutes-layout {
+  max-width: 1250px;
+}
+.story-player[data-scene="minutes"] .mini-stats {
+  border-top: 1px solid #ffffff30;
+  max-width: 570px;
+  padding-top: 24px;
+  margin: 32px auto 0;
+}
+.album-crate-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+  max-width: 1120px;
+  padding-block: 14px;
+}
+.album-crate-layout .slide-copy {
+  display: contents;
+}
+.album-crate-layout .eyebrow {
+  order: 0;
+  margin: 0;
+}
+.album-crate-layout h1 {
+  order: 1;
+  margin: 0;
+  font-size: clamp(2.2rem, 3.5vw, 3.5rem);
+}
+.album-crate-layout .slide-description {
+  order: 2;
+  margin: 0;
+}
+.album-crate-layout .album-crate {
+  order: 3;
+  width: 100%;
+  max-width: 650px;
+}
+.album-crate-layout .highlight-metrics {
+  order: 4;
+  justify-content: center;
+  margin: 4px 0 0;
+}
+.album-crate-layout .highlight-metrics strong {
+  font-size: 2rem;
+}
+.album-crate-layout .highlight-metrics > div {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 10px;
+}
+.album-crate-layout .insight-pager {
+  order: 5;
+  margin-top: 6px;
+}
+.album-crate-layout .insight-evidence {
+  order: 6;
+}
+.album-crate-layout .evidence-toggle {
+  margin-top: 0;
+}
+.album-crate-layout .story-evidence {
+  max-width: 650px;
+  margin: 12px auto 0;
+  text-align: left;
+}
+.album-gallery {
+  position: relative;
+  height: 245px;
+  display: grid;
+  place-items: center;
+  margin: 8px auto 18px;
+  isolation: isolate;
+}
+.album-gallery .crate-record {
+  width: 220px;
+  height: 220px;
+  aspect-ratio: 1;
+  margin: 0;
+  z-index: 2;
+}
+.album-gallery .crate-record > .cover {
+  border-radius: 6px;
+}
+.album-neighbor {
+  position: absolute;
+  width: 155px;
+  height: 155px;
+  left: calc(50% - 77px);
+  top: 45px;
+  z-index: 0;
+  opacity: 0.6;
+  transition: transform 0.7s;
+}
+.album-neighbor .cover {
+  border-radius: 6px;
+  font-size: 2.5rem;
+}
+.neighbor-before {
+  transform: translateX(-155px) rotate(-14deg);
+}
+.neighbor-after {
+  transform: translateX(155px) rotate(14deg);
+}
+.album-crate-layout .crate-sleeves button {
+  width: 42px;
+  height: 42px;
+}
+.story-player[data-scene="artist-cards"] .artist-collectible {
+  border: 1px solid #ffffff55;
+  border-radius: 14px;
+  background: linear-gradient(155deg, #ffffff14, #ffffff06);
+  box-shadow:
+    0 22px 70px #0d073755,
+    inset 0 0 0 6px #ffffff0d;
+}
+.story-player[data-scene="artist-cards"] .artist-collectible > .cover {
+  border-radius: 14px;
+}
+.story-player[data-scene="artist-cards"] .collectible-top {
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+}
+.time-machine-layout {
+  grid-template-areas: "years years" "copy comparison";
+  gap: 20px 7%;
+}
+.time-machine-years {
+  grid-area: years;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 45px;
+  line-height: 1;
+  font-size: clamp(3.5rem, 7vw, 5.5rem);
+  font-weight: 500;
+  letter-spacing: -0.075em;
+}
+.time-machine-years > span:first-child {
+  color: transparent;
+  -webkit-text-stroke: 1px #ffffff90;
+}
+.time-machine-years > span:last-child {
+  color: var(--accent);
+}
+.time-machine-years > i {
+  display: block;
+  width: 120px;
+  height: 1px;
+  background: linear-gradient(90deg, #ffffff40, var(--accent));
+  position: relative;
+}
+.time-machine-years > i::after {
+  content: "";
+  position: absolute;
+  inset: -4px -1px auto auto;
+  width: 9px;
+  height: 9px;
+  background: var(--accent);
+  border-radius: 50%;
+}
+.time-machine-layout .slide-copy {
+  grid-area: copy;
+}
+.time-machine-layout .comparison-panel {
+  grid-area: comparison;
+  background: transparent;
+  border-radius: 0;
+  border: 0;
+  border-left: 1px solid #ffffff30;
+  padding: 12px 0 12px 30px;
+}
+.time-machine-layout h1 {
+  font-size: clamp(2rem, 3vw, 3rem);
+}
+.time-machine-layout .highlight-metrics strong {
+  font-size: 2rem;
+}
+.yearbook-grid {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.yearbook-grid article {
+  background: transparent;
+  color: inherit;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 12px 16px;
+  box-shadow: none;
+  border-radius: 3px;
+  transform: none;
+  text-align: center;
+}
+.yearbook-grid article:nth-child(3n) {
+  transform: none;
+}
+.yearbook-grid article:nth-child(4n) {
+  transform: none;
+}
+.yearbook-grid .cover {
+  width: 104px;
+  height: 104px;
+  max-width: 100%;
+  border-radius: 1px;
+  font-size: 1.7rem;
+}
+.yearbook-grid article > div:not(.cover) {
+  width: 100%;
+}
+.yearbook-grid span {
+  font-size: 0.75rem;
+}
+.story-player[data-scene="mystery"] .mystery-card {
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  box-shadow: 5px 5px 0 #e7d4ff18;
+  background: #242039cc;
+}
+.story-player[data-scene="mystery"] .game-answer {
+  border-radius: 6px;
+}
+.story-player[data-scene="mystery"] .game-answer:hover:not(:disabled) {
+  background: #e7d4ff18;
+  border-color: var(--accent);
+}
+@media (max-width: 1000px) and (min-width: 701px) {
+  .yearbook-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .story-player[data-scene="minutes"] .giant-stat {
+    font-size: clamp(3.8rem, 21vw, 5.8rem);
+  }
+  .album-crate-layout {
+    gap: 10px;
+  }
+  .album-gallery {
+    height: 190px;
+    margin: 8px auto 12px;
+  }
+  .album-gallery .crate-record {
+    width: 165px;
+    height: 165px;
+  }
+  .album-neighbor {
+    width: 105px;
+    height: 105px;
+    left: calc(50% - 52px);
+    top: 35px;
+  }
+  .neighbor-before {
+    transform: translateX(-100px) rotate(-14deg);
+  }
+  .neighbor-after {
+    transform: translateX(100px) rotate(14deg);
+  }
+  .album-crate-layout .highlight-metrics {
+    gap: 14px;
+  }
+  .album-crate-layout .highlight-metrics > div {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .album-crate-layout .highlight-metrics strong {
+    font-size: 1.5rem;
+  }
+  .time-machine-layout {
+    grid-template-areas: "years" "copy" "comparison";
+    gap: 20px;
+  }
+  .time-machine-years {
+    gap: 20px;
+    font-size: 3rem;
+  }
+  .time-machine-years > i {
+    width: 50px;
+  }
+  .time-machine-layout .comparison-panel {
+    padding: 14px 0 0;
+    border-left: 0;
+    border-top: 1px solid #ffffff30;
+  }
+  .time-machine-layout h1 {
+    font-size: 2rem;
+  }
+  .time-machine-layout .comparison-panel h2 {
+    font-size: 0.875rem;
+    margin: 14px 0 8px;
+  }
+  .time-machine-layout .comparison-panel p {
+    font-size: 0.875rem;
+  }
+  .time-machine-layout .comparison-names {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .time-machine-layout .comparison-names .cover {
+    display: none;
+  }
+  .time-machine-layout .comparison-names strong {
+    font-size: 0.875rem;
+  }
+  .yearbook-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .yearbook-grid article {
+    padding: 8px 7px 10px;
+    gap: 8px;
+  }
+  .yearbook-grid .cover {
+    width: 42px;
+    height: 42px;
+    font-size: 1rem;
+  }
+  .yearbook-grid strong {
+    font-size: 0.7rem;
+  }
+  .yearbook-grid span {
+    font-size: 0.7rem;
+  }
+}
+
+.yearbook-grid article { transform:none;animation-name:item-arrive; }

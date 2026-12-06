@@ -2,7 +2,7 @@ import { validateReplay } from "../../../extension/replay-model.js";
 import { MONTHS, format } from "../slideshow/format.js";
 import { extraStoryFacts } from "../insights/music.js";
 
-export const STORY_VERSION = 2;
+export const STORY_VERSION = 3;
 const text = (value) => {
   if (typeof value !== "string") return "";
   const clean = value.replace(/[\u0000-\u001f]/g, " ").trim();
@@ -122,7 +122,7 @@ export function buildStoryFacts(data) {
         "eras",
         "monthly",
         92,
-        "Your year had a few different chapters.",
+        "Your year had chapters.",
         "{headliners} artists led your monthly listening across {months} returned months.",
         { headliners: format(distinct), months: format(leaders.length) },
         [{ value: format(distinct), label: "different monthly favorites" }],
@@ -145,7 +145,7 @@ export function buildStoryFacts(data) {
         "reign",
         "monthly",
         94,
-        "One artist kept the top spot.",
+        "They held the top spot.",
         "{artist} led your listening for {months} consecutive months, from {start} to {end}.",
         {
           artist: reign.artist.name,
@@ -207,7 +207,7 @@ export function buildStoryFacts(data) {
       "song-artist",
       "contrast",
       76,
-      "Your favorite song tells a different story.",
+      "Two kinds of favorite.",
       "{song} was your most-played returned song, but {artist} led your annual artist list.",
       { song: ranked[0].name, artist: artists[0].name },
       [],
@@ -223,7 +223,7 @@ export function buildStoryFacts(data) {
         "deep-dive",
         "artist",
         78,
-        "More than one favorite song.",
+        "You went beyond one song.",
         "{artist} appears on {tracks} of the {returned} tracks in your returned favorites.",
         {
           artist: artists[0].name,
@@ -255,7 +255,7 @@ export function buildStoryFacts(data) {
       "wide-month",
       "variety",
       68,
-      "The month you heard the most artists.",
+      "Your widest month.",
       "You listened to {artists} different artists in {month}.",
       { artists: format(month.artists), month: MONTHS[month.month - 1] },
       [
@@ -286,7 +286,7 @@ export function buildStoryFacts(data) {
       "decade",
       "era",
       85,
-      "A decade you kept coming back to.",
+      "A decade worth revisiting.",
       "The {decade}s had the highest play count among your dated favorites.",
       { decade: String(decade) },
       [
@@ -359,7 +359,7 @@ export function buildStoryFacts(data) {
       "connection",
       "connection",
       96,
-      "Different artists. The same writing credit.",
+      "Different artists. Same credit.",
       "{songs} of your returned favorites share the composer credit {composer}.",
       { songs: format(connected.length), composer: connected[0].composer },
       [],
@@ -381,7 +381,7 @@ export function buildStoryFacts(data) {
       "journey",
       "song-detail",
       83,
-      "A song you returned to through the year.",
+      "A favorite that stayed.",
       "{song} first appears in this year’s returned stats on {first}, was last recorded on {last}, and peaked in {peak}.",
       {
         song: top.name,

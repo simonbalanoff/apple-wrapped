@@ -6,6 +6,7 @@ import Settings from "./components/Settings.jsx";
 import FitViewport from "./components/FitViewport.jsx";
 import StoryPlayer from "./slideshow/StoryPlayer.jsx";
 import { canViewReplay } from "./slideshow/registry.js";
+import { GITHUB_URL } from "./project.js";
 
 export default function App({ initialData = null, initialView = "setup" }) {
   const replay = useReplay(initialData);
@@ -57,9 +58,19 @@ export default function App({ initialData = null, initialView = "setup" }) {
             <a className="wordmark" href="#">
               Apple Wrapped
             </a>
-            <button className="text-button" onClick={() => setSettings(true)}>
-              Settings
-            </button>
+            <div className="nav-actions">
+              <a
+                className="text-button github-link"
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub
+              </a>
+              <button className="text-button" onClick={() => setSettings(true)}>
+                Settings
+              </button>
+            </div>
           </header>
           <div className="home-stage">
             <FitViewport>

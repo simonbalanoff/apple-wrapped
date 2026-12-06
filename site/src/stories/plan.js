@@ -1,5 +1,5 @@
 import { STORY_VERSION } from "./facts.js";
-export const MAX_HIGHLIGHTS = 7;
+export const MAX_HIGHLIGHTS = 5;
 export function fallbackPlan(facts) {
   const groups = new Set();
   const stories = [...facts.candidates]

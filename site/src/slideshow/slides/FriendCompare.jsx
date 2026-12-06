@@ -1,3 +1,4 @@
+import { usePageActions } from "../PageOptions.jsx";
 import { useState } from "react";
 import { compareRankings } from "../../insights/music.js";
 import { FilePicker, Metrics, Evidence } from "../../insights/components.jsx";
@@ -23,6 +24,9 @@ export default function FriendCompare({
           ...[...result.onlyFirst, ...result.onlySecond].slice(0, 3),
         ].sort((a, b) => a.name.localeCompare(b.name))
       : [];
+  usePageActions({
+    save: { label: "Save my recap file", run: () => exportReplay(data) },
+  });
   return (
     <div className="slide-layout insight-layout">
       <div className="slide-copy">
@@ -59,12 +63,6 @@ export default function FriendCompare({
           </p>
         )}
         <div className="insight-actions">
-          <button
-            className="button story-action"
-            onClick={() => exportReplay(data)}
-          >
-            Save my recap file
-          </button>
           <FilePicker
             label={
               result ? "Choose a different friend" : "Open a friend’s recap"

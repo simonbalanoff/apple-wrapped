@@ -14,6 +14,7 @@ let testCache,
   getSetupState,
   StoryPlayer,
   getSlides,
+  getExploreSlides,
   getAvailableSlides,
   buildStoryFacts,
   canViewReplay,
@@ -33,7 +34,7 @@ before(async () => {
   ));
   StoryPlayer = (await server.ssrLoadModule("/src/slideshow/StoryPlayer.jsx"))
     .default;
-  ({ getSlides, getAvailableSlides, canViewReplay } =
+  ({ getSlides, getExploreSlides, getAvailableSlides, canViewReplay } =
     await server.ssrLoadModule("/src/slideshow/registry.js"));
   ({ buildStoryFacts } = await server.ssrLoadModule("/src/stories/facts.js"));
   ({ deriveStories } = await server.ssrLoadModule(
@@ -51,6 +52,7 @@ const showButton = (html) =>
 test("homepage waits for extension detection before showing installation", () => {
   const html = render(App);
   assert.match(html, /Checking the extension/);
+  assert.match(html,/href="https:\/\/github.com\/simonbalanoff\/apple-wrapped"/);
   assert.doesNotMatch(
     html,
     /Download extension|Connect Apple Music|See my Apple Wrapped/,
@@ -115,7 +117,7 @@ test("in-progress import takes priority over saved data", () => {
 });
 test("every registered sample slide renders independently", () => {
   const slides = getSlides({ data: DEMO, stories: deriveStories(DEMO) });
-  assert.ok(slides.length >= 12 && slides.length <= 20);
+  assert.ok(slides.length >= 7 && slides.length <= 16);
   assert.equal(new Set(slides.map((slide) => slide.id)).size, slides.length);
   const pages = slides.map((slide, index) =>
     render(StoryPlayer, {
@@ -129,16 +131,65 @@ test("every registered sample slide renders independently", () => {
     assert.match(html, /aria-roledescription="slide"/);
     assert.match(html, /id="slide-heading"/);
     assert.match(html, /Previous/);
+    assert.match(html,/aria-label="Page options"/);
+    assert.doesNotMatch(html,/class="highlight-actions"|class="evidence-toggle"/);
     assert.doesNotMatch(html, /NaN|undefined/);
   });
   const page = (id) => pages[slides.findIndex((slide) => slide.id === id)];
   assert.match(page("minutes"), /46,000/);
+  for (const id of ["song", "artists", "albums", "genres", "playlists"]) {
+    assert.equal(
+      (page(id).match(/class="collection-rank"/g) || []).length,
+      5,
+      id,
+    );
+  }
   assert.match(page("showdown"), /Everything In Its Right Place/);
-  assert.match(page("comeback"), /returned to number one/);
-  assert.equal((page("mystery").match(/class="game-answer /g) || []).length, 4);
-  assert.match(page("yearbook"), /Save my yearbook/);
-  assert.match(page("lineup"), /Save my lineup/);
+  assert.match(page("comeback"), /returned to the top/);
+  assert.doesNotMatch(page("yearbook"), /Save my yearbook/);
+  assert.doesNotMatch(page("lineup"), /Save my lineup/);
   assert.match(page("lineup"), /Watch again/);
+  assert.match(page("lineup"), /Explore albums, receipts/);
+});
+test("recap has a clear sequence and deeper pages remain available in Explore", () => {
+  const context = { data: DEMO, stories: deriveStories(DEMO) };
+  const main = getSlides(context),
+    extra = getExploreSlides(context);
+  const ids = main.map((s) => s.id);
+  assert.deepEqual(ids.slice(2, 7), [
+    "song",
+    "artists",
+    "albums",
+    "genres",
+    "playlists",
+  ]);
+  assert.ok(ids.indexOf("showdown") > ids.indexOf("playlists"));
+  assert.ok(ids.indexOf("artists") < ids.indexOf("comeback"));
+  assert.equal(ids.at(-1), "lineup");
+  for (const id of [
+    "artist-cards",
+    "receipts",
+    "album-crate",
+    "song-journeys",
+    "time-machine",
+    "friend-compare",
+    "mystery",
+  ]) {
+    assert.ok(!ids.includes(id));
+    assert.ok(extra.some((s) => s.id === id));
+  }
+  for (let i = 0; i < extra.length; i++) {
+    const html = render(StoryPlayer, {
+      data: DEMO,
+      initialExplore: true,
+      initialSlide: i,
+    });
+    assert.match(html, /data-mode="explore"/);
+    assert.match(html, /Back to recap/);
+    assert.doesNotMatch(html, /NaN|undefined|Play automatically/);
+    if (extra[i].id === "mystery")
+      assert.equal((html.match(/class="game-answer /g) || []).length, 4);
+  }
 });
 test("missing optional stats skip slides without inventing facts", () => {
   const data = {
@@ -176,7 +227,12 @@ test("missing optional stats skip slides without inventing facts", () => {
 
 test("all supported page types render with metadata-rich fictional data", () => {
   const data = structuredClone(DEMO);
-  data.milestones = [{title:'A fictional Apple milestone',description:'Explicit display text from a fixture.'}];
+  data.milestones = [
+    {
+      title: "A fictional Apple milestone",
+      description: "Explicit display text from a fixture.",
+    },
+  ];
   data.topSongs = data.topSongs.map((song, index) => ({
     ...song,
     name: `Fictional Track ${index}`,
@@ -193,6 +249,7 @@ test("all supported page types render with metadata-rich fictional data", () => 
     const fact = facts.candidates.find((fact) => fact.id === slide.id);
     const html = render(slide.component, {
       data,
+      category: slide.category,
       stories,
       notify: () => {},
       fact,
@@ -202,7 +259,19 @@ test("all supported page types render with metadata-rich fictional data", () => 
     assert.match(html, /id="slide-heading"/);
     assert.doesNotMatch(html, /NaN|undefined/);
   }
-  for (const id of ["decade", "connection", "outlier", "yearbook", 'artist-cards', 'album-crate', 'song-journeys', 'receipts', 'time-machine', 'friend-compare', 'milestones'])
+  for (const id of [
+    "decade",
+    "connection",
+    "outlier",
+    "yearbook",
+    "artist-cards",
+    "album-crate",
+    "song-journeys",
+    "receipts",
+    "time-machine",
+    "friend-compare",
+    "milestones",
+  ])
     assert.ok(available.some((slide) => slide.id === id));
 });
 test("AI-selected copy is visibly attributed and cannot change computed metrics", () => {

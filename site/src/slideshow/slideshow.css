@@ -1,24 +1,4 @@
-@property --glow-a {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #f0c3ac;
-}
-@property --glow-b {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #c36f61;
-}
-@property --glow-c {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #6c658d;
-}
 .story-player {
-  --ink: #fff;
-  --paper: #76535f;
-  --glow-a: #f0c3ac;
-  --glow-b: #c36f61;
-  --glow-c: #6c658d;
   --glass: #ffffff12;
   --glass-line: #ffffff24;
   position: fixed;
@@ -36,20 +16,21 @@
     background 1.5s ease,
     --glow-a 1.5s ease,
     --glow-b 1.5s ease,
-    --glow-c 1.5s ease;
+    --glow-c 1.5s ease,
+    --accent 1.5s ease;
 }
 .story-player::before {
   content: "";
   position: absolute;
   inset: -25%;
-  z-index: -1;
+  z-index: -3;
   pointer-events: none;
   background:
     radial-gradient(ellipse at 22% 15%, var(--glow-a) 0%, transparent 55%),
     radial-gradient(ellipse at 85% 50%, var(--glow-b) 0%, transparent 58%),
     radial-gradient(ellipse at 25% 100%, var(--glow-c) 0%, transparent 60%);
-  filter: blur(45px);
-  opacity: 0.88;
+  filter: blur(60px);
+  opacity: 0.72;
   animation: ambient-drift 28s ease-in-out infinite alternate;
 }
 .story-player::after {
@@ -58,42 +39,9 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    #21162c30 0%,
-    #21162c18 35%,
-    #1b163645 100%
-  );
-}
-.theme-lavender {
-  --paper: #625d86;
-  --glow-a: #bcaccf;
-  --glow-b: #a3809c;
-  --glow-c: #435a8b;
-}
-.theme-rose {
-  --paper: #995d62;
-  --glow-a: #ecc3a6;
-  --glow-b: #ce8b8a;
-  --glow-c: #675a8c;
-}
-.theme-dusk {
-  --paper: #354b66;
-  --glow-a: #8b9eae;
-  --glow-b: #526185;
-  --glow-c: #576d77;
-}
-.theme-ocean {
-  --paper: #486b86;
-  --glow-a: #accad2;
-  --glow-b: #7589b0;
-  --glow-c: #385c78;
-}
-.theme-blush {
-  --paper: #816177;
-  --glow-a: #ddbac5;
-  --glow-b: #b486a3;
-  --glow-c: #576f9a;
+  background:
+    radial-gradient(ellipse at 45% 45%, #140b2b33, transparent 75%),
+    linear-gradient(180deg, #100b2620, #100b2610 40%, #100b2655);
 }
 .story-header {
   flex-shrink: 0;
@@ -164,7 +112,8 @@
 .progress-track > span {
   display: block;
   height: 100%;
-  background: #ffffffba;
+  background: linear-gradient(90deg, #ffffff90, var(--accent));
+  box-shadow: 0 0 10px var(--accent);
   transition: width 0.1s linear;
 }
 .story-stage {
@@ -178,17 +127,17 @@
   width: 100%;
   position: relative;
   min-width: 0;
-  animation: reveal-slide 1.1s cubic-bezier(0.2, 0.65, 0.3, 1) both;
+  animation: reveal-slide 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .slide-layout {
   width: 100%;
-  max-width: 1300px;
+  max-width: 1120px;
   margin: auto;
-  padding: 30px 7%;
+  padding: 26px 6%;
   display: grid;
   grid-template-columns: 1.1fr 1fr;
   align-items: center;
-  gap: 8%;
+  gap: 7%;
 }
 .slide-copy {
   min-width: 0;
@@ -206,10 +155,10 @@
 }
 .slide-copy h1,
 .lineup-layout h1 {
-  font-size: clamp(3rem, 5.4vw, 5.4rem);
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
   font-weight: 600;
-  line-height: 1.06;
-  letter-spacing: -0.055em;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
   margin: 0 0 24px;
   overflow-wrap: anywhere;
 }
@@ -225,7 +174,7 @@
   outline: none;
 }
 .slide-description {
-  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  font-size: clamp(1rem, 1.25vw, 1.075rem);
   line-height: 1.6;
   max-width: 460px;
   color: #ffffffe0;
@@ -320,12 +269,17 @@
   margin: 0;
 }
 .story-player .cover-placeholder {
-  background: linear-gradient(145deg, #dfbccb, #8b8bad 65%, #6a708b);
+  background: linear-gradient(
+    145deg,
+    var(--glow-a),
+    var(--glow-b) 65%,
+    var(--glow-c)
+  );
   color: #ffffffe6;
   font-weight: 500;
 }
 .slide-copy > * {
-  animation: reveal-copy 1.1s 0.12s both;
+  animation: reveal-copy 650ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both;
 }
 .slide-copy > *:nth-child(n + 3) {
   animation-delay: 0.22s;
@@ -341,7 +295,7 @@
 @keyframes reveal-slide {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateX(calc(var(--page-direction, 1) * 14px)) scale(0.98);
   }
   to {
     opacity: 1;
@@ -364,7 +318,7 @@
   }
   .slide-copy h1,
   .lineup-layout h1 {
-    font-size: clamp(2.5rem, 7vh, 4.5rem);
+    font-size: clamp(2rem, 5.5vh, 3.1rem);
   }
   .giant-stat {
     font-size: clamp(4rem, 15vh, 8rem);
@@ -396,7 +350,7 @@
     gap: 24px;
   }
   .slide-copy h1 {
-    font-size: clamp(2.3rem, 9vw, 3rem);
+    font-size: clamp(1.8rem, 7.6vw, 2.35rem);
     margin-bottom: 16px;
   }
   .slide-copy > .eyebrow {
@@ -457,5 +411,80 @@ body:has(.story-player) {
   .story-player::before {
     animation: none !important;
     transition: none !important;
+  }
+}
+.explore-trigger,
+.browse-trigger {
+  border: 1px solid #ffffff35;
+  background: #ffffff0a;
+  border-radius: 18px;
+  padding: 8px 13px;
+  font-size: 0.875rem;
+  color: inherit;
+}
+.browse-trigger {
+  border-color: transparent;
+  background: transparent;
+  padding-inline: 4px;
+}
+.lineup-explore {
+  display: block;
+  margin: 18px auto 0;
+  color: inherit;
+}
+.highlight-actions .story-action,
+.artist-cards-layout .story-action {
+  min-height: 42px;
+  padding: 10px 18px;
+  font-size: 0.875rem;
+  background: #ffffff10;
+  border: 1px solid #ffffff50;
+  color: inherit;
+}
+.story-header {
+  background: linear-gradient(#17142625, transparent);
+}
+@media (max-width: 700px) {
+  .story-header > div {
+    gap: 10px;
+  }
+  .story-header .sample-badge {
+    display: none;
+  }
+  .story-brand {
+    font-size: 0.95rem;
+  }
+  .explore-trigger {
+    font-size: 0.8rem;
+    padding: 7px 11px;
+  }
+  .browse-trigger {
+    font-size: 0.8rem;
+  }
+  .story-player[data-mode="explore"] .playback {
+    justify-content: flex-end;
+  }
+  .story-player[data-mode="explore"] .page-label::before {
+    content: "Explore · ";
+  }
+}
+.story-brand .mobile-sample {
+  display: none;
+}
+@media (max-width: 700px) {
+  .story-brand .mobile-sample {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-align: left;
+    margin-top: 3px;
+    opacity: 0.75;
+  }
+  .story-header {
+    gap: 10px;
+  }
+  .story-header > div {
+    gap: 8px;
   }
 }

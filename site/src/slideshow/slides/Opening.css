@@ -7,7 +7,7 @@
   margin-bottom: 12px;
 }
 .replay-year {
-  font-size: clamp(8rem, 23vw, 23rem);
+  font-size: clamp(6rem, 15vw, 12rem);
   font-weight: 500;
   line-height: 1.05;
   letter-spacing: -0.09em;
@@ -19,7 +19,7 @@
   -webkit-text-fill-color: transparent;
 }
 .opening-layout h1 {
-  font-size: clamp(2.8rem, 5vw, 5rem);
+  font-size: clamp(2.2rem, 3.8vw, 3.4rem);
   line-height: 1.05;
   font-weight: 600;
   letter-spacing: -0.055em;
@@ -33,10 +33,10 @@
 }
 @media (max-width: 700px) {
   .replay-year {
-    font-size: 29vw;
+    font-size: 25vw;
   }
   .opening-layout h1 {
-    font-size: 3rem;
+    font-size: 2.5rem;
     margin: 24px 0 18px;
   }
 }

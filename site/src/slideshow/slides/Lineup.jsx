@@ -1,8 +1,22 @@
+import { usePageActions } from "../PageOptions.jsx";
 import "./Lineup.css";
 import { saveLineup } from "../../share.js";
 import { format } from "../format.js";
-export default function Lineup({ data, notify }) {
+export default function Lineup({ data, notify, onExplore }) {
   const artists = data.topArtists.filter((item) => item.name).slice(0, 9);
+  usePageActions({
+    save: {
+      label: "Save my lineup",
+      run: async () => {
+        try {
+          await saveLineup(data);
+          notify("Your lineup is ready to save and share.");
+        } catch {
+          notify("Could not save your lineup. Please try again.");
+        }
+      },
+    },
+  });
   return (
     <div className="lineup-layout">
       <p className="eyebrow">Your Apple Wrapped · {data.year}</p>
@@ -35,20 +49,13 @@ export default function Lineup({ data, notify }) {
           : ""}{" "}
         · Your year in music.
       </p>
-      <button
-        className="button dark-button"
-        onClick={async () => {
-          try {
-            await saveLineup(data);
-            notify("Your lineup is ready to save and share.");
-          } catch {
-            notify("Could not save your lineup. Please try again.");
-          }
-        }}
-      >
-        Save my lineup
-      </button>
+
       <p className="small-note">Keep a little of this year.</p>
+      {onExplore && (
+        <button className="text-button lineup-explore" onClick={onExplore}>
+          Explore albums, receipts & more
+        </button>
+      )}
     </div>
   );
 }

@@ -59,8 +59,8 @@ h3 {
   flex-direction: column;
   overflow: clip;
   background:
-    radial-gradient(ellipse at 0 10%, #ece8f185, transparent 60%),
-    radial-gradient(ellipse at 100% 80%, #f6e5e380, transparent 60%), #f7f7fa;
+    radial-gradient(ellipse at 0 10%, #e5dcffa0, transparent 60%),
+    radial-gradient(ellipse at 100% 80%, #ffe2ed90, transparent 60%), #f7f7fa;
 }
 html:has(.home-shell),
 body:has(.home-shell) {
@@ -157,7 +157,7 @@ body:has(.home-shell) {
   line-height: 1.2;
   letter-spacing: -0.09em;
   margin-top: 35px;
-  background: linear-gradient(135deg, #b8868b 10%, #a48baf 55%, #7586ac);
+  background: linear-gradient(135deg, #ee726f 10%, #ad52d0 55%, #5669df);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -520,3 +520,5 @@ code {
 body:has(.story-player) .toast {
   bottom: 125px;
 }
+.nav-actions { display:flex;align-items:center;gap:22px; }
+.github-link { text-decoration:none; }
