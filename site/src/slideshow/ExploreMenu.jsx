@@ -1,33 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { useAnimatedDialog } from "../components/useAnimatedDialog.js";
+import { useState } from "react";
 import { Pager } from "../insights/components.jsx";
 import FitViewport from "../components/FitViewport.jsx";
 import "./ExploreMenu.css";
 
 export default function ExploreMenu({ pages, onSelect, onClose }) {
-  const ref = useRef(null);
+  const { dialogProps, dismiss } = useAnimatedDialog(onClose);
   const [tab, setTab] = useState("stats"),
     [page, setPage] = useState(0);
   const choices = pages
     .map((item, index) => ({ ...item, index }))
     .filter((item) => (tab === "stats" ? !item.highlight : item.highlight));
   const visible = choices.slice(page * 8, page * 8 + 8);
-  useEffect(() => {
-    const dialog = ref.current;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
   return (
     <dialog
-      ref={ref}
-      className="explore-dialog"
-      onCancel={onClose}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          event.preventDefault();
-          event.stopPropagation();
-          onClose();
-        }
-      }}
+      {...dialogProps}
+      className="app-modal explore-dialog"
       aria-labelledby="explore-heading"
     >
       <FitViewport>
@@ -37,7 +25,7 @@ export default function ExploreMenu({ pages, onSelect, onClose }) {
               <p className="eyebrow">Your year, a little closer</p>
               <h2 id="explore-heading">Explore your stats</h2>
             </div>
-            <button className="text-button" onClick={onClose}>
+            <button className="text-button modal-close" onClick={dismiss}>
               Close
             </button>
           </div>
@@ -66,7 +54,10 @@ export default function ExploreMenu({ pages, onSelect, onClose }) {
           </div>
           <div className="explore-grid">
             {visible.map((item) => (
-              <button key={item.id} onClick={() => onSelect(item.index)}>
+              <button
+                key={item.id}
+                onClick={() => dismiss(() => onSelect(item.index))}
+              >
                 <strong>{item.label}</strong>
                 <span>
                   {item.highlight ? "Extra story" : "Take a closer look"}

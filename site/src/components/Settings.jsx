@@ -1,35 +1,30 @@
-import { useEffect, useRef, useState } from "react";
+import { useAnimatedDialog } from "./useAnimatedDialog.js";
+import { useState } from "react";
 import FitViewport from "./FitViewport.jsx";
 import { FilePicker } from "../insights/components.jsx";
 import { exportReplay } from "../library.js";
 
 export default function Settings({ replay, onClose, ai, onForget }) {
-  const ref = useRef(null);
+  const { dialogProps, dismiss } = useAnimatedDialog(onClose);
   const [tab, setTab] = useState("settings");
   const currentYear = new Date().getFullYear();
   const [year, setYear] = useState(
     String(Math.max(2015, (replay.data?.year || currentYear) - 1)),
   );
-  useEffect(() => {
-    const dialog = ref.current;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
   const hasData = replay.data && !replay.data.demo;
   const busy =
     ["waiting-for-apple", "collecting"].includes(replay.phase) || ai?.preparing;
   return (
     <dialog
-      className="settings-dialog"
-      ref={ref}
-      onCancel={onClose}
+      className="app-modal settings-dialog"
+      {...dialogProps}
       aria-labelledby="settings-heading"
     >
       <FitViewport>
         <div className="settings-content">
           <div className="settings-heading">
             <h2 id="settings-heading">Settings</h2>
-            <button className="text-button" onClick={onClose}>
+            <button className="text-button modal-close" onClick={dismiss}>
               Close
             </button>
           </div>
@@ -75,7 +70,7 @@ export default function Settings({ replay, onClose, ai, onForget }) {
                   className="button primary"
                   disabled={!replay.connected || busy}
                   onClick={() => {
-                    if (replay.connect(Number(year))) onClose();
+                    if (replay.connect(Number(year))) dismiss();
                   }}
                 >
                   Import {year} from Apple
@@ -180,7 +175,7 @@ export default function Settings({ replay, onClose, ai, onForget }) {
                       className="button secondary"
                       disabled={!replay.connected || busy}
                       onClick={() => {
-                        if (replay.connect(replay.data.year)) onClose();
+                        if (replay.connect(replay.data.year)) dismiss();
                       }}
                     >
                       Refresh my Replay
@@ -189,8 +184,9 @@ export default function Settings({ replay, onClose, ai, onForget }) {
                       className="text-button"
                       disabled={busy}
                       onClick={() => {
-                        (onForget || replay.forget)();
-                        onClose();
+                        dismiss(() => {
+                          (onForget || replay.forget)();
+                        });
                       }}
                     >
                       Forget my data

@@ -1,3 +1,4 @@
+import { useAnimatedDialog } from "../components/useAnimatedDialog.js";
 import {
   createContext,
   useContext,
@@ -6,7 +7,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useEffect,
 } from "react";
 import FitViewport from "../components/FitViewport.jsx";
 import { exportReplay } from "../library.js";
@@ -42,25 +42,20 @@ export function usePageActions(actions) {
   }, [registry, id, actions]);
 }
 function OptionsDialog({ entries, data, title, onClose, onBrowse, onError }) {
-  const ref = useRef(null),
-    [showEvidence, setShowEvidence] = useState(false),
+  const { dialogProps, dismiss } = useAnimatedDialog(onClose);
+  const [showEvidence, setShowEvidence] = useState(false),
     [busy, setBusy] = useState(false);
   const actions = [...entries.current.values()];
   const saves = actions.flatMap((item) => (item.save ? [item.save] : []));
   const evidence = actions.flatMap((item) =>
     item.evidence ? [item.evidence] : [],
   );
-  useEffect(() => {
-    const dialog = ref.current;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
   const save = async (run) => {
     if (busy) return;
     setBusy(true);
     try {
       await run();
-      onClose();
+      dismiss();
     } catch {
       onError?.("Could not save this page. Please try again.");
     } finally {
@@ -69,17 +64,9 @@ function OptionsDialog({ entries, data, title, onClose, onBrowse, onError }) {
   };
   return (
     <dialog
-      className="page-options-dialog"
-      ref={ref}
+      className="app-modal page-options-dialog"
+      {...dialogProps}
       aria-labelledby="page-options-heading"
-      onCancel={onClose}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          event.preventDefault();
-          event.stopPropagation();
-          onClose();
-        }
-      }}
     >
       <FitViewport>
         <div className="page-options-content">
@@ -88,7 +75,7 @@ function OptionsDialog({ entries, data, title, onClose, onBrowse, onError }) {
               <p className="eyebrow">{title}</p>
               <h2 id="page-options-heading">Page options</h2>
             </div>
-            <button className="text-button" onClick={onClose}>
+            <button className="text-button modal-close" onClick={dismiss}>
               Close
             </button>
           </div>
@@ -122,8 +109,7 @@ function OptionsDialog({ entries, data, title, onClose, onBrowse, onError }) {
             {onBrowse && (
               <button
                 onClick={() => {
-                  onClose();
-                  onBrowse();
+                  dismiss(onBrowse);
                 }}
               >
                 Browse all stats

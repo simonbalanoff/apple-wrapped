@@ -1,14 +1,44 @@
 {
   "manifest_version": 3,
-  "name": "Apple Wrapped — Apple Music companion",
-  "version": "1.1.0",
+  "name": "Apple Wrapped \u2014 Apple Music companion",
+  "version": "1.1.1",
   "description": "Connect your Apple Music Replay to Apple Wrapped. Credentials stay in your browser; only listening stats are imported.",
-  "permissions": ["activeTab", "scripting", "storage", "cookies"],
-  "host_permissions": ["https://music.apple.com/*", "http://localhost:3000/*"],
-  "background": { "service_worker": "background.js", "type": "module" },
-  "content_scripts": [
-    { "matches": ["http://localhost:3000/*"], "js": ["site-bridge.js"], "run_at": "document_idle" },
-    { "matches": ["https://music.apple.com/*"], "js": ["replay-agent.js"], "run_at": "document_idle" }
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "cookies"
   ],
-  "action": { "default_popup": "companion.html", "default_title": "Open Apple Wrapped" }
+  "host_permissions": [
+    "https://music.apple.com/*",
+    "http://localhost:3000/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost:3000/*"
+      ],
+      "js": [
+        "site-bridge.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://music.apple.com/*"
+      ],
+      "js": [
+        "replay-agent.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "companion.html",
+    "default_title": "Open Apple Wrapped"
+  }
 }
