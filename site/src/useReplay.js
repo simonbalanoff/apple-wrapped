@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { validateReplay } from "../../extension/replay-model.js";
 import { DEMO } from "./demo.js";
+import { mergeYear, portableReplay } from "./library.js";
 export const CHANNEL = "apple-wrapped-replay-v1";
 const STORAGE = "apple-wrapped.recap.v1",
   PENDING = "apple-wrapped.import.v1";
+const ARCHIVE = "apple-wrapped.years.v1",
+  FRIEND = "apple-wrapped.friend.v1";
 const post = (type, detail = {}) =>
   window.postMessage(
     { channel: CHANNEL, source: "website", type, ...detail },
@@ -27,6 +30,68 @@ export function useReplay(initialData = null) {
       return null;
     }
   });
+  const [history, setHistory] = useState(() => {
+    if (typeof window === "undefined")
+      return initialData && !initialData.demo ? [initialData] : [];
+    try {
+      const saved = readSaved(ARCHIVE, localStorage);
+      let years = Array.isArray(saved)
+        ? saved
+            .slice(0, 12)
+            .map(portableReplay)
+            .filter((d) => !d.demo)
+        : [];
+      const current = initialData || readSaved(STORAGE, localStorage);
+      if (current && !current.demo) years = mergeYear(years, current);
+      return years;
+    } catch {
+      return [];
+    }
+  });
+  const [friend, setFriend] = useState(() => {
+    if (typeof window === "undefined") return null;
+    try {
+      const saved = readSaved(FRIEND, localStorage);
+      return saved ? portableReplay(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+  const remember = useCallback(
+    (imported) => setHistory((previous) => mergeYear(previous, imported)),
+    [],
+  );
+  useEffect(() => {
+    try {
+      localStorage.setItem(ARCHIVE, JSON.stringify(history));
+    } catch {}
+  }, [history]);
+  const compareWith = useCallback(
+    (value) => {
+      const clean = value ? portableReplay(value) : null;
+      setFriend(clean);
+      if (data?.demo) return;
+      try {
+        if (clean) localStorage.setItem(FRIEND, JSON.stringify(clean));
+        else localStorage.removeItem(FRIEND);
+      } catch {}
+    },
+    [data?.demo],
+  );
+  const restore = useCallback(
+    (value) => {
+      const clean = portableReplay(value);
+      if (clean.demo)
+        throw Error("Sample files cannot replace your personal Replay.");
+      remember(clean);
+      setData(clean);
+      try {
+        localStorage.setItem(STORAGE, JSON.stringify(clean));
+      } catch {}
+      return clean;
+    },
+    [remember],
+  );
   const [connected, setConnected] = useState(false),
     connectedRef = useRef(false);
   const [phase, setPhase] = useState("idle"),
@@ -116,6 +181,7 @@ export function useReplay(initialData = null) {
             saved = false;
           }
           setData(imported);
+          remember(imported);
           setPhase("idle");
           setError("");
           post("ACK_IMPORT", { requestId: pending.current.requestId });
@@ -150,20 +216,26 @@ export function useReplay(initialData = null) {
       clearInterval(timer);
       clearTimeout(deadline);
     };
-  }, [clearPending]);
+  }, [clearPending, remember]);
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(""), 5000);
     return () => clearTimeout(timer);
   }, [notice]);
-  const connect = useCallback(() => {
+  const connect = useCallback((year = new Date().getFullYear()) => {
+    if (
+      !Number.isInteger(year) ||
+      year < 2015 ||
+      year > new Date().getFullYear()
+    )
+      return false;
     if (!connectedRef.current) return false;
     if (pending.current)
       post("CANCEL_IMPORT", { requestId: pending.current.requestId });
     const requestId = [...crypto.getRandomValues(new Uint8Array(16))]
       .map((value) => value.toString(16).padStart(2, "0"))
       .join("");
-    pending.current = { requestId, year: new Date().getFullYear() };
+    pending.current = { requestId, year };
     try {
       sessionStorage.setItem(PENDING, JSON.stringify(pending.current));
     } catch {}
@@ -183,24 +255,35 @@ export function useReplay(initialData = null) {
     cancel();
     try {
       localStorage.removeItem(STORAGE);
+      localStorage.removeItem(ARCHIVE);
+      localStorage.removeItem(FRIEND);
     } catch {}
     setData(null);
+    setHistory([]);
+    setFriend(null);
     setNotice("Your saved stats have been removed from this browser.");
   }, [cancel]);
   const sample = useCallback(() => {
     cancel();
     setData(structuredClone(DEMO));
+    setFriend(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [cancel]);
   const dismissSample = useCallback(() => {
     try {
       const saved = readSaved(STORAGE, localStorage);
       setData(saved ? validateReplay(saved) : null);
+      const comparison = readSaved(FRIEND, localStorage);
+      setFriend(comparison ? portableReplay(comparison) : null);
     } catch {
       setData(null);
     }
   }, []);
   return {
+    history,
+    friend,
+    compareWith,
+    restore,
     dismissSample,
     data,
     connected,

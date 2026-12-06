@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useStoryPlan } from "./stories/useStoryPlan.js";
 import { useReplay } from "./useReplay.js";
 import Setup from "./components/Setup.jsx";
 import Settings from "./components/Settings.jsx";
@@ -8,15 +9,25 @@ import { canViewReplay } from "./slideshow/registry.js";
 
 export default function App({ initialData = null, initialView = "setup" }) {
   const replay = useReplay(initialData);
+  const ai = useStoryPlan(replay.data);
+  const forget = () => {
+    ai.forget();
+    replay.forget();
+  };
   const [view, setView] = useState(initialView);
   const [settings, setSettings] = useState(false);
   const ready = canViewReplay(replay.data);
   const showingStory = view === "story" && ready && replay.phase === "idle";
-  const start = () => {
+  const start = async () => {
     if (ready && !["waiting-for-apple", "collecting"].includes(replay.phase)) {
       if (replay.phase === "error") replay.cancel();
       replay.notify("");
-      setView("story");
+      try {
+        await ai.prepare();
+        setView("story");
+      } catch {
+        /* Cancelled preparation keeps the homepage open. */
+      }
     }
   };
   const sample = () => {
@@ -30,6 +41,10 @@ export default function App({ initialData = null, initialView = "setup" }) {
         <StoryPlayer
           key={`${replay.data.importedAt}-${replay.data.demo}`}
           data={replay.data}
+          plan={ai.plan}
+          history={replay.history}
+          friend={replay.friend}
+          onFriend={replay.compareWith}
           notify={replay.notify}
           onExit={() => {
             if (replay.data.demo) replay.dismissSample();
@@ -48,17 +63,28 @@ export default function App({ initialData = null, initialView = "setup" }) {
           </header>
           <div className="home-stage">
             <FitViewport>
-              <Setup replay={replay} onStart={start} onSample={sample} />
+              <Setup
+                replay={replay}
+                onStart={start}
+                onSample={sample}
+                preparing={ai.preparing}
+                onCancelPreparation={ai.cancel}
+              />
             </FitViewport>
           </div>
           <footer className="footer">
-            <span>Your listening stats stay in this browser.</span>
+            <span>Your stats are saved in this browser.</span>
             <span>Not affiliated with Apple.</span>
           </footer>
         </div>
       )}
       {settings && (
-        <Settings replay={replay} onClose={() => setSettings(false)} />
+        <Settings
+          replay={replay}
+          ai={ai}
+          onForget={forget}
+          onClose={() => setSettings(false)}
+        />
       )}
       <div
         className={`toast ${replay.notice ? "visible" : ""}`}

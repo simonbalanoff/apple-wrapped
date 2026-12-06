@@ -1,9 +1,19 @@
 import { getSetupState } from "./setup-state.js";
 import { format } from "../slideshow/format.js";
 
-export default function Setup({ replay, onStart, onSample }) {
-  const state = getSetupState(replay);
-  const busy = state === "importing";
+export default function Setup({
+  replay,
+  onStart,
+  onSample,
+  preparing = false,
+  onCancelPreparation,
+}) {
+  const state = preparing ? "preparing" : getSetupState(replay);
+  const busy = state === "importing" || preparing;
+  const extensionsPage =
+    typeof navigator !== "undefined" && /Edg\//.test(navigator.userAgent)
+      ? "edge://extensions"
+      : "chrome://extensions";
   const connect = () => {
     if (!replay.connect()) replay.check();
   };
@@ -11,8 +21,7 @@ export default function Setup({ replay, onStart, onSample }) {
     <main className="home-content">
       <section className="home-intro" aria-labelledby="home-heading">
         <h1 id="home-heading">
-          Your year
-          <br />
+          Your year <br />
           in music.
         </h1>
         <p>
@@ -28,13 +37,25 @@ export default function Setup({ replay, onStart, onSample }) {
         aria-labelledby="setup-heading"
         data-setup-state={state}
       >
+        {state === "preparing" && (
+          <>
+            <div className="status-icon">
+              <span className="spinner" aria-hidden="true" />
+            </div>
+            <h2 id="setup-heading">Preparing your Wrapped…</h2>
+            <p role="status">Choosing pages for your listening stats.</p>
+            <button className="text-button" onClick={onCancelPreparation}>
+              Cancel
+            </button>
+          </>
+        )}
         {state === "checking" && (
           <>
             <div className="status-icon">
               <span className="spinner" aria-hidden="true" />
             </div>
             <h2 id="setup-heading">Checking the extension…</h2>
-            <p role="status">This takes a moment.</p>
+            <p role="status">Looking for the extension in this browser.</p>
           </>
         )}
         {state === "install" && (
@@ -54,8 +75,7 @@ export default function Setup({ replay, onStart, onSample }) {
             <ol className="install-instructions">
               <li>Unzip the download.</li>
               <li>
-                Open <code>chrome://extensions</code> in Chrome or{" "}
-                <code>edge://extensions</code> in Edge.
+                Open <code>{extensionsPage}</code>.
               </li>
               <li>
                 Turn on <strong>Developer mode</strong>, click{" "}
@@ -66,10 +86,10 @@ export default function Setup({ replay, onStart, onSample }) {
               className="text-button"
               onClick={() => window.location.reload()}
             >
-              I’ve installed it — reload page
+              Reload page
             </button>
             <p className="setup-hint">
-              Already installed? Make sure it’s enabled, then reload this page.
+              Already installed? Enable it and reload.
             </p>
           </>
         )}
@@ -91,7 +111,7 @@ export default function Setup({ replay, onStart, onSample }) {
             </button>
           </>
         )}
-        {busy && (
+        {state === "importing" && (
           <>
             <div className="status-icon">
               <span className="spinner" aria-hidden="true" />
@@ -117,10 +137,7 @@ export default function Setup({ replay, onStart, onSample }) {
             <h2 id="setup-heading">
               Your {replay.data.year} Wrapped is ready.
             </h2>
-            <p>
-              {format(replay.data.totals.minutes)} minutes of listening. See the
-              songs and artists you played most.
-            </p>
+            <p>{format(replay.data.totals.minutes)} minutes of listening.</p>
             {replay.error && (
               <p className="error" role="alert">
                 {replay.error} Your previous import is still available.

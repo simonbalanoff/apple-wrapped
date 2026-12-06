@@ -3,6 +3,7 @@ import { deriveStories } from "../../../extension/replay-model.js";
 import { getSlides } from "./registry.js";
 import "./slideshow.css";
 import FitViewport from "../components/FitViewport.jsx";
+import { DEMO_HISTORY } from "../demo.js";
 
 const DURATION = 9000;
 const isControl = (target) =>
@@ -15,9 +16,16 @@ export default function StoryPlayer({
   onExit,
   notify,
   initialSlide = 0,
+  plan = null,
+  history = [],
+  friend = null,
+  onFriend,
 }) {
   const stories = useMemo(() => deriveStories(data), [data]);
-  const slides = useMemo(() => getSlides({ data, stories }), [data, stories]);
+  const slides = useMemo(
+    () => getSlides({ data, stories, plan, history }),
+    [data, stories, plan, history],
+  );
   const [index, setIndex] = useState(() =>
     Math.max(0, Math.min(initialSlide, slides.length - 1)),
   );
@@ -78,6 +86,7 @@ export default function StoryPlayer({
   }, [index, autoplay]);
   useEffect(() => {
     const onKey = (event) => {
+      if (document.querySelector("dialog[open]")) return;
       if (event.key === "Escape") {
         onExit();
         return;
@@ -187,7 +196,17 @@ export default function StoryPlayer({
             aria-roledescription="slide"
             aria-label={`${index + 1} of ${slides.length}: ${slide.label}`}
           >
-            <Page data={data} stories={stories} notify={notify} />
+            <Page
+              data={data}
+              stories={stories}
+              notify={notify}
+              fact={slide.fact}
+              copy={slide.copy}
+              generationSource={slide.generationSource}
+              history={data.demo ? DEMO_HISTORY : history}
+              friend={friend}
+              onFriend={onFriend}
+            />
           </div>
         </FitViewport>
       </section>
@@ -236,7 +255,7 @@ export default function StoryPlayer({
       </footer>
       <p className="keyboard-help">
         {slide.interactive && autoplay
-          ? "Autoplay is paused for your mystery. Choose Next page when you’re ready."
+          ? "Take your time here. Choose Next page when you’re ready."
           : "Use arrow keys or swipe to explore. Space toggles autoplay. Escape returns to setup."}
       </p>
     </main>
