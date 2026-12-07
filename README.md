@@ -4,6 +4,8 @@
 
 Apple Wrapped turns Apple Music Replay data into a personal, animated story: the favorites, close calls, returning artists, and listening patterns that make a year feel like yours.
 
+![Apple Wrapped opening screen with the year and an animated purple gradient.](docs/images/recap.jpg)
+
 ## The experience
 
 The recap opens with listening time and consecutive top-five pages for songs, artists, albums, genres, and playlists, wherever those categories are available. It then picks the strongest personal stories the data supports: a close race between favorite songs, an artist’s share of listening time, a returning monthly number one, or the release eras that kept showing up.
@@ -20,6 +22,18 @@ A separate **Explore stats** view adds depth without interrupting the recap:
 - A monthly song yearbook that can be saved as an image.
 
 A fictional sample recap lets visitors explore the experience without connecting an account.
+
+## Screenshots
+
+Screenshots use fictional sample listening data.
+
+| Top-five favorites | Personal listening highlights |
+| --- | --- |
+| ![Top five songs with annual play counts.](docs/images/top-songs.jpg) | ![A comparison of the two most-played songs.](docs/images/song-race.jpg) |
+
+| Monthly song yearbook | Listening receipts |
+| --- | --- |
+| ![A month-by-month grid of favorite songs.](docs/images/yearbook.jpg) | ![Annual listening receipts with ranked songs, plays, and available minutes.](docs/images/listening-receipts.jpg) |
 
 **Built with:** React, Vite, JavaScript, CSS, Canvas, a Chrome extension, and an optional Node/Anthropic integration.
 

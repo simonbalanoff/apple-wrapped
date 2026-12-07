@@ -41,7 +41,19 @@ export function useAnimatedDialog(onClose) {
   useLayoutEffect(() => {
     const dialog = ref.current;
     dialog.showModal();
+    const content = dialog.querySelector(".fit-content");
+    const measure = () => {
+      if (content)
+        dialog.style.setProperty(
+          "--modal-content-height",
+          `${content.offsetHeight}px`,
+        );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    if (content) observer.observe(content);
     return () => {
+      observer.disconnect();
       closing.current = false;
       clearTimeout(timer.current);
       afterClose.current = null;

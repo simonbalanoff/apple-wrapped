@@ -12,6 +12,7 @@ dialog.app-modal {
   border-radius: 24px;
   padding: 0;
   max-height: none;
+  height: min(var(--modal-content-height, 620px), 88dvh);
   overflow: clip;
   box-shadow:
     0 28px 100px #100c2855,
