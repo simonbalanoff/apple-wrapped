@@ -4,7 +4,10 @@ import {
   backgroundSeed,
   drawingSize,
 } from "./src/visuals/procedural-background.js";
-import { sceneAppearance } from "./src/visuals/background-scenes.js";
+import {
+  sceneAppearance,
+  groupBackgroundChapters,
+} from "./src/visuals/background-scenes.js";
 import { DEMO } from "./src/demo.js";
 
 test("procedural seeds are repeatable and ignore unrelated or credential fields", () => {
@@ -43,9 +46,46 @@ test("favorite pages have distinct compositions and restrained neighboring tints
     5,
   );
   assert.equal(new Set(looks.map((look) => JSON.stringify(look.tint))).size, 5);
-  assert.deepEqual([...new Set(looks.map((look) => look.form))].sort(), [0, 1]);
+  assert.deepEqual([...new Set(looks.map((look) => look.form))], [2]);
+  assert.deepEqual(
+    ["opening", "showdown", "song", "decade"].map(
+      (scene) => sceneAppearance(scene).form,
+    ),
+    [0, 1, 2, 3],
+  );
   assert.ok(
     looks.every((look) => look.tint.every((value) => Math.abs(value) <= 0.08)),
   );
   assert.deepEqual(sceneAppearance("new-page"), sceneAppearance("new-page"));
+});
+
+test("background chapters stay contiguous while preserving order within each material", () => {
+  const input = [
+    "opening",
+    "thread",
+    "minutes",
+    "song",
+    "artists",
+    "albums",
+    "genres",
+    "playlists",
+    "decade",
+    "streak-story",
+    "showdown",
+    "artist-share",
+    "comeback",
+    "yearbook",
+    "lineup",
+  ].map((id) => ({ id }));
+  const ordered = groupBackgroundChapters(input);
+  assert.deepEqual(
+    ordered.slice(0, 8).map((slide) => slide.id),
+    input.slice(0, 8).map((slide) => slide.id),
+  );
+  const runs = ordered
+    .map((slide) => sceneAppearance(slide.id).form)
+    .filter((form, index, all) => index === 0 || form !== all[index - 1]);
+  assert.deepEqual(runs, [0, 2, 1, 3]);
+  assert.equal(ordered.at(-1).id, "lineup");
+  assert.equal(new Set(ordered.map((slide) => slide.id)).size, input.length);
 });

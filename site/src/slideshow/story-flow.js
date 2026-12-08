@@ -1,3 +1,4 @@
+import { groupBackgroundChapters } from "../visuals/background-scenes.js";
 const FAVORITES = new Set(["song", "artists", "albums", "genres", "playlists"]);
 const CONNECTIONS = {
   artists: "The artists you kept coming back to.",
@@ -18,7 +19,8 @@ const CONNECTIONS = {
 // Sequence copy belongs here, rather than in individual page components. Missing
 // categories simply disappear; transitions never refer to an unavailable page.
 export function connectStory(slides, year) {
-  return slides.map((slide, index) => ({
+  const ordered = groupBackgroundChapters(slides);
+  return ordered.map((slide, index) => ({
     ...slide,
     chapter: ["opening", "minutes", "thread"].includes(slide.id)
       ? "Your year"
@@ -28,11 +30,11 @@ export function connectStory(slides, year) {
           ? "The whole year"
           : "Behind the rankings",
     leadIn:
-      slide.id === "song" && slides[index - 1]?.id === "minutes"
+      slide.id === "song" && ordered[index - 1]?.id === "minutes"
         ? "Here’s what filled those minutes."
         : slide.id === "lineup"
           ? `And that was your ${year}.`
           : CONNECTIONS[slide.id],
-    nextLabel: slides[index + 1]?.label,
+    nextLabel: ordered[index + 1]?.label,
   }));
 }

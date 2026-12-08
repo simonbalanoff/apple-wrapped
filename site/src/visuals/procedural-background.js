@@ -65,7 +65,7 @@ export function createProceduralBackground(canvas, initial = {}) {
     appearance = sceneAppearance(options.scene),
     strength = appearance.strength,
     shape = [...appearance.shape],
-    form = appearance.form,
+    modes = [0, 1, 2, 3].map((index) => (index === appearance.form ? 1 : 0)),
     speed = appearance.speed,
     seed = options.seed + appearance.offset;
   let pointer = [0.5, 0.5],
@@ -117,6 +117,11 @@ export function createProceduralBackground(canvas, initial = {}) {
       throw error;
     }
     program = gl.createProgram();
+    if (!program) {
+      gl.deleteShader(vertex);
+      gl.deleteShader(fragment);
+      throw Error("Program allocation failed");
+    }
     gl.attachShader(program, vertex);
     gl.attachShader(program, fragment);
     gl.linkProgram(program);
@@ -125,6 +130,7 @@ export function createProceduralBackground(canvas, initial = {}) {
     if (!gl.getProgramParameter(program, gl.LINK_STATUS))
       throw Error("Shader link failed");
     buffer = gl.createBuffer();
+    if (!buffer) throw Error("Buffer allocation failed");
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(
       gl.ARRAY_BUFFER,
@@ -143,7 +149,7 @@ export function createProceduralBackground(canvas, initial = {}) {
         "seed",
         "strength",
         "shape",
-        "form",
+        "modes",
         "a",
         "b",
         "c",
@@ -179,8 +185,13 @@ export function createProceduralBackground(canvas, initial = {}) {
     shape = shape.map(
       (value, i) => value + (appearance.shape[i] - value) * 0.065,
     );
-    form += (appearance.form - form) * 0.055;
-    if (Math.abs(appearance.form - form) < 0.001) form = appearance.form;
+    modes = modes.map((value, index) => {
+      const target = index === appearance.form ? 1 : 0;
+      const next = value + (target - value) * 0.065;
+      return Math.abs(target - next) < 0.0005 ? target : next;
+    });
+    const total = modes.reduce((sum, value) => sum + value, 0);
+    modes = modes.map((value) => value / total);
     speed += (appearance.speed - speed) * 0.06;
     seed += (options.seed + appearance.offset - seed) * 0.04;
     pointer = pointer.map(
@@ -193,7 +204,7 @@ export function createProceduralBackground(canvas, initial = {}) {
     gl.uniform1f(locations.seed, seed);
     gl.uniform1f(locations.strength, strength);
     gl.uniform4fv(locations.shape, shape);
-    gl.uniform1f(locations.form, form);
+    gl.uniform4fv(locations.modes, modes);
     ["a", "b", "c", "accent"].forEach((name, i) =>
       gl.uniform3fv(locations[name], palette[i]),
     );
@@ -215,6 +226,8 @@ export function createProceduralBackground(canvas, initial = {}) {
     cancelAnimationFrame(frame);
     frame = 0;
     last = 0;
+    styleUntil = performance.now() + 1800;
+    lastStyle = 0;
     canvas.dataset.motion = document.hidden
       ? "paused"
       : animate()
@@ -227,7 +240,7 @@ export function createProceduralBackground(canvas, initial = {}) {
       nextPalette = palette;
       strength = appearance.strength;
       shape = [...appearance.shape];
-      form = appearance.form;
+      modes = [0, 1, 2, 3].map((index) => (index === appearance.form ? 1 : 0));
       speed = appearance.speed;
       seed = options.seed + appearance.offset;
       draw(performance.now());

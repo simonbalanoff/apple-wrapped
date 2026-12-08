@@ -17,7 +17,7 @@ uniform float u_time;
 uniform float u_seed;
 uniform float u_strength;
 uniform vec4 u_shape;
-uniform float u_form;
+uniform vec4 u_modes;
 uniform vec3 u_a;
 uniform vec3 u_b;
 uniform vec3 u_c;
@@ -44,6 +44,31 @@ float field(vec2 p) {
   }
   return n;
 }
+float bell(float x) { return exp(-x * x); }
+float stars(vec2 p, float time, float layer) {
+  vec2 cell = floor(p), local = fract(p) - .5;
+  vec2 center = (vec2(hash(cell + layer), hash(cell + layer + 7.1)) - .5) * .5;
+  float d = length(local - center);
+  float visible = step(.83, hash(cell + 23.4 + layer));
+  float twinkle = .78 + .22 * sin(time * .4 + hash(cell + 9.7) * 6.28);
+  return visible * twinkle * (bell(d * 38.0) * .9 + bell(d * 8.0) * .13);
+}
+// Broad, overlapping currents rather than hard facets. The highlight follows
+// the middle of each veil, keeping this softer than the sharper ribbon folds.
+vec3 silk(vec2 p, vec2 warp, float time, float quiet) {
+  float current = p.y * 1.25 + warp.x * .85 + .24 * sin(p.x * 1.4 + time * .45);
+  float phaseA = current * 2.45 + p.x * .32 - time * .28;
+  float phaseB = current * 1.75 - p.x * .52 + 1.9 + time * .2;
+  float veilA = clamp(.5 + .5 * sin(phaseA), 0.0, 1.0);
+  float veilB = clamp(.5 + .5 * sin(phaseB), 0.0, 1.0);
+  float luminous = pow(veilA, 2.0) * .65 + pow(veilB, 2.0) * .35;
+  float sheen = bell((veilA - .55) * 7.0) * .6 + bell((veilB - .6) * 8.0) * .4;
+  vec3 tint = mix(u_a, u_b, smoothstep(.1, .9, veilB));
+  tint = mix(tint, u_c, (1.0 - veilA) * .55);
+  vec3 material = vec3(.075, .055, .115) + tint * (.26 + luminous * .72 * u_strength * quiet);
+  material += mix(u_accent, u_c, veilB) * sheen * .095 * u_strength * quiet;
+  return material;
+}
 void main() {
   vec2 uv = gl_FragCoord.xy / u_resolution;
   vec2 p = (gl_FragCoord.xy - .5 * u_resolution) / min(u_resolution.x, u_resolution.y);
@@ -57,7 +82,7 @@ void main() {
                    field(p * 1.35 + vec2(13.7 - t * .34, 6.2)));
   vec2 q = p + .7 * (warp - .5);
   float flow = q.x * 2.0 + q.y * 1.1 + u_shape.w * sin(q.y * 2.1 + t) + warp.y;
-  float fold = .5 + .5 * sin(flow * u_shape.z + t * .6);
+  float fold = clamp(.5 + .5 * sin(flow * u_shape.z + t * .6), 0.0, 1.0);
   float light = pow(fold, 3.0);
   float edge = pow(fold, 25.0);
   float lower = .5 + .5 * sin(q.y * 1.7 - q.x * .6 + u_seed * 9.0);
@@ -66,10 +91,11 @@ void main() {
   float quiet = .67 + .33 * smoothstep(.05, .66, length(uv - .5));
   vec3 color = vec3(.075, .055, .115) + tint * (.24 + .63 * light * u_strength * quiet);
   color += mix(u_accent, u_c, lower) * edge * .105 * u_strength;
+  color *= u_modes.x;
   // A second field uses warped radial distances: liquid lenses with soft
   // interiors and refracted rims. The same palette/noise make the transition
   // feel like one material changing shape, rather than a new background cut.
-  if (u_form > .001) {
+  if (u_modes.y > .001) {
     vec2 lensSpace = p - vec2(u_seed * 8.1, u_seed * 3.4) + .18 * (warp - .5);
     vec2 centerA = vec2(.38 + .10 * sin(t * .5), .10 + .08 * cos(t * .4));
     vec2 centerB = vec2(-.52 + .08 * cos(t * .35), -.24 + .06 * sin(t * .6));
@@ -79,14 +105,24 @@ void main() {
     float radiusB = .28 + .025 * cos(u_seed * 4.0 - t * .25);
     float poolA = exp(-pow(distanceA / radiusA, 2.0) * 1.7);
     float poolB = exp(-pow(distanceB / radiusB, 2.0) * 1.8);
-    float rimA = exp(-pow((distanceA - radiusA) * 18.0, 2.0));
-    float rimB = exp(-pow((distanceB - radiusB) * 22.0, 2.0));
-    float caustic = pow(.5 + .5 * sin(distanceA * 16.0 + warp.x * 3.0 - t), 6.0) * poolA;
+    float rimA = bell((distanceA - radiusA) * 18.0);
+    float rimB = bell((distanceB - radiusB) * 22.0);
+    float caustic = pow(clamp(.5 + .5 * sin(distanceA * 16.0 + warp.x * 3.0 - t), 0.0, 1.0), 6.0) * poolA;
     vec3 glassTint = mix(u_c, u_a, .5 + .5 * sin(lensSpace.y * 1.8 + u_seed * 5.0));
     glassTint = mix(glassTint, u_b, warp.y * .65);
     vec3 glass = vec3(.075, .055, .115) + glassTint * (.25 + .85 * (poolA + poolB * .7) * u_strength * quiet);
     glass += mix(u_accent, u_a, lower) * (rimA * .24 + rimB * .18 + caustic * .16) * u_strength;
-    color = mix(color, glass, u_form);
+    color += glass * u_modes.y;
+  }
+  if (u_modes.z > .001) color += silk(p, warp, t, quiet) * u_modes.z;
+  if (u_modes.w > .001) {
+    float nearStars = stars(p * 11.0 + vec2(t * .14, -t * .07), t, 4.7);
+    float farStars = stars(p * 19.0 - vec2(t * .06, t * .03), t, 19.3);
+    float margins = .2 + .8 * smoothstep(.12, .65, length(uv - .5));
+    float nebula = pow(max(0.0, warp.x * .75 + warp.y * .25), 3.0);
+    vec3 dust = vec3(.065, .05, .105) + mix(u_a, u_c, warp.y) * (.22 + nebula * .7);
+    dust += (u_accent * nearStars * .65 + mix(u_b, u_c, .7) * farStars * .8) * u_strength * margins;
+    color += dust * u_modes.w;
   }
   color += (hash(gl_FragCoord.xy + u_seed * 100.0) - .5) * .008;
   gl_FragColor = vec4(color, 1.0);

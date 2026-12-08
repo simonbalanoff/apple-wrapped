@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createServer } from "vite";
+import { sceneAppearance } from "./src/visuals/background-scenes.js";
 import { DEMO } from "./src/demo.js";
 let testCache,
   server,
@@ -182,6 +183,15 @@ test("recap only exposes the ordered story and preserves consecutive favorites",
   assert.ok(ids.indexOf("showdown") > ids.indexOf("playlists"));
   assert.ok(ids.indexOf("artists") < ids.indexOf("comeback"));
   assert.equal(ids.at(-1), "lineup");
+  const forms = main.map((slide) => sceneAppearance(slide.id).form);
+  const runs = forms.filter(
+    (form, index) => index === 0 || form !== forms[index - 1],
+  );
+  assert.equal(
+    new Set(runs).size,
+    runs.length,
+    "a background family must not reappear later",
+  );
   const lowArtistShare = structuredClone(DEMO);
   lowArtistShare.topArtists[0].minutes = 0;
   const focused = getSlides({
