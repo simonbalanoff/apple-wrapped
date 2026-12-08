@@ -1,3 +1,4 @@
+import { presentationFor } from "./slideshow/presentation.js";
 import { FONT_FAMILY } from "./typography.js";
 import { safeArtwork } from "./artwork.js";
 import { downloadFile } from "./library.js";
@@ -109,10 +110,22 @@ export function shareCanvas(year, demo = false, variant = "story") {
   canvas.height = variant === "lineup" ? 1400 : 1350;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw Error("Image export is unavailable.");
-  const background = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-  background.addColorStop(0, variant === "showdown" ? "#66445f" : "#51405f");
-  background.addColorStop(0.6, "#302740");
-  background.addColorStop(1, "#2e3b58");
+  const background = ctx.createLinearGradient(
+    0,
+    0,
+    canvas.width,
+    canvas.height,
+  );
+  const palette = presentationFor(variant).palette;
+  const colors =
+    palette === "blue"
+      ? ["#344a70", "#25334b", "#263c58"]
+      : palette === "teal"
+        ? ["#39574e", "#263c3b", "#263e46"]
+        : ["#51405f", "#302740", "#2e3b58"];
+  background.addColorStop(0, colors[0]);
+  background.addColorStop(0.6, colors[1]);
+  background.addColorStop(1, colors[2]);
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.strokeStyle = "#ffffff15";

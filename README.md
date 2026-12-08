@@ -10,7 +10,7 @@ Your top five. The song that almost took first place. The artist who came back m
 
 On the homepage, choose **Preview with sample data** to explore a complete recap. The preview uses a fictional listening year and needs no account or extension. A hosted demo is coming soon.
 
-For your own recap, a companion browser extension imports your Apple Music Replay stats. The homepage shows the next setup action, then takes you straight into your Wrapped when your data is ready.
+For your own recap, a companion browser extension imports your Apple Music Replay stats on desktop. The homepage guides the current setup step, then takes you straight into your Wrapped when your data is ready. On a phone, open a saved recap file or try the sample.
 
 ## Follow the thread
 
@@ -39,11 +39,15 @@ Explore the year’s monthly number-one songs in an artwork-led calendar, with c
 | ![A calendar of album covers with prominent month labels and details for the selected song.](docs/images/yearbook.jpg) | ![Closing slide with a shareable card of album artwork, top artists, favorite song, listening thread, and total minutes.](docs/images/recap-poster.jpg) |
 
 <details>
-<summary>See the homepage and mobile experience</summary>
+<summary>See the homepage, extension, and mobile experience</summary>
 
 The homepage shares the recap’s visual style and shows only the setup action still needed. On phones, the thread’s details sit below the chart so the graph stays clear.
 
 ![Homepage with the extension setup panel and a sample recap preview.](docs/images/homepage.jpg)
+
+The companion uses the same icon and typography in a quieter charcoal popup.
+
+<img src="docs/images/extension.png" width="320" alt="Apple Wrapped companion with a charcoal background, the shared thread icon, and a lavender Open Apple Wrapped button." />
 
 <img src="docs/images/listening-thread-mobile.jpg" width="320" alt="Phone view of the listening thread, with a readable month panel below the chart." />
 
@@ -52,8 +56,8 @@ The homepage shares the recap’s visual style and shows only the setup action s
 ## Behind the experience
 
 - **Modular slides.** A slide registry separates page components, data requirements, and story ordering, so new pages can be added without growing one giant component.
-- **Procedural backgrounds.** Four WebGL/GLSL styles—ribbons, liquid silk, glass pools, and constellations—blend smoothly through the recap. Backgrounds use no images or videos. Related pages share a style and neighboring colors.
-- **Designed for the screen.** The recap fits the viewport, supports keyboard and swipe navigation, and offers optional autoplay. Reduced motion uses a still background; CSS gradients provide a fallback when WebGL is unavailable.
+- **Procedural backgrounds.** Four WebGL/GLSL styles—ribbons, liquid silk, glass pools, and constellations—blend smoothly through the recap. Backgrounds use no images or videos. Related pages share a style and color family: violet for the introduction, blue for the rankings, teal-green for the personal stories, then violet for the closing chapter.
+- **Designed for the screen.** The recap fits the viewport, supports keyboard and swipe navigation, and offers optional autoplay. Charts and cards keep their own touch gestures; interactive pages wait while you explore. Reduced motion uses a still background; CSS gradients provide a fallback when WebGL is unavailable.
 - **Exportable keepsakes.** The interactive trading card and its PNG downloads use the same Canvas renderer, keeping artwork, typography, and layout consistent. The yearbook also exports as an illustrated calendar.
 
 **Built with:** React · Vite · JavaScript · CSS · WebGL / GLSL · Canvas · Chrome extension APIs. Optional story wording uses a Node endpoint and Anthropic.

@@ -33,15 +33,17 @@
     --glow-c 1.4s ease,
     --accent 1.4s ease;
 }
-.story-player[data-palette="indigo"] {
-  --glow-a: #625c9c;
-  --glow-b: #705b91;
-  --glow-c: #344f79;
-  --accent: #d3dcff;
+
+/* Color follows the chapter, not individual slide IDs. */
+.story-player[data-palette="blue"] {
+  --glow-a: #4a75ba;
+  --glow-b: #5267a8;
+  --glow-c: #2d577e;
+  --accent: #cbdfff;
 }
-.story-player[data-palette="berry"] {
-  --glow-a: #8b608f;
-  --glow-b: #925577;
-  --glow-c: #4b447a;
-  --accent: #f3d0e0;
+.story-player[data-palette="teal"] {
+  --glow-a: #5b9c83;
+  --glow-b: #428b7c;
+  --glow-c: #315c68;
+  --accent: #c6eadd;
 }

@@ -1,22 +1,7 @@
-// One visual system, with neighboring hues and a few deliberate compositions.
-const INDIGO = new Set([
-  "artist-cards",
-  "artist-share",
-  "deep-dive",
-  "reign",
-  "comeback",
-  "time-machine",
-  "friend-compare",
-]);
-const BERRY = new Set([
-  "showdown",
-  "song",
-  "song-artist",
-  "outlier",
-  "journey",
-  "song-journeys",
-  "connection",
-]);
+import { sceneAppearance } from "../visuals/background-scenes.js";
+
+// Each background chapter shares a color family, including optional pages.
+const CHAPTER_PALETTES = { 0: "violet", 2: "blue", 1: "teal", 3: "violet" };
 const QUIET = new Set([
   "thread",
   "song",
@@ -34,13 +19,7 @@ const QUIET = new Set([
 export function presentationFor(id) {
   return {
     surface: "color",
-    palette: ["song", "artists", "albums", "genres", "playlists"].includes(id)
-      ? "violet"
-      : INDIGO.has(id)
-        ? "indigo"
-        : BERRY.has(id)
-          ? "berry"
-          : "violet",
+    palette: CHAPTER_PALETTES[sceneAppearance(id).form],
     atmosphere: QUIET.has(id)
       ? "quiet"
       : id === "minutes"

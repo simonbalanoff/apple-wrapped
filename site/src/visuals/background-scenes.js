@@ -56,18 +56,19 @@ export function sceneAppearance(scene = "home") {
     0.6,
     0.75,
   ];
+  const form = RIBBON_SCENES.has(scene)
+    ? 0
+    : SILK_SCENES.has(scene)
+      ? 2
+      : STAR_SCENES.has(scene)
+        ? 3
+        : 1;
   return {
     shape,
-    tint,
+    tint: form === 1 || form === 2 ? tint.map((value) => value * 0.35) : tint,
     strength,
     speed,
-    form: RIBBON_SCENES.has(scene)
-      ? 0
-      : SILK_SCENES.has(scene)
-        ? 2
-        : STAR_SCENES.has(scene)
-          ? 3
-          : 1,
+    form,
     offset: fraction * 0.12,
   };
 }
