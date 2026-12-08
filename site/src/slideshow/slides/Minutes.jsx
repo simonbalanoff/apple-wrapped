@@ -5,17 +5,22 @@ export default function Minutes({ data }) {
   return (
     <div className="slide-layout minutes-layout">
       <div className="slide-copy">
-        <p className="eyebrow">Your listening time</p>
+        <p className="eyebrow">First, the time you gave it.</p>
         <h1 id="slide-heading" tabIndex={-1}>
-          You made time for music.
+          Music was
+          <br />
+          part of your year.
         </h1>
+        <p className="slide-description">
+          That’s {format(Math.round(data.totals.minutes / 60))} hours with your
+          music.
+        </p>
+      </div>
+      <div className="minutes-total">
         <div className="giant-stat">
-          <CountUp value={data.totals.minutes} />
+          <CountUp value={data.totals.minutes} duration={1900} />
         </div>
         <p className="stat-unit">minutes of listening.</p>
-        <p className="slide-description">
-          That’s {format(Math.round(data.totals.minutes / 60))} hours with your music.
-        </p>
         <div className="mini-stats">
           {["songs", "artists", "albums"]
             .filter((key) => Number.isFinite(data.totals[key]))

@@ -45,6 +45,7 @@ export default function Highlight({
   copy,
   generationSource,
   data,
+  leadIn,
   notify = () => {},
 }) {
   const Visual = VISUALS[fact.id];
@@ -60,6 +61,7 @@ export default function Highlight({
             metrics: fact.metrics,
             demo: data.demo,
             filename: fact.id,
+            visual: fact.visual,
           });
           notify("Your story card is ready to share.");
         } catch {
@@ -87,11 +89,22 @@ export default function Highlight({
         <p className="eyebrow">
           {generationSource === "ai"
             ? "Your listening · AI-assisted"
-            : "Your listening"}
+            : leadIn || "Your listening"}
         </p>
-        <h1 id="slide-heading" tabIndex={-1}>
-          {renderCopy(copy.title, fact.tokens)}
-        </h1>
+        {fact.id === "showdown" ? (
+          <div className="race-title">
+            <p className="race-teaser" aria-hidden="true">
+              Two favorites. One finish line.
+            </p>
+            <h1 id="slide-heading" tabIndex={-1}>
+              {renderCopy(copy.title, fact.tokens)}
+            </h1>
+          </div>
+        ) : (
+          <h1 id="slide-heading" tabIndex={-1}>
+            {renderCopy(copy.title, fact.tokens)}
+          </h1>
+        )}
         <p className="slide-description">
           {renderCopy(copy.body, fact.tokens)}
         </p>

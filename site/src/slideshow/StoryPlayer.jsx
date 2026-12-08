@@ -10,6 +10,7 @@ import { presentationFor } from "./presentation.js";
 import "./scenes.css";
 import "./palette.css";
 import "./compact.css";
+import "./storytelling.css";
 import ExploreMenu from "./ExploreMenu.jsx";
 import { useCompactViewport } from "./useCompactViewport.js";
 import PageOptions, { PageOptionsProvider } from "./PageOptions.jsx";
@@ -109,6 +110,7 @@ export default function StoryPlayer({
   useEffect(() => {
     if (elapsed < DURATION || exploring || menuOpen) return;
     if (index < slides.length - 1) {
+      setDirection(1);
       setIndex((current) => current + 1);
       setElapsed(0);
     } else setAutoplay(false);
@@ -220,7 +222,7 @@ export default function StoryPlayer({
               <span className="progress-track">
                 <span
                   style={{
-                    width: `${i < activeIndex ? 100 : i === index ? (autoplay ? (elapsed / DURATION) * 100 : 100) : 0}%`,
+                    width: `${i < activeIndex ? 100 : i === activeIndex ? (autoplay ? (elapsed / DURATION) * 100 : 100) : 0}%`,
                   }}
                 />
               </span>
@@ -269,6 +271,7 @@ export default function StoryPlayer({
                 fact={slide.fact}
                 copy={slide.copy}
                 generationSource={slide.generationSource}
+                leadIn={slide.leadIn}
                 history={data.demo ? DEMO_HISTORY : history}
                 friend={friend}
                 onFriend={onFriend}
@@ -283,7 +286,7 @@ export default function StoryPlayer({
               {String(activeIndex + 1).padStart(2, "0")}{" "}
               <span>/ {String(activeSlides.length).padStart(2, "0")}</span>
             </span>
-            <span className="page-label">{slide.label}</span>
+            <span className="page-label">{slide.chapter || slide.label}</span>
           </div>
           <div className="playback">
             {!exploring && (
@@ -322,6 +325,9 @@ export default function StoryPlayer({
             ) : (
               <button
                 className="nav-button next-button"
+                title={
+                  slide.nextLabel ? `Up next: ${slide.nextLabel}` : undefined
+                }
                 onClick={() => move(1)}
               >
                 Next page
@@ -330,6 +336,12 @@ export default function StoryPlayer({
           </div>
         </footer>
         <p className="keyboard-help">
+          {!exploring && slide.nextLabel && (
+            <span className="next-story">
+              Up next · {slide.nextLabel}
+              <span aria-hidden="true"> / </span>
+            </span>
+          )}
           {waitingForInteraction && autoplay && !playing
             ? "Take your time here. Choose Next page when you’re ready."
             : exploring

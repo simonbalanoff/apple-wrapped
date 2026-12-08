@@ -18,6 +18,11 @@ const BERRY = new Set([
   "connection",
 ]);
 const QUIET = new Set([
+  "song",
+  "artists",
+  "albums",
+  "genres",
+  "playlists",
   "receipts",
   "album-crate",
   "yearbook",

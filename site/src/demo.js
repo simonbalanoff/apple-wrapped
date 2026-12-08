@@ -19,6 +19,27 @@ const songs = [
   ["Baby", "Four Tet", 45, 4],
   ["The Sweetest Taboo", "Sade", 40, 9],
 ];
+const songArtwork = [
+  "kid-a",
+  "blonde",
+  "new-energy",
+  "love-deluxe",
+  "texas-sun",
+  "this-is-happening",
+  "in-rainbows",
+  "blonde",
+  "sixteen-oceans",
+  "promise",
+];
+const albumArtwork = [
+  "in-rainbows",
+  "blonde",
+  "new-energy",
+  "love-deluxe",
+  "texas-sun",
+  "this-is-happening",
+];
+const art = (name) => `/demo-artwork/${name}.jpg`;
 const monthMinutes = [
   2800, 3100, 2400, 3800, 4100, 3600, 2900, 4800, 5200, 6100, 7200,
 ];
@@ -29,7 +50,7 @@ const catalog = songs.map(([name, artist, plays, peakMonth], index) => ({
   artist,
   plays,
   peakMonth,
-  artwork: "",
+  artwork: art(songArtwork[index]),
   minutes: null,
   firstPlayed: `2026-02-${String(index + 1).padStart(2, "0")}T12:00:00Z`,
   lastPlayed: "2026-11-27T18:00:00Z",
@@ -60,7 +81,7 @@ export const DEMO = {
     topArtist: {
       id: `sample-artist-${index % 6}`,
       name: artists[index % 6],
-      artwork: "",
+      artwork: art(`artist-${index % 6}`),
     },
     topSong: catalog[index % catalog.length],
     topAlbum: {
@@ -75,7 +96,7 @@ export const DEMO = {
     rank: index + 1,
     name,
     artist: "",
-    artwork: "",
+    artwork: art(`artist-${index}`),
     minutes: 4200 - index * 430,
     plays: 810 - index * 80,
   })),
@@ -130,7 +151,7 @@ DEMO.topAlbums = [
   rank: i + 1,
   name,
   artist,
-  artwork: "",
+  artwork: art(albumArtwork[i]),
   minutes: 2100 - i * 190,
   plays: 210 - i * 17,
 }));

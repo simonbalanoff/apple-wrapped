@@ -37,7 +37,7 @@ const CATEGORIES = {
     metric: "minutes",
   },
 };
-export default function Rankings({ data, category = "songs" }) {
+export default function Rankings({ data, category = "songs", leadIn }) {
   const config = CATEGORIES[category],
     items = data[config.field].filter((item) => item?.name).slice(0, 5);
   const total = config.total ? data.totals[config.total] : null;
@@ -45,7 +45,7 @@ export default function Rankings({ data, category = "songs" }) {
     <div className={`ranking-layout ranking-${category}`}>
       <div className="ranking-heading">
         <p className="eyebrow">
-          Your favorites ·{" "}
+          {leadIn || "Your favorites"} ·{" "}
           {items.length === 5 ? "Top five" : `${items.length} returned`}
         </p>
         <h1 id="slide-heading" tabIndex={-1}>
@@ -73,6 +73,9 @@ export default function Rankings({ data, category = "songs" }) {
               </span>
               {category !== "genres" && <Cover item={item} />}
               <div className="collection-credit">
+                {index === 0 && (
+                  <span className="collection-winner">Your number one</span>
+                )}
                 <strong title={item.name}>{item.name}</strong>
                 {item.artist && <span>{item.artist}</span>}
               </div>

@@ -1,66 +1,69 @@
+import {
+  shareCanvas,
+  drawText,
+  loadArtwork,
+  drawArtwork,
+  downloadCanvas,
+} from "./share-canvas.js";
+import { format } from "./slideshow/format.js";
+
 export async function saveLineup(data) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1080;
-  canvas.height = 1350;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Image export is unavailable in this browser.");
-  const background = ctx.createLinearGradient(0, 0, 1080, 1350);
-  background.addColorStop(0, "#c0608e");
-  background.addColorStop(0.45, "#9241a5");
-  background.addColorStop(1, "#3847a2");
-  ctx.fillStyle = background;
-  ctx.fillRect(0, 0, 1080, 1350);
-  const glow = ctx.createRadialGradient(100, 0, 0, 100, 0, 1100);
-  glow.addColorStop(0, "#f5d3b960");
-  glow.addColorStop(1, "#f5d3b900");
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, 1080, 1350);
-  ctx.fillStyle = "#ffffffdd";
-  ctx.textAlign = "center";
-  ctx.font = "400 26px Helvetica, Arial, sans-serif";
-  ctx.fillText("Your Apple Wrapped", 540, 95);
-  ctx.fillStyle = "#ffffffaa";
-  ctx.font = "500 200px Helvetica, Arial, sans-serif";
-  ctx.fillText(String(data.year), 540, 305);
-  ctx.fillStyle = "#fff";
-  ctx.font = "500 62px Helvetica, Arial, sans-serif";
-  ctx.fillText("Your year. On repeat.", 540, 410);
-  let y = 550;
-  for (const [index, artist] of data.topArtists
-    .filter((item) => item.name)
-    .slice(0, 7)
-    .entries()) {
-    let size = index === 0 ? 58 : 36;
-    do {
-      ctx.font = `400 ${size}px Helvetica, Arial, sans-serif`;
-      if (ctx.measureText(artist.name).width <= 900) break;
-      size -= 2;
-    } while (size > 18);
-    ctx.fillStyle = index === 0 ? "#fff" : "#ffffffd9";
-    ctx.fillText(artist.name, 540, y);
-    y += index === 0 ? 105 : 82;
+  const { canvas, ctx } = shareCanvas(data.year, data.demo, "lineup");
+  drawText(ctx, "Your year. On repeat.", 72, 225, {
+    size: 66,
+    weight: 500,
+    lines: 1,
+  });
+  const songs = data.topSongs.filter((s) => s.name).slice(0, 3);
+  const images = await Promise.all(songs.map(loadArtwork));
+  songs.forEach((song, i) =>
+    drawArtwork(ctx, images[i], song, 72 + i * 320, 290, 296, 3),
+  );
+  const artists = data.topArtists.filter((a) => a.name).slice(0, 5);
+  if (artists.length) {
+    drawText(ctx, "YOUR TOP ARTISTS", 72, 665, { size: 22, color: "#cfc7dd" });
+    artists.forEach((artist, i) => {
+      drawText(ctx, String(i + 1).padStart(2, "0"), 72, 735 + i * 64, {
+        size: 20,
+        color: "#b7adc7",
+      });
+      drawText(ctx, artist.name, 116, 735 + i * 64, {
+        size: i === 0 ? 40 : 30,
+        width: 425,
+        lines: 1,
+        weight: i === 0 ? 500 : 400,
+      });
+    });
   }
-  ctx.fillStyle = "#ffffffb8";
-  ctx.font = "400 24px Helvetica, Arial, sans-serif";
-  ctx.fillText(
-    `${new Intl.NumberFormat("en-US").format(data.totals.minutes)} minutes of your year in music`,
-    540,
-    1230,
-  );
-  ctx.font = "400 22px Helvetica, Arial, sans-serif";
-  ctx.fillText(
-    data.demo ? "Apple Wrapped · SAMPLE DATA" : "Apple Wrapped",
-    540,
-    1300,
-  );
-  const blob = await new Promise((resolve) =>
-    canvas.toBlob(resolve, "image/png"),
-  );
-  if (!blob) throw new Error("Could not create the image. Please try again.");
-  const url = URL.createObjectURL(blob),
-    link = document.createElement("a");
-  link.href = url;
-  link.download = `my-apple-wrapped-${data.year}.png`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  if (songs[0]) {
+    drawText(ctx, "YOUR TOP SONG", 620, 665, { size: 22, color: "#cfc7dd" });
+    const end = drawText(ctx, songs[0].name, 620, 735, {
+      size: 38,
+      width: 388,
+      lines: 3,
+      lineHeight: 48,
+      weight: 500,
+    });
+    drawText(ctx, songs[0].artist, 620, end + 12, {
+      size: 25,
+      width: 388,
+      lines: 2,
+      color: "#cfc7dd",
+    });
+  }
+  ctx.fillStyle = "#ffffff30";
+  ctx.fillRect(72, 1080, 936, 1);
+  drawText(ctx, format(data.totals.minutes), 72, 1180, {
+    size: 80,
+    width: 550,
+    lines: 1,
+    weight: 500,
+  });
+  drawText(ctx, "minutes of music", 620, 1170, {
+    size: 30,
+    width: 388,
+    lines: 1,
+    color: "#e0d7e9",
+  });
+  await downloadCanvas(canvas, `my-apple-wrapped-${data.year}.png`);
 }

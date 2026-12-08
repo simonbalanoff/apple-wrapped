@@ -5,7 +5,9 @@ export default function CountUp({ value, duration = 1450 }) {
   const [display, setDisplay] = useState(value);
   useLayoutEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame, started;
+    let frame,
+      last,
+      elapsed = 0;
     const stop = () => {
       cancelAnimationFrame(frame);
       setDisplay(value);
@@ -16,8 +18,9 @@ export default function CountUp({ value, duration = 1450 }) {
     }
     setDisplay(0);
     const tick = (now) => {
-      started ??= now;
-      const progress = Math.min(1, (now - started) / duration);
+      if (last !== undefined && !document.hidden) elapsed += now - last;
+      last = now;
+      const progress = Math.min(1, elapsed / duration);
       setDisplay(Math.round(value * (1 - Math.pow(1 - progress, 4))));
       if (progress < 1) frame = requestAnimationFrame(tick);
     };
@@ -25,10 +28,15 @@ export default function CountUp({ value, duration = 1450 }) {
     const changed = () => {
       if (media.matches) stop();
     };
+    const visibility = () => {
+      last = undefined;
+    };
+    document.addEventListener("visibilitychange", visibility);
     media.addEventListener("change", changed);
     return () => {
       cancelAnimationFrame(frame);
       media.removeEventListener("change", changed);
+      document.removeEventListener("visibilitychange", visibility);
     };
   }, [value, duration]);
   return (

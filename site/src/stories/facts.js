@@ -2,7 +2,7 @@ import { validateReplay } from "../../../extension/replay-model.js";
 import { MONTHS, format } from "../slideshow/format.js";
 import { extraStoryFacts } from "../insights/music.js";
 
-export const STORY_VERSION = 3;
+export const STORY_VERSION = 5;
 const text = (value) => {
   if (typeof value !== "string") return "";
   const clean = value.replace(/[\u0000-\u001f]/g, " ").trim();
@@ -145,7 +145,7 @@ export function buildStoryFacts(data) {
         "reign",
         "monthly",
         94,
-        "They held the top spot.",
+        "{months} months at the top.",
         "{artist} led your listening for {months} consecutive months, from {start} to {end}.",
         {
           artist: reign.artist.name,
@@ -175,9 +175,11 @@ export function buildStoryFacts(data) {
     const landslide = ranked.length >= 5 && first.plays > rest;
     const title = landslide
       ? "One song outplayed the rest."
-      : gap / first.plays <= 0.15
-        ? "Your top two were close."
-        : "Your favorite had a clear lead.";
+      : gap === 0
+        ? "A tie at the top."
+        : gap / first.plays <= 0.15
+          ? "Just {gap} plays apart."
+          : "A lead of {gap} plays.";
     const body = landslide
       ? "{song} had more plays than your next four favorites combined."
       : "{song} finished {gap} plays ahead of {runnerup}.";

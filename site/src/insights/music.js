@@ -98,15 +98,19 @@ export function receipt(data, category, month = null) {
   };
 }
 
+const datedFavorites = (data) =>
+  named(data.topSongs)
+    .slice(0, 100)
+    .filter(
+      (s) =>
+        /^\d{4}-\d{2}-\d{2}/.test(s.releaseDate || "") &&
+        Number(s.releaseDate.slice(0, 4)) >= 1900 &&
+        Number(s.releaseDate.slice(0, 4)) <= data.year &&
+        s.plays > 0,
+    );
 export function releaseProfile(data) {
   const songs = named(data.topSongs).slice(0, 100);
-  const dated = songs.filter(
-    (s) =>
-      /^\d{4}-\d{2}-\d{2}/.test(s.releaseDate || "") &&
-      Number(s.releaseDate.slice(0, 4)) >= 1900 &&
-      Number(s.releaseDate.slice(0, 4)) <= data.year &&
-      s.plays > 0,
-  );
+  const dated = datedFavorites(data);
   if (dated.length < 5 || dated.length / songs.length < 0.5) return null;
   const plays = dated.reduce((n, s) => n + s.plays, 0);
   const meanYear =
@@ -280,7 +284,7 @@ export function extraStoryFacts(data) {
       "artist-share",
       "devotion",
       89,
-      "Your artist of the year.",
+      "{share} of your minutes. One artist.",
       "{share} of your listening time went to {artist}.",
       { artist: favorite.artist.name, share: `${favorite.share.toFixed(1)}%` },
       [
@@ -301,7 +305,7 @@ export function extraStoryFacts(data) {
       "release-age",
       "era",
       88,
-      "A little history on repeat.",
+      "Your favorites averaged {age} years.",
       "Your dated favorites averaged {age} years old, weighted by plays.",
       { age: format(release.age) },
       [metric(release.age, "years · average catalog release age")],
@@ -363,7 +367,7 @@ export function extraStoryFacts(data) {
       "volume-jump",
       "momentum",
       82,
-      "You turned it up.",
+      "{ratio} the music in {month}.",
       "You listened {ratio} as much in {month} as in {previous}.",
       {
         ratio: `${jump.ratio.toFixed(1)}×`,
@@ -379,7 +383,36 @@ export function extraStoryFacts(data) {
       ],
     );
   const identity = listeningIdentity(data);
-  if (identity)
+  if (identity) {
+    const profile = releaseProfile(data);
+    const tracks = favorite?.tracks || [];
+    const identityMetrics =
+      identity.id === "time-traveler" && profile
+        ? [
+            metric(profile.age, "years · average release age"),
+            metric(profile.dated, "dated favorites"),
+          ]
+        : identity.id === "deep-cut"
+          ? [metric(tracks.length, "returned tracks by your top artist")]
+          : identity.id === "anchor" && favorite?.share !== null
+            ? [
+                {
+                  value: `${favorite.share.toFixed(1)}%`,
+                  label: "of your minutes with your top artist",
+                },
+              ]
+            : [
+                metric(identity.distinct, "different monthly headliners"),
+                metric(identity.leaders, "returned monthly winners"),
+              ];
+    const identitySongs =
+      identity.id === "time-traveler"
+        ? datedFavorites(data)
+            .sort((a, b) => a.releaseDate.localeCompare(b.releaseDate))
+            .slice(0, 3)
+        : identity.id === "deep-cut"
+          ? tracks.slice(0, 3)
+          : [];
     add(
       "identity",
       "identity",
@@ -387,18 +420,17 @@ export function extraStoryFacts(data) {
       identity.title,
       "{description}",
       { description: identity.body },
-      [
-        metric(identity.distinct, "different monthly headliners"),
-        metric(identity.leaders, "returned monthly winners"),
-      ],
+      identityMetrics,
       [identity.evidence],
+      { identity: identity.id, songs: identitySongs },
     );
+  }
   if (data.streak?.days >= 7)
     add(
       "streak-story",
       "routine",
       80,
-      "You kept the music going.",
+      "{days} days of music in a row.",
       "Your longest reported listening streak lasted {days} days.",
       { days: format(data.streak.days) },
       [metric(data.streak.days, "days in your longest reported streak")],

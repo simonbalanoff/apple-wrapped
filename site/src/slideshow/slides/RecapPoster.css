@@ -1,0 +1,122 @@
+.recap-poster {
+  width: 100%;
+  max-width: 350px;
+  margin: auto;
+  padding: 24px;
+  border-radius: 6px;
+  background:
+    radial-gradient(ellipse at 100% 0%, #90709975, transparent 65%),
+    linear-gradient(155deg, #40314e, #292641 75%, #303c59);
+  box-shadow: 0 24px 70px #10091c44;
+  border: 1px solid #ffffff20;
+  text-align: left;
+}
+.poster-masthead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.poster-masthead > span {
+  font-size: 0.7rem;
+  opacity: 0.8;
+}
+.poster-masthead > strong {
+  font-size: 1.6rem;
+  letter-spacing: -0.06em;
+  font-weight: 500;
+}
+.poster-sleeves {
+  display: flex;
+  gap: 8px;
+  margin: 20px 0;
+}
+.poster-sleeves .cover {
+  width: calc((100% - 16px) / 3);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 2px;
+  object-fit: cover;
+}
+.poster-label {
+  display: block;
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.65;
+  margin-bottom: 10px;
+}
+.poster-artists ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.poster-artists li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 7px;
+}
+.poster-artists li > span {
+  font-size: 0.6rem;
+  opacity: 0.6;
+}
+.poster-artists li > strong {
+  font-size: 0.9rem;
+  line-height: 1.25;
+  font-weight: 450;
+  overflow-wrap: anywhere;
+}
+.poster-artists li:first-child > strong {
+  font-size: 1.2rem;
+  font-weight: 550;
+}
+.poster-song {
+  border-top: 1px solid #ffffff20;
+  padding-top: 16px;
+  margin-top: 18px;
+}
+.poster-song > strong {
+  display: block;
+  font-weight: 500;
+  font-size: 0.9rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.poster-song > span:last-child {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.65;
+  margin-top: 5px;
+}
+.poster-minutes {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 18px;
+}
+.poster-minutes > strong {
+  font-size: 1.6rem;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+.poster-minutes > span {
+  font-size: 0.65rem;
+  opacity: 0.7;
+}
+@media (max-width: 700px) {
+  .recap-poster {
+    padding: 18px;
+    max-width: 285px;
+  }
+  .poster-sleeves {
+    margin: 14px 0;
+  }
+  .poster-artists li {
+    margin-top: 5px;
+  }
+  .poster-song {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+}

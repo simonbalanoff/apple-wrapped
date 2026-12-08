@@ -81,12 +81,74 @@ export function StreakCalendar({ data }) {
     </div>
   );
 }
-export function IdentitySculpture() {
+export function IdentitySculpture({ data, fact }) {
+  if (fact.visual.songs?.length)
+    return (
+      <div className="identity-records">
+        <p>
+          {fact.visual.identity === "time-traveler"
+            ? "Older releases in your favorites"
+            : "More from your top artist"}
+        </p>
+        {fact.visual.songs.map((song, i) => (
+          <article key={song.id || i}>
+            <Cover item={song} />
+            <div>
+              <strong>{song.name}</strong>
+              <span>{song.artist}</span>
+            </div>
+            {fact.visual.identity === "time-traveler" && (
+              <span className="identity-release-year">
+                {song.releaseDate.slice(0, 4)}
+              </span>
+            )}
+          </article>
+        ))}
+        {fact.visual.identity === "time-traveler" && (
+          <span className="headliners-more">
+            Catalog release years · reissues can have newer dates.
+          </span>
+        )}
+      </div>
+    );
+  const headliners = new Map(),
+    months = new Set();
+  for (const month of data.months) {
+    if (
+      !Number.isInteger(month.month) ||
+      month.month < 1 ||
+      month.month > 12 ||
+      months.has(month.month)
+    )
+      continue;
+    months.add(month.month);
+    const artist = month.topArtist;
+    if (!artist?.name) continue;
+    const key = artist.name.normalize("NFKC").trim().toLowerCase();
+    const current = headliners.get(key) || { artist, wins: 0 };
+    current.wins++;
+    headliners.set(key, current);
+  }
+  const artists = [...headliners.values()].sort((a, b) => b.wins - a.wins);
   return (
-    <div className="identity-sculpture" aria-hidden="true">
-      {Array.from({ length: 6 }, (_, i) => (
-        <span key={i} style={{ "--petal": i }} />
-      ))}
+    <div className="identity-headliners">
+      <p>Your monthly headliners</p>
+      <div>
+        {artists.slice(0, 6).map(({ artist, wins }, i) => (
+          <article key={artist.name} style={{ "--headliner": i }}>
+            <Cover item={artist} />
+            <strong>{artist.name}</strong>
+            <span>
+              {wins} {wins === 1 ? "month" : "months"} at number one
+            </span>
+          </article>
+        ))}
+      </div>
+      {artists.length > 6 && (
+        <span className="headliners-more">
+          Plus {artists.length - 6} more monthly headliners.
+        </span>
+      )}
     </div>
   );
 }

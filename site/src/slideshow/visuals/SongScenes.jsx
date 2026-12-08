@@ -1,30 +1,33 @@
 import Cover from "../../components/Cover.jsx";
+import CountUp from "../CountUp.jsx";
 import { format, MONTHS, date } from "../format.js";
 
 export function SongPodium({ fact }) {
-  const songs = fact.visual.songs || [],
-    max = Math.max(1, ...songs.map((s) => s.plays || 0));
+  const songs = fact.visual.songs || [];
+  const max = Math.max(1, ...songs.map((s) => s.plays || 0));
   return (
-    <div className="song-podium">
-      {songs.slice(0, 2).map((song, index) => (
-        <article className={`podium-place place-${index + 1}`} key={index}>
-          <div className="podium-art">
-            <Cover item={song} />
-            <span className="podium-rank">#{index + 1}</span>
-          </div>
-          <div className="podium-caption">
+    <div className="song-race" aria-label="Annual play count comparison">
+      {songs.slice(0, 2).map((song, i) => (
+        <article className={`race-lane race-lane-${i + 1}`} key={song.id || i}>
+          <Cover item={song} />
+          <div className="race-credit">
             <strong>{song.name}</strong>
             <span>{song.artist}</span>
           </div>
-          <div className="podium-score">
-            <strong>{format(song.plays)}</strong>
+          <div className="race-count">
+            <strong>
+              <CountUp value={song.plays} duration={2200} />
+            </strong>
             <span>plays</span>
           </div>
-          <span className="podium-bar">
+          <div className="race-track" aria-hidden="true">
             <span style={{ width: `${((song.plays || 0) / max) * 100}%` }} />
-          </span>
+          </div>
         </article>
       ))}
+      <p className="race-source">
+        Annual plays · your two highest returned counts
+      </p>
       {songs.length > 2 && (
         <p className="podium-footnote">
           Also in the comparison:{" "}

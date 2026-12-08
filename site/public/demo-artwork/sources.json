@@ -1,0 +1,101 @@
+[
+  {
+    "file": "kid-a.jpg",
+    "title": "Kid A",
+    "artist": "Radiohead",
+    "source": "https://music.apple.com/us/album/everything-in-its-right-place/1097862870?i=1097863108&uo=4",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/bd/8e/13/bd8e1358-b367-a689-cb84-cebd0b067dc4/634904078263.png/480x480bb.jpg"
+  },
+  {
+    "file": "blonde.jpg",
+    "title": "Blonde",
+    "artist": "Frank Ocean",
+    "source": "https://music.apple.com/us/album/white-ferrari/1146195596?i=1146195725&uo=4",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/bb/45/68/bb4568f3-68cd-619d-fbcb-4e179916545d/BlondCover-Final.jpg/480x480bb.jpg"
+  },
+  {
+    "file": "new-energy.jpg",
+    "title": "New Energy",
+    "artist": "Four Tet",
+    "source": "https://music.apple.com/us/album/two-thousand-and-seventeen/1288517633?i=1288518126&uo=4",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/aa/99/b5/aa99b504-2656-85c4-965a-3bc80e52d0f2/666017319728_cover.jpg/480x480bb.jpg"
+  },
+  {
+    "file": "love-deluxe.jpg",
+    "title": "Love Deluxe",
+    "artist": "Sade",
+    "source": "https://music.apple.com/us/album/no-ordinary-love/158796559?i=158796562&uo=4",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/18/c8/d7/18c8d7bc-8491-09e6-df0d-6e0a83ead680/mzi.wsikzifg.jpg/480x480bb.jpg"
+  },
+  {
+    "file": "texas-sun.jpg",
+    "title": "Texas Sun - EP",
+    "artist": "Khruangbin & Leon Bridges",
+    "source": "https://music.apple.com/us/album/texas-sun/1485581308?i=1485581309&uo=4",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/ed/90/53/ed9053df-0476-f6aa-d7f2-8664fc589904/656605151465.jpg/480x480bb.jpg"
+  },
+  {
+    "file": "this-is-happening.jpg",
+    "title": "This Is Happening",
+    "artist": "LCD Soundsystem",
+    "source": "https://music.apple.com/us/album/dance-yrself-clean/693387639?i=693387645&uo=4",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/96/92/e6/9692e643-bc82-ae9c-2791-1e26c8fb141e/5099964204352.jpg/480x480bb.jpg"
+  },
+  {
+    "file": "in-rainbows.jpg",
+    "title": "In Rainbows",
+    "artist": "Radiohead",
+    "source": "https://music.apple.com/us/album/weird-fishes-arpeggi/1109714933?i=1109715168&uo=4",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/dd/50/c7/dd50c790-99ac-d3d0-5ab8-e3891fb8fd52/634904032463.png/480x480bb.jpg"
+  },
+  {
+    "file": "sixteen-oceans.jpg",
+    "title": "Sixteen Oceans",
+    "artist": "Four Tet",
+    "source": "https://music.apple.com/us/album/baby/1501382860?i=1501382867&uo=4",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/34/b0/7f/34b07f62-22a4-9906-e62c-17b77fb5f1ff/3663729105363_cover.jpg/480x480bb.jpg"
+  },
+  {
+    "file": "promise.jpg",
+    "title": "Promise",
+    "artist": "Sade",
+    "source": "https://music.apple.com/us/album/the-sweetest-taboo/211677347?i=211677413&uo=4",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Features125/v4/8b/22/0b/8b220bf9-7a5f-d266-3d39-c17d0070f3fa/dj.ylfbscrn.jpg/480x480bb.jpg"
+  },
+  {
+    "file": "artist-0.jpg",
+    "artist": "Radiohead",
+    "source": "https://music.apple.com/us/artist/657515",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/AMCArtistImages211/v4/8a/49/84/8a498443-718e-40c0-404e-d1380c2352b7/ami-identity-531db02daa273271c643ba631a46b9d5-2026-09-07T07-12-12.872Z_cropped.png/480x480bb.jpg"
+  },
+  {
+    "file": "artist-1.jpg",
+    "artist": "Frank Ocean",
+    "source": "https://music.apple.com/us/artist/442122051",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Features126/v4/d8/90/47/d8904782-ec1f-d3fc-a4cb-3efb713c9ac8/mzl.vhdbrgee.jpg/480x480bb.jpg"
+  },
+  {
+    "file": "artist-2.jpg",
+    "artist": "Four Tet",
+    "source": "https://music.apple.com/us/artist/35888604",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Features115/v4/f9/72/96/f972960a-06fb-6438-e3df-1604461dbc08/mzl.pdagxjol.jpg/480x480bb.jpg"
+  },
+  {
+    "file": "artist-3.jpg",
+    "artist": "Sade",
+    "source": "https://music.apple.com/us/artist/475591",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Features125/v4/28/f4/44/28f44446-b7cf-cdfb-2b13-a0df627d4fd9/mzl.kmuihloc.jpg/480x480bb.jpg"
+  },
+  {
+    "file": "artist-4.jpg",
+    "artist": "Khruangbin",
+    "source": "https://music.apple.com/us/artist/478520598",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/AMCArtistImages221/v4/98/87/5e/98875e42-670b-08f3-3a73-ea99ccc449e7/ami-identity-3979fd9bdeb8c70264ac7766c24afde3-2025-10-31T16-51-56.100Z_cropped.png/480x480bb.jpg"
+  },
+  {
+    "file": "artist-5.jpg",
+    "artist": "LCD Soundsystem",
+    "source": "https://music.apple.com/us/artist/29525428",
+    "artwork": "https://is1-ssl.mzstatic.com/image/thumb/Features125/v4/f7/68/d5/f768d58a-0dc3-22f0-69a5-1d2ae2f4cb95/mzl.yohugugk.jpg/480x480bb.jpg"
+  }
+]

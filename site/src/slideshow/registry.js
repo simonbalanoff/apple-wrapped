@@ -18,6 +18,7 @@ import FriendCompare from "./slides/FriendCompare.jsx";
 import Milestones from "./slides/Milestones.jsx";
 import Rankings from "./slides/Rankings.jsx";
 import { DEMO_HISTORY } from "../demo.js";
+import { connectStory } from "./story-flow.js";
 
 // Add a component here to add a page. Data-dependent pages declare their own gate.
 // Every component receives {data, stories, notify}; navigation stays in StoryPlayer.
@@ -212,22 +213,25 @@ export function getSlides(context) {
     "streak-story",
   ].flatMap(take);
   const identity = take("identity");
-  return [
-    available.get("opening"),
-    available.get("minutes"),
-    ...favorites,
-    ...songHighlights,
-    ...artistHighlights,
-    ...monthly,
-    ...highlights,
-    ...identity,
-    ...(!plan.stories.length && available.has("chapters")
-      ? [available.get("chapters")]
-      : []),
-    ...["yearbook", "lineup"]
-      .filter((id) => available.has(id))
-      .map((id) => available.get(id)),
-  ];
+  return connectStory(
+    [
+      available.get("opening"),
+      available.get("minutes"),
+      ...favorites,
+      ...songHighlights,
+      ...artistHighlights,
+      ...monthly,
+      ...highlights,
+      ...identity,
+      ...(!plan.stories.length && available.has("chapters")
+        ? [available.get("chapters")]
+        : []),
+      ...["yearbook", "lineup"]
+        .filter((id) => available.has(id))
+        .map((id) => available.get(id)),
+    ],
+    context.data.year,
+  );
 }
 
 // The deeper views are always reachable, without lengthening the main recap.

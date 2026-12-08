@@ -10,7 +10,7 @@ Apple Wrapped turns Apple Music Replay data into a personal, animated story: the
 
 The recap opens with listening time and consecutive top-five pages for songs, artists, albums, genres, and playlists, wherever those categories are available. It then picks the strongest personal stories the data supports: a close race between favorite songs, an artist’s share of listening time, a returning monthly number one, or the release eras that kept showing up.
 
-The presentation combines related gradients, artwork, restrained motion, and layouts tailored to each story. Pages fit the screen, with keyboard and swipe navigation, optional autoplay, and reduced-motion support.
+An artwork-led opening leads into listening time, favorites, and the stories behind the rankings. The song race counts up to the real totals before revealing the gap; the closing recap brings the year into one shareable poster. Related gradients and layouts tailored to each story keep the pages connected. Pages fit the screen, with keyboard and swipe navigation, optional autoplay, and reduced-motion support.
 
 A separate **Explore stats** view adds depth without interrupting the recap:
 

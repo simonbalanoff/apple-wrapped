@@ -48,13 +48,11 @@ test("receipts distinguish annual, abridged, full, missing, and legacy winner-on
 test("release age is weighted by plays and suppressed when date coverage is insufficient", () => {
   const data = structuredClone(DEMO);
   data.year = 2026;
-  data.topSongs = data.topSongs
-    .slice(0, 5)
-    .map((s, i) => ({
-      ...s,
-      releaseDate: i === 0 ? "2000-01-01" : "2020-01-01",
-      plays: i === 0 ? 4 : 1,
-    }));
+  data.topSongs = data.topSongs.slice(0, 5).map((s, i) => ({
+    ...s,
+    releaseDate: i === 0 ? "2000-01-01" : "2020-01-01",
+    plays: i === 0 ? 4 : 1,
+  }));
   assert.equal(releaseProfile(data).age, 16);
   data.topSongs[0].releaseDate = "2099-01-01";
   assert.equal(releaseProfile(data), null);
@@ -153,4 +151,18 @@ test("song journey dates reject impossible, out-of-year and malformed dates", ()
     summaryDate("2026-01-01T12:00:00Z", 2026),
     "2026-01-01T12:00:00Z",
   );
+});
+
+test("listening identity visuals and metrics support the actual classification", () => {
+  const data = structuredClone(DEMO);
+  const story = () => extraStoryFacts(data).find((f) => f.id === "identity");
+  assert.equal(story().visual.identity, "time-traveler");
+  assert.equal(story().metrics[0].value, String(releaseProfile(data).age));
+  assert.ok(story().visual.songs.every((s) => s.releaseDate && s.plays > 0));
+  data.months.forEach((m) => {
+    m.topArtist = data.topArtists[0];
+  });
+  assert.equal(story().visual.identity, "loyalist");
+  assert.equal(story().visual.songs.length, 0);
+  assert.equal(story().metrics[0].value, "1");
 });

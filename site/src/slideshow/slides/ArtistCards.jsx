@@ -40,6 +40,7 @@ export default function ArtistCards({ data, notify = () => {} }) {
             metrics,
             demo: data.demo,
             filename: `artist-${selected + 1}`,
+            visual: { artist, song: favorite },
           });
           notify("Your artist card is ready to share.");
         } catch {

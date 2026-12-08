@@ -1,25 +1,33 @@
 .slide-layout.minutes-layout {
-  display: block;
-  text-align: center;
-  max-width: 1000px;
-}
-.minutes-layout .slide-description {
-  margin: 16px auto 0;
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 8%;
+  align-items: center;
+  text-align: left;
+  max-width: 1060px;
 }
 .minutes-layout h1 {
-  font-size: clamp(2rem, 3.8vw, 3.5rem);
+  font-size: clamp(2.2rem, 3.8vw, 3.4rem);
+  line-height: 1.12;
   font-weight: 500;
 }
+.minutes-layout .slide-description {
+  margin: 20px 0 0;
+  max-width: 290px;
+}
+.minutes-total {
+  min-width: 0;
+}
 .stat-unit {
-  font-size: 1.4rem;
+  font-size: 1.2rem;
   letter-spacing: -0.02em;
-  opacity: 0.9;
+  opacity: 0.8;
+  margin-top: 12px;
 }
 .mini-stats {
   display: flex;
-  justify-content: center;
-  gap: 55px;
-  margin-top: 44px;
+  gap: 30px;
+  margin-top: 32px;
 }
 .mini-stats > div {
   display: flex;
@@ -27,29 +35,39 @@
   gap: 7px;
 }
 .mini-stats strong {
-  font-size: 1.8rem;
+  font-size: 1.6rem;
   letter-spacing: -0.04em;
   font-weight: 500;
 }
 .mini-stats span {
-  font-size: 0.85rem;
+  font-size: 0.75rem;
   opacity: 0.65;
 }
 @media (max-width: 700px) {
+  .slide-layout.minutes-layout {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    padding-inline: 9%;
+  }
   .minutes-layout h1 {
-    font-size: 2rem;
+    font-size: 2.3rem;
+  }
+  .minutes-layout .slide-description {
+    font-size: 0.9rem;
+    max-width: none;
   }
   .mini-stats {
-    gap: 26px;
-    margin-top: 32px;
+    gap: 28px;
   }
   .mini-stats strong {
     font-size: 1.4rem;
   }
-  .mini-stats span {
-    font-size: 0.75rem;
-  }
   .stat-unit {
-    font-size: 1.2rem;
+    font-size: 1rem;
+  }
+}
+@media (max-height: 700px) and (max-width: 700px) {
+  .slide-layout.minutes-layout {
+    gap: 22px;
   }
 }

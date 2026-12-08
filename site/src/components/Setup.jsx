@@ -1,5 +1,6 @@
 import { getSetupState } from "./setup-state.js";
 import { format } from "../slideshow/format.js";
+import RecapPreview from "./RecapPreview.jsx";
 
 export default function Setup({
   replay,
@@ -28,9 +29,7 @@ export default function Setup({
           Your top songs, favorite artists, and listening stats from Apple
           Music.
         </p>
-        <div className="home-year" aria-hidden="true">
-          {replay.data?.year || new Date().getFullYear()}
-        </div>
+        <RecapPreview data={state === "ready" ? replay.data : null} />
       </section>
       <section
         className="setup-panel"
