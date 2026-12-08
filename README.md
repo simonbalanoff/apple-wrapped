@@ -32,7 +32,7 @@ The recap also selects up to three stories supported by the listener’s data: a
 
 ## A year worth keeping
 
-Browse the year’s monthly number-one songs, then finish with a card containing favorite artwork, top artists, your leading song, listening time, and your thread. Save the recap, a story card, or the song yearbook from the page menu.
+Browse the year’s monthly number-one songs, then finish with an interactive foil trading card containing favorite artwork, top artists, your leading song, listening time, and your thread. Tilt the card to catch the light, or turn it over to see your top five songs. The visible **Download card** button saves both sides together in one image. Separate 5:7 front and back PNGs are also available from the page menu, alongside story cards and the song yearbook.
 
 | Your year in songs | Your recap card |
 | --- | --- |

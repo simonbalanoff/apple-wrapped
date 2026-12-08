@@ -105,16 +105,16 @@ export function drawText(
 
 export function shareCanvas(year, demo = false, variant = "story") {
   const canvas = document.createElement("canvas");
-  canvas.width = 1080;
-  canvas.height = 1350;
+  canvas.width = variant === "lineup" ? 1000 : 1080;
+  canvas.height = variant === "lineup" ? 1400 : 1350;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw Error("Image export is unavailable.");
-  const background = ctx.createLinearGradient(0, 0, 1080, 1350);
+  const background = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
   background.addColorStop(0, variant === "showdown" ? "#66445f" : "#51405f");
   background.addColorStop(0.6, "#302740");
   background.addColorStop(1, "#2e3b58");
   ctx.fillStyle = background;
-  ctx.fillRect(0, 0, 1080, 1350);
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.strokeStyle = "#ffffff15";
   ctx.lineWidth = 1;
   for (let i = 0; i < 3; i++) {
@@ -127,14 +127,14 @@ export function shareCanvas(year, demo = false, variant = "story") {
     color: "#e1d8ed",
   });
   ctx.fillStyle = "#ffffff25";
-  ctx.fillRect(72, 122, 936, 1);
+  ctx.fillRect(72, 122, canvas.width - 144, 1);
   drawText(
     ctx,
     demo
       ? "SAMPLE DATA · Fictional listening year"
       : "Your listening. Your year.",
     72,
-    1290,
+    canvas.height - 60,
     { size: 22, color: "#cfc7dd" },
   );
   return { canvas, ctx };

@@ -1,20 +1,34 @@
+import { useEffect, useState } from "react";
 import { usePageActions } from "../PageOptions.jsx";
 import "./Lineup.css";
 import RecapPoster from "./RecapPoster.jsx";
 import { saveLineup } from "../../share.js";
-export default function Lineup({ data, notify = () => {}, leadIn }) {
+export default function Lineup({ data, leadIn }) {
+  const [downloadStatus, setDownloadStatus] = useState("idle");
+  const downloading = downloadStatus === "preparing";
+  useEffect(() => {
+    if (downloadStatus !== "saved") return;
+    const timer = setTimeout(() => setDownloadStatus("idle"), 4000);
+    return () => clearTimeout(timer);
+  }, [downloadStatus]);
+  const downloadCard = async (side = "both") => {
+    if (downloading) return;
+    setDownloadStatus("preparing");
+    try {
+      await saveLineup(data, { side });
+      setDownloadStatus("saved");
+    } catch {
+      setDownloadStatus("error");
+    }
+  };
   usePageActions({
-    save: {
-      label: "Save my lineup",
-      run: async () => {
-        try {
-          await saveLineup(data);
-          notify("Your recap is ready to share.");
-        } catch {
-          notify("Could not save your recap. Please try again.");
-        }
-      },
-    },
+    save: ["both", "front", "back"].map((side) => ({
+      label:
+        side === "both"
+          ? "Download both sides (PNG)"
+          : `Download card ${side} (PNG)`,
+      run: () => downloadCard(side),
+    })),
   });
   return (
     <div className="lineup-layout">
@@ -27,12 +41,17 @@ export default function Lineup({ data, notify = () => {}, leadIn }) {
           <br /> next year?
         </h1>
         <p className="slide-description">
-          Your year, in one card.
+          Your year. Your collectible.
           <br />
-          Save it from the page menu.
+          Front and back, in one image.
         </p>
       </div>
-      <RecapPoster data={data} />
+      <RecapPoster
+        data={data}
+        onDownload={() => downloadCard()}
+        downloading={downloading}
+        downloadStatus={downloadStatus}
+      />
     </div>
   );
 }

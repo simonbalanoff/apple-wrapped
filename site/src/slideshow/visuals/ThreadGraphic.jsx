@@ -38,6 +38,7 @@ export default function ThreadGraphic({
       className={`thread-graphic${miniature ? " thread-miniature" : ""}`}
       data-interactive={interactive}
       style={{ "--thread-focus-color": focus?.artist.color || "#c6b3ee" }}
+      preserveAspectRatio="xMidYMid meet"
       viewBox={`0 0 1000 ${extended ? 620 : 380}`}
       role="img"
       aria-label="Height shows total monthly listening minutes. Color shows the monthly top artist. Missing totals or winners leave gaps."

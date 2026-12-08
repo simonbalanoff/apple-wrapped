@@ -361,7 +361,7 @@
 .ranking-collection li:first-child .cover {
   animation: favorite-reveal 1000ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both;
 }
-.lineup-layout .recap-poster {
+.lineup-layout .trading-card-wrap {
   animation: favorite-reveal 1100ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
 }
 @keyframes ranking-page-arrive {
@@ -387,7 +387,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ranking-heading,
   .ranking-collection li:first-child .cover,
-  .lineup-layout .recap-poster {
+  .lineup-layout .trading-card-wrap {
     animation: none !important;
   }
 }

@@ -46,7 +46,9 @@ function OptionsDialog({ entries, data, title, onClose, onError }) {
   const [showEvidence, setShowEvidence] = useState(false),
     [busy, setBusy] = useState(false);
   const actions = [...entries.current.values()];
-  const saves = actions.flatMap((item) => (item.save ? [item.save] : []));
+  const saves = actions.flatMap((item) =>
+    Array.isArray(item.save) ? item.save : item.save ? [item.save] : [],
+  );
   const evidence = actions.flatMap((item) =>
     item.evidence ? [item.evidence] : [],
   );

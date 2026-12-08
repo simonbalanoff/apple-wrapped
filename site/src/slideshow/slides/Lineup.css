@@ -59,3 +59,9 @@
     font-size: 2.2rem;
   }
 }
+@media (max-width: 700px) and (max-height: 700px) {
+  .story-player .lineup-layout .lineup-copy h1 {
+    font-size: 1.5rem;
+    margin: 6px 0;
+  }
+}
