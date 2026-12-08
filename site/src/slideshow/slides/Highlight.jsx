@@ -45,7 +45,6 @@ const VISUALS = {
 export default function Highlight({
   fact,
   copy,
-  generationSource,
   data,
   leadIn,
   notify = () => {},
@@ -70,23 +69,13 @@ export default function Highlight({
         {fact.evidence.map((note) => (
           <p key={note}>{note}</p>
         ))}
-        {generationSource === "ai" && (
-          <p>
-            The wording is AI-assisted. The figures and calculation notes come
-            from your Replay data.
-          </p>
-        )}
       </>
     ),
   });
   return (
     <div className={`slide-layout highlight-layout highlight-${fact.id}`}>
       <div className="slide-copy">
-        <p className="eyebrow">
-          {generationSource === "ai"
-            ? "Your listening · AI-assisted"
-            : leadIn || "Your listening"}
-        </p>
+        <p className="eyebrow">{leadIn || "Your listening"}</p>
         {fact.id === "showdown" ? (
           <div className="race-title">
             <p className="race-teaser" aria-hidden="true">

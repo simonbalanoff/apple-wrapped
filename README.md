@@ -60,13 +60,13 @@ The companion uses the same icon and typography in a quieter charcoal popup.
 - **Designed for the screen.** The recap fits the viewport, supports keyboard and swipe navigation, and offers optional autoplay. Charts and cards keep their own touch gestures; interactive pages wait while you explore. Reduced motion uses a still background; CSS gradients provide a fallback when WebGL is unavailable.
 - **Exportable keepsakes.** The interactive trading card and its PNG downloads use the same Canvas renderer, keeping artwork, typography, and layout consistent. The yearbook also exports as an illustrated calendar.
 
-**Built with:** React · Vite · JavaScript · CSS · WebGL / GLSL · Canvas · Chrome extension APIs. Optional story wording uses a Node endpoint and Anthropic.
+**Built with:** React · Vite · JavaScript · CSS · WebGL / GLSL · Canvas · Chrome extension APIs.
 
 ## Your data stays yours
 
 Listening data and saved years stay in your browser. You sign in on Apple’s own site; Apple credentials are excluded from the recap data.
 
-Optional AI-assisted wording uses an allowlisted summary of computed facts. When enabled, that summary is sent to Anthropic; credentials and raw Apple responses are excluded. The sample demo never makes a paid AI request.
+Story selection, statistics, and wording are calculated locally from the imported Replay data. There is no external story-generation service.
 
 Every statistic is limited to the data Apple returns. Missing months remain gaps, and pages appear only when their required data is available. The app does not invent discovery dates or worldwide fan rankings.
 

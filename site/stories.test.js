@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DEMO } from "./src/demo.js";
-import { buildStoryFacts, aiSummary } from "./src/stories/facts.js";
-import { fallbackPlan, validatePlan, renderCopy } from "./src/stories/plan.js";
+import { buildStoryFacts } from "./src/stories/facts.js";
+import { buildStoryPlan, renderCopy } from "./src/stories/plan.js";
 
 export function variedData() {
   const data = structuredClone(DEMO);
@@ -30,12 +30,12 @@ test("different listening profiles produce different, supported story selections
   assert.ok(!stable.candidates.some((story) => story.id === "eras"));
   assert.ok(stable.candidates.some((story) => story.id === "reign"));
   assert.notDeepEqual(
-    fallbackPlan(rotating).stories.map((s) => s.id),
-    fallbackPlan(stable).stories.map((s) => s.id),
+    buildStoryPlan(rotating).stories.map((s) => s.id),
+    buildStoryPlan(stable).stories.map((s) => s.id),
   );
   for (const facts of [rotating, stable]) {
-    const plan = fallbackPlan(facts);
-    assert.ok(validatePlan(plan, facts));
+    const plan = buildStoryPlan(facts);
+    assert.ok(plan.stories.length <= 3);
     const groups = plan.stories.map(
       (story) => facts.candidates.find((f) => f.id === story.id).group,
     );
@@ -108,38 +108,21 @@ test("journey rejects impossible dates and dates outside the summary year", () =
     !buildStoryFacts(data).candidates.some((story) => story.id === "journey"),
   );
 });
-test("AI summary is allowlisted and excludes credentials, artwork and arbitrary fields", () => {
-  const data = variedData();
-  data.privateKey = "do-not-send";
-  data.topSongs[0].cookie = "never-send";
-  data.topSongs[0].artwork = "https://example.com/secret";
-  const summary = JSON.stringify(aiSummary(buildStoryFacts(data)));
-  for (const forbidden of [
-    "do-not-send",
-    "never-send",
-    "https://example.com/secret",
-    "artwork",
-  ])
-    assert.ok(!summary.includes(forbidden));
-});
-test("AI plan rejects invented metrics, unknown stories, unknown tokens and repeated groups", () => {
-  const facts = buildStoryFacts(variedData()),
-    plan = fallbackPlan(facts);
-  for (const mutate of [
-    (p) => (p.stories[0].body = "You listened 999999 times."),
-    (p) => (p.stories[0].id = "made-up"),
-    (p) => (p.stories[0].body = "You loved {unavailable}."),
-    (p) => p.stories.push(p.stories[0]),
-    (p) => (p.stories[0].title = "<script>bad</script>"),
-    (p) => (p.stories[0].body = "Your first-ever listen."),
-    (p) => (p.stories[0].body = "You have amazing taste."),
-  ]) {
-    const bad = structuredClone(plan);
-    mutate(bad);
-    assert.equal(validatePlan(bad, facts), null);
+test("local story templates resolve the calculated fact values", () => {
+  const facts = buildStoryFacts(variedData());
+  const plan = buildStoryPlan(facts);
+  for (const story of plan.stories) {
+    const fact = facts.candidates.find((item) => item.id === story.id);
+    assert.ok(fact);
+    assert.equal(story.title, fact.title);
+    assert.equal(story.body, fact.body);
+    assert.doesNotMatch(
+      renderCopy(story.body, fact.tokens),
+      /\{[a-z]+\}|NaN|undefined/,
+    );
   }
-  const fact = facts.candidates.find((f) => f.id === "connection");
-  assert.match(renderCopy(fact.body, fact.tokens), /Morgan Reed/);
+  const connection = facts.candidates.find((fact) => fact.id === "connection");
+  assert.match(renderCopy(connection.body, connection.tokens), /Morgan Reed/);
 });
 test("sparse valid recap yields no invented highlights", () => {
   const data = {
@@ -150,7 +133,7 @@ test("sparse valid recap yields no invented highlights", () => {
     streak: null,
   };
   const facts = buildStoryFacts(data);
-  assert.deepEqual(fallbackPlan(facts).stories, []);
+  assert.deepEqual(buildStoryPlan(facts).stories, []);
   assert.deepEqual(facts.yearbook, []);
 });
 

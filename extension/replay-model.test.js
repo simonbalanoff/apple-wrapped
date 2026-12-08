@@ -234,3 +234,218 @@ test("preserves full monthly rankings, resolves included catalog references, and
     /fanPercentile|sessionToken|never-export/,
   );
 });
+
+test("keeps monthly winners separate when Apple reuses a summary id across responses", () => {
+  const f = fixture();
+  for (const [month, name] of [
+    [1, "January favorite"],
+    [7, "July favorite"],
+    [11, "November favorite"],
+  ]) {
+    f.api.requests.push({
+      name: `month-${month}`,
+      status: 200,
+      body: {
+        data: [
+          {
+            type: "music-summaries",
+            id: `month-${month}`,
+            attributes: { period: "month", year: 2026, month },
+            views: {
+              "top-songs": {
+                data: [{ id: "reused-winner", type: "song-period-summaries" }],
+              },
+            },
+          },
+        ],
+        included: [
+          {
+            id: "reused-winner",
+            type: "song-period-summaries",
+            attributes: { playCount: month * 10 },
+            relationships: {
+              song: { data: [{ id: `song-${month}`, type: "songs" }] },
+            },
+          },
+          {
+            id: `song-${month}`,
+            type: "songs",
+            attributes: { name, artistName: `Artist ${month}` },
+          },
+        ],
+      },
+    });
+  }
+  const data = normalizeReplay(f);
+  assert.deepEqual(
+    data.months.map((month) => month.topSong.name),
+    ["January favorite", "July favorite", "November favorite"],
+  );
+  assert.deepEqual(
+    data.months.map((month) => month.topSong.plays),
+    [10, 70, 110],
+  );
+  assert.equal(data.topSongs[0].name, "A real song");
+});
+
+test("full monthly views take precedence over abridged resources with the same id", () => {
+  const f = fixture();
+  const monthly = f.api.requests.find(
+    (request) => request.name === "monthly-summaries",
+  );
+  monthly.body.data[0].relationships = {
+    "top-songs-abridged": {
+      data: [
+        {
+          id: "winner",
+          type: "song-period-summaries",
+          attributes: { playCount: 3 },
+          relationships: {
+            song: {
+              data: [
+                {
+                  id: "old",
+                  type: "songs",
+                  attributes: { name: "Abridged winner" },
+                },
+              ],
+            },
+          },
+        },
+      ],
+    },
+  };
+  f.api.requests.push({
+    name: "month-1",
+    status: 200,
+    body: {
+      data: [
+        {
+          type: "music-summaries",
+          attributes: { period: "month", year: 2026, month: 1 },
+          views: {
+            "top-songs": {
+              data: [{ id: "winner", type: "song-period-summaries" }],
+            },
+          },
+        },
+      ],
+      included: [
+        {
+          id: "winner",
+          type: "song-period-summaries",
+          attributes: { playCount: 15 },
+          relationships: {
+            song: {
+              data: [
+                {
+                  id: "new",
+                  type: "songs",
+                  attributes: { name: "Full-view winner" },
+                },
+              ],
+            },
+          },
+        },
+      ],
+    },
+  });
+  const month = normalizeReplay(f).months[0];
+  assert.equal(month.topSong.name, "Full-view winner");
+  assert.equal(month.topSong.plays, 15);
+});
+
+test("allows a genuine repeated song but keeps each month's own counts", () => {
+  const f = fixture();
+  for (const month of [1, 7, 11])
+    f.api.requests.push({
+      name: `month-${month}`,
+      status: 200,
+      body: {
+        data: [
+          {
+            type: "music-summaries",
+            attributes: { period: "month", year: 2026, month },
+            views: {
+              "top-songs": {
+                data: [{ id: "winner", type: "song-period-summaries" }],
+              },
+            },
+          },
+        ],
+        included: [
+          {
+            id: "winner",
+            type: "song-period-summaries",
+            attributes: { playCount: month },
+            relationships: {
+              song: {
+                data: [
+                  {
+                    id: "same-song",
+                    type: "songs",
+                    attributes: { name: "A genuine repeat" },
+                  },
+                ],
+              },
+            },
+          },
+        ],
+      },
+    });
+  const months = normalizeReplay(f).months;
+  assert.deepEqual(
+    months.map((month) => month.topSong.name),
+    ["A genuine repeat", "A genuine repeat", "A genuine repeat"],
+  );
+  assert.deepEqual(
+    months.map((month) => month.topSong.plays),
+    [1, 7, 11],
+  );
+});
+
+test("an unresolved monthly summary cannot borrow another month's winner", () => {
+  const f = fixture();
+  for (const month of [1, 11])
+    f.api.requests.push({
+      name: `month-${month}`,
+      status: 200,
+      body: {
+        data: [
+          {
+            type: "music-summaries",
+            attributes: { period: "month", year: 2026, month },
+            views: {
+              "top-songs": {
+                data: [{ id: "winner", type: "song-period-summaries" }],
+              },
+            },
+          },
+        ],
+        included:
+          month === 1
+            ? []
+            : [
+                {
+                  id: "winner",
+                  type: "song-period-summaries",
+                  attributes: { playCount: 11 },
+                  relationships: {
+                    song: {
+                      data: [
+                        {
+                          id: "november-song",
+                          type: "songs",
+                          attributes: { name: "November only" },
+                        },
+                      ],
+                    },
+                  },
+                },
+              ],
+      },
+    });
+  const data = normalizeReplay(f);
+  assert.equal(data.months[0].topSong.name, "");
+  assert.equal(data.months[2].topSong.name, "November only");
+});

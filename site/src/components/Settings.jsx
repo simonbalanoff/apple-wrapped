@@ -4,7 +4,7 @@ import FitViewport from "./FitViewport.jsx";
 import { FilePicker } from "../insights/components.jsx";
 import { exportReplay } from "../library.js";
 
-export default function Settings({ replay, onClose, ai, onForget }) {
+export default function Settings({ replay, onClose }) {
   const { dialogProps, dismiss } = useAnimatedDialog(onClose);
   const [tab, setTab] = useState("settings");
   const [feedback, setFeedback] = useState("");
@@ -13,8 +13,7 @@ export default function Settings({ replay, onClose, ai, onForget }) {
     String(Math.max(2015, (replay.data?.year || currentYear) - 1)),
   );
   const hasData = replay.data && !replay.data.demo;
-  const busy =
-    ["waiting-for-apple", "collecting"].includes(replay.phase) || ai?.preparing;
+  const busy = ["waiting-for-apple", "collecting"].includes(replay.phase);
   return (
     <dialog
       className="app-modal settings-dialog"
@@ -152,29 +151,6 @@ export default function Settings({ replay, onClose, ai, onForget }) {
                 may not be available yet. This is an independent project, not
                 affiliated with Apple.
               </p>
-              {ai && (
-                <section className="ai-setting">
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={ai.enabled}
-                      disabled={!ai.available && !ai.enabled}
-                      onChange={(event) => ai.setEnabled(event.target.checked)}
-                    />
-                    <span>AI-written stories</span>
-                  </label>
-                  <p>
-                    {ai.available
-                      ? "When enabled, a short summary of your listening is sent to Anthropic to choose and write your highlights. Your Apple login is never included. Results are cached when you watch again."
-                      : "AI stories aren’t available on this setup. You’ll still get personalized highlights calculated from your stats."}
-                  </p>
-                  {ai.enabled && (
-                    <p>
-                      If AI is unavailable, the calculated recap still works.
-                    </p>
-                  )}
-                </section>
-              )}
               {hasData && (
                 <>
                   <div className="settings-actions">
@@ -192,7 +168,7 @@ export default function Settings({ replay, onClose, ai, onForget }) {
                       disabled={busy}
                       onClick={() => {
                         dismiss(() => {
-                          (onForget || replay.forget)();
+                          replay.forget();
                         });
                       }}
                     >

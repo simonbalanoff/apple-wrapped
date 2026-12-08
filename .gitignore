@@ -24,6 +24,3 @@ apple-replay-capture-*.json
 apple-website-login-test-*.json
 data/apple-export/
 __pycache__/
-
-# Safe configuration template (contains no credentials)
-!.env.example

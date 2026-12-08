@@ -527,23 +527,6 @@ code {
     margin-top: 18px;
   }
 }
-.ai-setting {
-  margin-top: 22px;
-  padding-top: 20px;
-  border-top: 1px solid #77718225;
-}
-.ai-setting label {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 1rem;
-  font-weight: 500;
-}
-.ai-setting input {
-  width: 20px;
-  height: 20px;
-  accent-color: #596381;
-}
 .settings-dialog {
   height: min(700px, 88dvh);
 }

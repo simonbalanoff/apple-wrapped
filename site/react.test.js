@@ -19,7 +19,6 @@ let testCache,
   buildStoryFacts,
   canViewReplay,
   deriveStories,
-  fallbackPlan,
   StreakCalendar;
 before(async () => {
   testCache = await mkdtemp(join(tmpdir(), "apple-wrapped-vite-test-"));
@@ -36,7 +35,6 @@ before(async () => {
   ));
   StoryPlayer = (await server.ssrLoadModule("/src/slideshow/StoryPlayer.jsx"))
     .default;
-  ({ fallbackPlan } = await server.ssrLoadModule("/src/stories/plan.js"));
   ({ StreakCalendar } = await server.ssrLoadModule(
     "/src/slideshow/visuals/StatScenes.jsx",
   ));
@@ -157,6 +155,8 @@ test("every registered sample slide renders independently", () => {
     );
   }
   assert.match(page("showdown"), /Everything In Its Right Place/);
+  assert.match(page("showdown"), /96/);
+  assert.match(page("showdown"), /84/);
   assert.match(page("comeback"), /returned to the top/);
   assert.doesNotMatch(page("yearbook"), /Save my yearbook/);
   assert.doesNotMatch(page("lineup"), /Save my lineup/);
@@ -283,7 +283,6 @@ test("all supported page types render with metadata-rich fictional data", () => 
       notify: () => {},
       fact,
       copy: fact,
-      generationSource: "local",
     });
     assert.match(html, /id="slide-heading"/);
     assert.doesNotMatch(html, /NaN|undefined/);
@@ -291,25 +290,6 @@ test("all supported page types render with metadata-rich fictional data", () => 
   for (const id of ["decade", "connection", "outlier", "yearbook"])
     assert.ok(available.some((slide) => slide.id === id));
 });
-test("AI-selected copy is visibly attributed and cannot change computed metrics", () => {
-  const facts = buildStoryFacts(DEMO);
-  const selected = { ...fallbackPlan(facts), source: "ai" };
-  const slides = getSlides({
-    data: DEMO,
-    stories: deriveStories(DEMO),
-    plan: selected,
-  });
-  const index = slides.findIndex((slide) => slide.id === "showdown");
-  const html = render(StoryPlayer, {
-    data: DEMO,
-    plan: selected,
-    initialSlide: index,
-  });
-  assert.match(html, /AI-assisted/);
-  assert.match(html, /96/);
-  assert.match(html, /84/);
-});
-
 test("streak dot counts match the complete reported streak, including leap-year lengths", () => {
   for (const days of [1, 61, 365, 366]) {
     const html = render(StreakCalendar, {

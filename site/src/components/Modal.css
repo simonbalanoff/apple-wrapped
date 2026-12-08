@@ -148,15 +148,6 @@ dialog.app-modal::backdrop {
   color: var(--modal-muted);
   border-color: #ffffff40;
 }
-.app-modal .ai-setting {
-  border-color: var(--modal-line);
-}
-.app-modal .ai-setting input {
-  accent-color: #c8a9ed;
-}
-.app-modal .ai-setting label {
-  color: var(--modal-ink);
-}
 .app-modal .page-calculation {
   border-color: var(--modal-line);
   background: #ffffff05;

@@ -447,24 +447,3 @@ export function buildStoryFacts(data) {
     },
   };
 }
-
-// Only this small, allowlisted summary is sent to the AI service.
-export function aiSummary(facts) {
-  return {
-    version: facts.version,
-    year: facts.year,
-    scope: facts.scope,
-    stories: facts.candidates.map(
-      ({ id, group, score, title, body, tokens, metrics, evidence }) => ({
-        id,
-        group,
-        score,
-        title,
-        body,
-        tokens,
-        metrics,
-        evidence,
-      }),
-    ),
-  };
-}

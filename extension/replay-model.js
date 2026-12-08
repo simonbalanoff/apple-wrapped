@@ -21,10 +21,16 @@ const resource = (item, kind) => {
   const relation = item?.relationships?.[kind]?.data;
   return (Array.isArray(relation) ? relation[0] : relation) || item || {};
 };
-function ranked(item, kind, index, included = new Map()) {
-  const resolve = (value) => {
+function ranked(item, kind, index, included = new Map(), catalogs = new Map()) {
+  const resolve = (value, catalog = false) => {
+    const type =
+      value?.type || (catalog ? `${kind}s` : `${kind}-period-summaries`);
     const base =
-      included.get(`${value?.type}:${value?.id}`) || included.get(value?.id);
+      included.get(`${type}:${value?.id}`) ||
+      (catalog ? catalogs.get(`${type}:${value?.id}`) : undefined) ||
+      (!value?.type
+        ? included.get(`undefined:${value?.id}`) || included.get(value?.id)
+        : undefined);
     return base
       ? {
           ...base,
@@ -35,7 +41,7 @@ function ranked(item, kind, index, included = new Map()) {
       : value;
   };
   item = resolve(item);
-  const catalog = resolve(resource(item, kind));
+  const catalog = resolve(resource(item, kind), true);
   const a = catalog.attributes || {};
   const metrics = item.attributes || {};
   return {
@@ -60,8 +66,9 @@ function ranked(item, kind, index, included = new Map()) {
     releaseDate: text(a.releaseDate),
   };
 }
-export function normalizeReplay(fast) {
-  const requests = fast?.api?.requests || [];
+// Period summaries are response-local. Catalog songs/artists/albums can be shared,
+// but resolving a monthly winner must never borrow another month's summary.
+function indexResources(bodies) {
   const included = new Map();
   let visited = 0;
   const register = (items, depth = 0) => {
@@ -87,15 +94,40 @@ export function normalizeReplay(fast) {
         register(view.data, depth + 1);
     }
   };
-  for (const request of requests.filter((r) => r.status === 200)) {
-    register(request.body?.included);
-    register(request.body?.data);
+  for (const body of bodies.filter(Boolean)) {
+    register(body.included);
+    register(body.data);
   }
-  const rank = (item, kind, index) => ranked(item, kind, index, included);
+  return included;
+}
+export function normalizeReplay(fast) {
+  const requests = fast?.api?.requests || [];
+  const all = indexResources(
+    requests
+      .filter((request) => request.status === 200)
+      .map((request) => request.body),
+  );
+  const catalogs = new Map(
+    [...all].filter(
+      ([key, value]) =>
+        [
+          "songs",
+          "artists",
+          "albums",
+          "playlists",
+          "stations",
+          "genres",
+        ].includes(value.type) && key === `${value.type}:${value.id}`,
+    ),
+  );
   const successful = (name) =>
     requests.find((request) => request.name === name && request.status === 200)
       ?.body;
-  const annual = successful("year-summary")?.data?.find(
+  const annualBody = successful("year-summary");
+  const annualIndex = indexResources([annualBody]);
+  const rank = (item, kind, index) =>
+    ranked(item, kind, index, annualIndex, catalogs);
+  const annual = annualBody?.data?.find(
     (item) =>
       item.type === "music-summaries" &&
       Number(item.attributes?.year) === Number(fast.year),
@@ -106,7 +138,9 @@ export function normalizeReplay(fast) {
     );
   const a = annual.attributes;
   const list = (name, kind, request) => {
-    const preferred = successful(request)?.data;
+    const preferredBody = successful(request);
+    const preferred = preferredBody?.data;
+    const lookup = indexResources([annualBody, preferredBody]);
     const embedded = annual.views?.[name]?.data || [];
     const items = preferred?.length ? preferred : embedded;
     const byId = new Map(embedded.map((item) => [item.id, item]));
@@ -121,11 +155,12 @@ export function normalizeReplay(fast) {
       // Prefer the richest catalog relationship, not an id-only reference.
       if (!resource(item, kind).attributes && base?.relationships?.[kind])
         merged.relationships[kind] = base.relationships[kind];
-      return rank(merged, kind, index);
+      return ranked(merged, kind, index, lookup, catalogs);
     });
   };
   const seenMonths = new Set();
-  const months = (successful("monthly-summaries")?.data || [])
+  const monthlyBody = successful("monthly-summaries");
+  const months = (monthlyBody?.data || [])
     .filter((item) => {
       const attrs = item.attributes || {};
       if (
@@ -143,7 +178,8 @@ export function normalizeReplay(fast) {
     })
     .map((item) => {
       const attrs = item.attributes;
-      const detailed = successful(`month-${attrs.month}`)?.data?.find(
+      const detailBody = successful(`month-${attrs.month}`);
+      const detailed = detailBody?.data?.find(
         (entry) =>
           entry.type === "music-summaries" &&
           entry.attributes?.period === "month" &&
@@ -152,6 +188,13 @@ export function normalizeReplay(fast) {
       );
       if (detailed)
         item = { ...item, views: { ...item.views, ...detailed.views } };
+      const monthIndex = indexResources([
+        monthlyBody,
+        { data: [item] },
+        ...(detailed ? [detailBody] : []),
+      ]);
+      const monthRank = (entry, kind, index) =>
+        ranked(entry, kind, index, monthIndex, catalogs);
       const lists = {};
       const coverage = {};
       for (const [key, kind] of [
@@ -164,7 +207,7 @@ export function normalizeReplay(fast) {
         const items = view?.data?.length ? view.data : relation?.data || [];
         lists[key] = items
           .slice(0, 20)
-          .map((entry, index) => rank(entry, kind, index));
+          .map((entry, index) => monthRank(entry, kind, index));
         coverage[key] = {
           abridged: !view?.data?.length,
           hasMore: !!(view?.next || relation?.next),
@@ -175,9 +218,9 @@ export function normalizeReplay(fast) {
         minutes: number(attrs.listenTimeInMinutes),
         songs: number(attrs.uniqueSongCount),
         artists: number(attrs.uniqueArtistCount),
-        topArtist: lists.artists[0] || rank({}, "artist", 0),
-        topSong: lists.songs[0] || rank({}, "song", 0),
-        topAlbum: lists.albums[0] || rank({}, "album", 0),
+        topArtist: lists.artists[0] || monthRank({}, "artist", 0),
+        topSong: lists.songs[0] || monthRank({}, "song", 0),
+        topAlbum: lists.albums[0] || monthRank({}, "album", 0),
         rankings: lists,
         rankingCoverage: coverage,
       };

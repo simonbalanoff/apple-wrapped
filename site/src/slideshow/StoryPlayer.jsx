@@ -27,7 +27,6 @@ export default function StoryPlayer({
   onExit,
   notify,
   initialSlide = 0,
-  plan = null,
 }) {
   const thread = useMemo(() => buildListeningThread(data), [data]);
   const [threadMonth, setThreadMonth] = useState(
@@ -35,10 +34,7 @@ export default function StoryPlayer({
   );
   const [threadReturn, setThreadReturn] = useState(null);
   const stories = useMemo(() => deriveStories(data), [data]);
-  const slides = useMemo(
-    () => getSlides({ data, stories, plan }),
-    [data, stories, plan],
-  );
+  const slides = useMemo(() => getSlides({ data, stories }), [data, stories]);
   const [index, setIndex] = useState(() =>
     Math.max(0, Math.min(initialSlide, slides.length - 1)),
   );
@@ -253,7 +249,6 @@ export default function StoryPlayer({
                 notify={notify}
                 fact={slide.fact}
                 copy={slide.copy}
-                generationSource={slide.generationSource}
                 leadIn={slide.leadIn}
                 threadMonth={threadMonth}
                 onThreadMonth={setThreadMonth}

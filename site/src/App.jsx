@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useStoryPlan } from "./stories/useStoryPlan.js";
 import { useReplay } from "./useReplay.js";
 import ProceduralBackground from "./visuals/ProceduralBackground.jsx";
 import { backgroundSeed } from "./visuals/procedural-background.js";
@@ -13,25 +12,15 @@ import { GITHUB_URL } from "./project.js";
 
 export default function App({ initialData = null, initialView = "setup" }) {
   const replay = useReplay(initialData);
-  const ai = useStoryPlan(replay.data);
-  const forget = () => {
-    ai.forget();
-    replay.forget();
-  };
   const [view, setView] = useState(initialView);
   const [settings, setSettings] = useState(false);
   const ready = canViewReplay(replay.data);
   const showingStory = view === "story" && ready && replay.phase === "idle";
-  const start = async () => {
+  const start = () => {
     if (ready && !["waiting-for-apple", "collecting"].includes(replay.phase)) {
       if (replay.phase === "error") replay.cancel();
       replay.notify("");
-      try {
-        await ai.prepare();
-        setView("story");
-      } catch {
-        /* Cancelled preparation keeps the homepage open. */
-      }
+      setView("story");
     }
   };
   const sample = () => {
@@ -45,7 +34,6 @@ export default function App({ initialData = null, initialView = "setup" }) {
         <StoryPlayer
           key={`${replay.data.importedAt}-${replay.data.demo}`}
           data={replay.data}
-          plan={ai.plan}
           notify={replay.notify}
           onExit={() => {
             if (replay.data.demo) replay.dismissSample();
@@ -79,13 +67,7 @@ export default function App({ initialData = null, initialView = "setup" }) {
           </header>
           <div className="home-stage">
             <FitViewport>
-              <Setup
-                replay={replay}
-                onStart={start}
-                onSample={sample}
-                preparing={ai.preparing}
-                onCancelPreparation={ai.cancel}
-              />
+              <Setup replay={replay} onStart={start} onSample={sample} />
             </FitViewport>
           </div>
           <footer className="footer">
@@ -95,12 +77,7 @@ export default function App({ initialData = null, initialView = "setup" }) {
         </div>
       )}
       {settings && (
-        <Settings
-          replay={replay}
-          ai={ai}
-          onForget={forget}
-          onClose={() => setSettings(false)}
-        />
+        <Settings replay={replay} onClose={() => setSettings(false)} />
       )}
       <div
         className={`toast ${replay.notice ? "visible" : ""}`}

@@ -4,15 +4,9 @@ import { getSetupState } from "./setup-state.js";
 import { format } from "../slideshow/format.js";
 import RecapPreview from "./RecapPreview.jsx";
 
-export default function Setup({
-  replay,
-  onStart,
-  onSample,
-  preparing = false,
-  onCancelPreparation,
-}) {
-  const state = preparing ? "preparing" : getSetupState(replay);
-  const busy = state === "importing" || preparing;
+export default function Setup({ replay, onStart, onSample }) {
+  const state = getSetupState(replay);
+  const busy = state === "importing";
   useEffect(() => {
     if (!["connect", "ready"].includes(state)) return;
     try {
@@ -46,20 +40,6 @@ export default function Setup({
         data-setup-state={state}
         key={state}
       >
-        {state === "preparing" && (
-          <>
-            <div className="status-icon">
-              <span className="spinner" aria-hidden="true" />
-            </div>
-            <h2 id="setup-heading">Preparing your Wrapped…</h2>
-            <p role="status">
-              Putting your favorites and listening stories in order.
-            </p>
-            <button className="text-button" onClick={onCancelPreparation}>
-              Cancel
-            </button>
-          </>
-        )}
         {state === "checking" && (
           <>
             <div className="status-icon">

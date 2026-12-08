@@ -1,6 +1,6 @@
 import { validateReplay } from "../../../extension/replay-model.js";
 import { buildStoryFacts } from "../stories/facts.js";
-import { fallbackPlan, validatePlan } from "../stories/plan.js";
+import { buildStoryPlan } from "../stories/plan.js";
 import Highlight from "./slides/Highlight.jsx";
 import Yearbook from "./slides/Yearbook.jsx";
 import Opening from "./slides/Opening.jsx";
@@ -94,7 +94,7 @@ export function getAvailableSlides(context) {
 }
 export function getSlides(context) {
   const facts = buildStoryFacts(context.data);
-  const plan = validatePlan(context.plan, facts) || fallbackPlan(facts);
+  const plan = buildStoryPlan(facts);
   const available = new Map(
     getAvailableSlides({ ...context, facts }).map((slide) => [slide.id, slide]),
   );
@@ -103,7 +103,6 @@ export function getSlides(context) {
     ...available.get(copy.id),
     fact: factById.get(copy.id),
     copy,
-    generationSource: plan.source,
   }));
   const take = (id) => {
     const index = highlights.findIndex((slide) => slide.id === id);
@@ -114,7 +113,7 @@ export function getSlides(context) {
     if (selected.length) return selected;
     const fact = factById.get(id);
     return fact && available.has(id)
-      ? [{ ...available.get(id), fact, copy: fact, generationSource: "local" }]
+      ? [{ ...available.get(id), fact, copy: fact }]
       : [];
   });
   const requestedGroups = new Set(requested.map((slide) => slide.fact.group));

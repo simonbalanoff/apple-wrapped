@@ -20,6 +20,13 @@ function readSaved(key, storage) {
   }
 }
 export function useReplay(initialData = null) {
+  useEffect(() => {
+    try {
+      for (const key of Object.keys(localStorage)) {
+        if (key.startsWith("apple-wrapped.ai.")) localStorage.removeItem(key);
+      }
+    } catch {}
+  }, []);
   const [data, setData] = useState(() => {
     if (initialData) return validateReplay(initialData);
     if (typeof window === "undefined") return null;
