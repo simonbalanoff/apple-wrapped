@@ -19,7 +19,7 @@ function panel(ctx, x, y, width, height) {
   ctx.fill();
   ctx.stroke();
 }
-function paint(ctx, data, side, images) {
+function paint(ctx, data, side, images, showThread = true) {
   ctx.clearRect(0, 0, 1000, 1400);
   const background = ctx.createLinearGradient(0, 0, 1000, 1400);
   background.addColorStop(0, "#40314e");
@@ -61,10 +61,10 @@ function paint(ctx, data, side, images) {
     },
   );
   if (side === "back") paintBack(ctx, data, images);
-  else paintFront(ctx, data, images);
+  else paintFront(ctx, data, images, showThread);
   drawTradingCardFinish(ctx, 1000, 1400, side === "front" ? thread : null);
 }
-function paintFront(ctx, data, images) {
+function paintFront(ctx, data, images, showThread) {
   const songs = data.topSongs.filter((song) => song.name).slice(0, 3);
   if (songs.length) {
     panel(ctx, 60, 210, 880, 304);
@@ -141,7 +141,8 @@ function paintFront(ctx, data, images) {
     });
   }
   const thread = buildListeningThread(data);
-  if (thread.eligible) drawListeningThread(ctx, thread, 60, 882, 880, 308);
+  if (thread.eligible && showThread)
+    drawListeningThread(ctx, thread, 60, 882, 880, 308);
   panel(ctx, 60, 1220, 880, 104);
   drawText(ctx, format(data.totals.minutes), 85, 1293, {
     size: 66,
@@ -290,20 +291,26 @@ function paintBack(ctx, data, images) {
 export async function renderTradingCard(
   data,
   side = "front",
-  { onFrame } = {},
+  { onFrame, onThreadBackdrop } = {},
 ) {
   const canvas = document.createElement("canvas");
   canvas.width = 1000;
   canvas.height = 1400;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw Error("Image export is unavailable.");
-  paint(ctx, data, side, []);
-  onFrame?.(canvas);
+  const frame = (images) => {
+    if (side === "front" && onThreadBackdrop) {
+      paint(ctx, data, side, images, false);
+      onThreadBackdrop(canvas);
+    }
+    paint(ctx, data, side, images);
+    onFrame?.(canvas);
+  };
+  frame([]);
   const songs = data.topSongs
     .filter((song) => song.name)
     .slice(0, side === "back" ? 5 : 3);
   const images = await Promise.all(songs.map(loadArtwork));
-  paint(ctx, data, side, images);
-  onFrame?.(canvas);
+  frame(images);
   return canvas;
 }

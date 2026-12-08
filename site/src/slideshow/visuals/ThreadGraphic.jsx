@@ -11,6 +11,7 @@ export default function ThreadGraphic({
   selected,
   miniature = false,
   highlighted = [],
+  compactAxis = false,
 }) {
   // Reproject the same zero-based values into a taller phone chart.
   const thread = useMemo(() => {
@@ -276,18 +277,20 @@ export default function ThreadGraphic({
           );
         })}
       {!miniature &&
-        MONTHS.map((month, i) => (
-          <text
-            key={month}
-            x={44 + i * 83}
-            y={extended ? 608 : 368}
-            textAnchor="middle"
-            className={`thread-axis-month${selected === i + 1 ? " thread-axis-selected" : ""}`}
-            fill="currentColor"
-          >
-            {month.slice(0, 3)}
-          </text>
-        ))}
+        MONTHS.map((month, i) =>
+          compactAxis && ![0, 3, 6, 9, 11].includes(i) ? null : (
+            <text
+              key={month}
+              x={44 + i * 83}
+              y={extended ? 608 : 368}
+              textAnchor="middle"
+              className={`thread-axis-month${selected === i + 1 ? " thread-axis-selected" : ""}`}
+              fill="currentColor"
+            >
+              {month.slice(0, 3)}
+            </text>
+          ),
+        )}
     </svg>
   );
 }

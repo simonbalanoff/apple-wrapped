@@ -72,7 +72,16 @@ export default function App({ initialData = null, initialView = "setup" }) {
           </div>
           <footer className="footer">
             <span>Your stats are saved in this browser.</span>
-            <span>Not affiliated with Apple.</span>
+            <span>
+              <a
+                href={`${import.meta.env.BASE_URL}privacy.html`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Privacy
+              </a>
+              <span aria-hidden="true"> · </span>Not affiliated with Apple.
+            </span>
           </footer>
         </div>
       )}

@@ -24,3 +24,8 @@ apple-replay-capture-*.json
 apple-website-login-test-*.json
 data/apple-export/
 __pycache__/
+
+# Generated companion release and hosted privacy copies
+releases/
+site/public/privacy.html
+site/public/privacy.css

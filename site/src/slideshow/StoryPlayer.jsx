@@ -256,8 +256,8 @@ export default function StoryPlayer({
           }}
         >
           {index > 0 &&
-            (slides[index - 1].chapter !== slide.chapter ||
-              slide.id === "lineup") && (
+            slides[index - 1].chapter !== slide.chapter &&
+            slide.id !== "lineup" && (
               <ChapterThread
                 key={slide.id}
                 thread={thread}

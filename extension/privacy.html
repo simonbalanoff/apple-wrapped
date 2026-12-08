@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy · Apple Wrapped</title>
+    <link rel="stylesheet" href="privacy.css" />
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Apple Wrapped · Privacy & permissions</p>
+      <h1>Your listening story.<br />Your browser.</h1>
+      <p class="updated">Updated December 8, 2026</p>
+      <p>
+        Apple Wrapped is an independent project by Simon Balanoff. It is not
+        affiliated with Apple or Spotify. The companion extension has one
+        purpose: import your Apple Music Replay into the Apple Wrapped website
+        so you can explore and save your listening story.
+      </p>
+      <h2>What happens when you connect</h2>
+      <p>
+        You start an import on Apple Wrapped and sign in directly on Apple
+        Music. The extension reads Apple’s
+        <code>media-user-token</code> authentication cookie and uses Apple’s
+        page authentication information locally to request your Replay from
+        Apple’s HTTPS services. It does not read your password. Authentication
+        values are used temporarily during the import; they are not saved in
+        extension storage or sent to the Apple Wrapped website or its developer.
+      </p>
+      <p>
+        The extension reads Replay page content and summary responses, including
+        listening totals, artists, songs, albums, playlists, rankings, monthly
+        listening statistics, and artwork or catalog URLs when available. It
+        filters the response into listening statistics before sending it to the
+        approved Apple Wrapped page that requested the import. It does not
+        collect unrelated browsing history.
+      </p>
+      <h2>Where information goes</h2>
+      <p>
+        Listening statistics are transferred locally between the extension and
+        the Apple Wrapped page in your browser. The application has no
+        analytics, advertising, AI service, or developer-operated data
+        collection endpoint. Apple receives the authenticated requests needed to
+        retrieve Replay; artwork loads from its original artwork providers when
+        displayed. Those services apply their own privacy policies.
+      </p>
+      <p>
+        The company hosting the website may process ordinary connection
+        information, such as IP addresses and requested URLs, to deliver the
+        site. Listening statistics and Apple authentication values are not
+        included in those page requests by this application. Opening external
+        links is your choice and is subject to the destination’s privacy policy.
+      </p>
+      <h2>Storage and deletion</h2>
+      <p>
+        The extension keeps the pending import’s request identifier, source tab,
+        year, status, and normalized listening statistics in Chrome’s session
+        storage. It clears them when the website acknowledges a successful
+        import, you cancel, the source tab closes or leaves the approved site,
+        or the browser session ends. Imports older than 30 minutes are cleared
+        the next time the extension handles an action; this is not a background
+        timer.
+      </p>
+      <p>
+        The website stores imported statistics and your saved years locally in
+        this browser until you remove them through Settings or clear the
+        website’s storage. Exported images and backup files remain wherever you
+        save them. Uninstalling the extension does not clear the website’s
+        separate storage or downloaded files. Your existing Apple sign-in cookie
+        remains managed by Apple and Chrome.
+      </p>
+      <h2>Why these permissions</h2>
+      <ul>
+        <li>
+          <strong>Cookies:</strong> read Apple Music’s sign-in cookie only to
+          authenticate your requested Replay import.
+        </li>
+        <li>
+          <strong>Scripting:</strong> run the packaged collector on Apple’s
+          Replay page and reconnect the packaged bridge to an already-open Apple
+          Wrapped page after installation.
+        </li>
+        <li>
+          <strong>Storage:</strong> keep a pending import in temporary session
+          storage so it can survive a service-worker restart or page reload.
+        </li>
+        <li>
+          <strong>Apple Music access:</strong> recognize the Replay page and
+          read your Replay after you start an import.
+        </li>
+        <li>
+          <strong>Apple Wrapped site access:</strong> detect the companion,
+          receive your import request, and deliver filtered listening statistics
+          to the requesting page.
+        </li>
+      </ul>
+      <h2>Limited use</h2>
+      <p>
+        Apple Wrapped uses information obtained through Chrome APIs only to
+        provide its disclosed listening-story features, in accordance with the
+        Chrome Web Store User Data Policy, including the Limited Use
+        requirements. It does not sell user data, use it for advertising,
+        transfer it to data brokers, or use it for credit or lending decisions.
+        The developer does not receive your imported listening statistics or
+        Apple credentials.
+      </p>
+      <h2>Questions</h2>
+      <p>
+        Contact
+        <a
+          href="https://github.com/simonbalanoff/apple-wrapped/issues"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Simon through the project’s GitHub issues</a
+        >. Please do not post authentication cookies, personal listening
+        exports, or other private information in a public issue.
+      </p>
+    </main>
+  </body>
+</html>

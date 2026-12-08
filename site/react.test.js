@@ -92,7 +92,8 @@ test("saved data shows only the start option, including without an extension", (
   const html = render(App, { initialData: { ...DEMO, demo: false } });
   assert.ok(showButton(html));
   assert.doesNotMatch(showButton(html), /disabled/);
-  assert.match(html, /46,000 minutes/);
+  assert.match(html, /Your Replay is imported/);
+  assert.doesNotMatch(html, /46,000|Your number one|preview-thread/);
   assert.doesNotMatch(
     html,
     /Download extension|Connect Apple Music|Checking the extension|Preview with sample data/,

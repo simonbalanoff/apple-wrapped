@@ -827,3 +827,38 @@
     overflow: hidden;
   }
 }
+.story-player .thread-summary-compact {
+  display: none;
+}
+@media (min-width: 901px) and (min-height: 501px) {
+  .story-player .ranking-collection li:first-child .collection-metric strong {
+    font-size: 2rem;
+    line-height: 1.1;
+  }
+  .story-player .ranking-collection li:first-child .collection-metric > span {
+    font-size: 0.875rem;
+  }
+}
+@media (max-width: 700px) {
+  .story-player .ranking-collection li:first-child .collection-metric strong {
+    font-size: 1.625rem;
+    line-height: 1.1;
+  }
+  .story-player .thread-detail > p:not(.thread-summary-compact) {
+    display: none;
+  }
+  .story-player .thread-detail > .thread-summary-compact {
+    display: block;
+    font-size: 0.8125rem;
+  }
+  .story-player .thread-footnote {
+    display: block;
+    margin-top: 8px;
+    font-size: 0.8125rem;
+  }
+}
+@media (max-width: 700px) and (max-height: 700px) {
+  .story-player .ranking-collection li:first-child .collection-metric strong {
+    font-size: 1.5rem;
+  }
+}

@@ -20,14 +20,20 @@ test("extension detection responds to probes and reports an invalidated extensio
     runtime: {
       getManifest: () => {
         if (!enabled) throw Error("Extension context invalidated");
-        return { version: "1.1.0" };
+        return {
+          version: "1.2.0",
+          content_scripts: [
+            { js: ["site-bridge.js"], matches: ["http://localhost:3000/*"] },
+          ],
+        };
       },
       onMessage: { addListener: () => {}, removeListener: () => {} },
     },
   };
   vm.runInNewContext(source, {
     window,
-    location: { origin: "http://localhost:3000" },
+    URL,
+    location: { origin: "http://localhost:3000", pathname: "/" },
     chrome,
   });
   assert.equal(messages.at(-1).type, "READY");

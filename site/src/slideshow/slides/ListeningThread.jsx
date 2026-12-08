@@ -26,6 +26,19 @@ export default function ListeningThread({
   const [dragging, setDragging] = useState(false);
   const activePointer = useRef(null);
   const plot = useRef(null);
+  const compactAxis = useCompactViewport("(max-width: 700px)");
+  const [inputMethod, setInputMethod] = useState(() =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(pointer: coarse)").matches
+      ? "touch"
+      : "mouse",
+  );
+  const instructions =
+    inputMethod === "keyboard"
+      ? "Use left and right arrow keys."
+      : inputMethod === "touch"
+        ? "Drag through the months."
+        : "Move across the line to explore.";
   const tallPlot = useCompactViewport(
     "(max-width: 700px) and (min-height: 701px)",
   );
@@ -92,6 +105,7 @@ export default function ListeningThread({
       return;
     event.preventDefault();
     event.stopPropagation();
+    setInputMethod("keyboard");
     onPause?.();
     select(
       event.key === "Home"
@@ -143,12 +157,15 @@ export default function ListeningThread({
             aria-valuetext={valueText}
             aria-orientation="horizontal"
             aria-describedby="thread-instructions"
-            onFocus={() => {
+            onFocus={(event) => {
+              if (event.currentTarget.matches(":focus-visible"))
+                setInputMethod("keyboard");
               setEngaged(true);
               onPause?.();
             }}
             onBlur={() => setEngaged(false)}
-            onPointerEnter={() => {
+            onPointerEnter={(event) => {
+              setInputMethod(event.pointerType === "mouse" ? "mouse" : "touch");
               setEngaged(true);
               onPause?.();
             }}
@@ -162,6 +179,7 @@ export default function ListeningThread({
             onPointerMove={pointer}
             onPointerDown={(event) => {
               if (event.isPrimary === false) return;
+              setInputMethod(event.pointerType === "mouse" ? "mouse" : "touch");
               activePointer.current = event.pointerId;
               setDragging(event.pointerType !== "mouse");
               setEngaged(true);
@@ -181,6 +199,7 @@ export default function ListeningThread({
                   selected={selected}
                   tall={tallPlot}
                   interactive
+                  compactAxis={compactAxis}
                 />
               </div>
             </div>
@@ -224,6 +243,15 @@ export default function ListeningThread({
         </div>
       </div>
       <div className="thread-detail">
+        <p
+          className="thread-summary-compact"
+          aria-label={`${thread.artists.length} artists led ${thread.points.length} months with data. Your top artist changed ${thread.changes} times.`}
+        >
+          {thread.artists.length}{" "}
+          {thread.artists.length === 1 ? "artist" : "artists"} ·{" "}
+          {thread.points.length} months · {thread.changes}{" "}
+          {thread.changes === 1 ? "change" : "changes"}
+        </p>
         <p>
           <strong>{thread.artists.length}</strong>{" "}
           {thread.artists.length === 1 ? "artist" : "artists"} led{" "}
@@ -235,8 +263,11 @@ export default function ListeningThread({
         </p>
       </div>
       <p className="thread-footnote" id="thread-instructions">
-        Hover or drag across the line. Use arrow keys when focused. Gaps mark
-        missing data.
+        {instructions}
+        <span className="visually-hidden">
+          {" "}
+          Gaps mark months not included in this import.
+        </span>
       </p>
       {onReturnToStory && (
         <button className="text-button thread-return" onClick={onReturnToStory}>

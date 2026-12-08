@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { buildListeningThread } from "../../insights/listening-thread.js";
+import CardThreadArrival from "../visuals/CardThreadArrival.jsx";
 import TradingCardArtwork from "../visuals/TradingCardArtwork.jsx";
 import { format, MONTHS } from "../format.js";
 import "./RecapPoster.css";
@@ -10,11 +12,33 @@ export default function RecapPoster({
   downloading = false,
   downloadStatus = "idle",
 }) {
+  const thread = useMemo(() => buildListeningThread(data), [data]);
+  const [arriving, setArriving] = useState(
+    () =>
+      thread.eligible &&
+      typeof window !== "undefined" &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  useEffect(() => {
+    if (!arriving) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const finish = () => setArriving(false);
+    const changed = () => {
+      if (motion.matches) finish();
+    };
+    const timer = setTimeout(finish, 1250);
+    motion.addEventListener("change", changed);
+    return () => {
+      clearTimeout(timer);
+      motion.removeEventListener("change", changed);
+    };
+  }, [arriving]);
   const shell = useRef(null);
   const frame = useRef(0);
   const [flipped, setFlipped] = useState(false);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
   const move = (event) => {
+    if (arriving) return;
     if (event.isPrimary === false) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (event.pointerType === "touch" && !event.buttons) return;
@@ -55,6 +79,7 @@ export default function RecapPoster({
         onPointerCancel={reset}
         onPointerDown={(event) => {
           if (event.isPrimary === false) return;
+          setArriving(false);
           onPause?.();
           if (event.pointerType === "touch")
             event.currentTarget.setPointerCapture(event.pointerId);
@@ -82,7 +107,11 @@ export default function RecapPoster({
                 aria-hidden={side === "back" ? !flipped : flipped}
                 inert={side === "back" ? !flipped : flipped}
               >
-                <TradingCardArtwork data={data} side={side} />
+                <TradingCardArtwork
+                  data={data}
+                  side={side}
+                  revealThread={arriving}
+                />
                 <div className="card-foil" aria-hidden="true" />
                 <div className="card-glare" aria-hidden="true" />
                 <div className="visually-hidden">
@@ -145,6 +174,12 @@ export default function RecapPoster({
               </div>
             ))}
           </div>
+          {arriving && (
+            <CardThreadArrival
+              thread={thread}
+              onFinish={() => setArriving(false)}
+            />
+          )}
         </div>
       </div>
       <div className="trading-card-controls">
@@ -166,7 +201,10 @@ export default function RecapPoster({
         </button>
         <button
           type="button"
-          onClick={() => setFlipped((value) => !value)}
+          onClick={() => {
+            setArriving(false);
+            setFlipped((value) => !value);
+          }}
           aria-label={
             flipped
               ? "Show the front of your recap card"

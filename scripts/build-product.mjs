@@ -2,10 +2,25 @@
 // external archiver is involved. This writes a standard deflated ZIP archive.
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { deflateRawSync } from "node:zlib";
+import { releaseConfiguration } from "./companion-release.mjs";
+const store = process.argv.includes("--store");
+const urlIndex = process.argv.indexOf("--site-url");
+const siteUrl =
+  urlIndex >= 0
+    ? process.argv[urlIndex + 1]
+    : process.env.APPLE_WRAPPED_SITE_URL;
+if (urlIndex >= 0 && (!siteUrl || siteUrl.startsWith("--")))
+  throw Error("--site-url requires a public HTTPS URL.");
+if (store && !siteUrl)
+  throw Error(
+    "The public site is not configured. Use --site-url https://your-real-host/ once it is live.",
+  );
 const root = new URL("../", import.meta.url);
 const manifest = JSON.parse(
   await readFile(new URL("extension/manifest.json", root), "utf8"),
 );
+const release = siteUrl ? releaseConfiguration(siteUrl, manifest) : null;
+const outputManifest = release?.manifest || manifest;
 const icons = [
   ...Object.values(manifest.icons || {}),
   ...Object.values(manifest.action?.default_icon || {}),
@@ -23,6 +38,8 @@ const files = [
     "companion.html",
     "companion.css",
     "companion.js",
+    "privacy.html",
+    "privacy.css",
     ...icons,
   ]),
 ];
@@ -40,9 +57,22 @@ const local = [],
 let offset = 0;
 for (const file of files) {
   const name = Buffer.from(file),
-    raw = await readFile(new URL(`extension/${file}`, root)),
+    raw =
+      file === "manifest.json"
+        ? Buffer.from(JSON.stringify(outputManifest, null, 2) + "\n")
+        : file === "config.js" && release
+          ? Buffer.from(release.config)
+          : await readFile(new URL(`extension/${file}`, root)),
     compressed = deflateRawSync(raw),
     crc = crc32(raw);
+  if (store) {
+    const destination = new URL(
+      `releases/chrome-store/extension/${file}`,
+      root,
+    );
+    await mkdir(new URL(".", destination), { recursive: true });
+    await writeFile(destination, raw);
+  }
   const header = Buffer.alloc(30);
   header.writeUInt32LE(0x04034b50, 0);
   header.writeUInt16LE(20, 4);
@@ -79,6 +109,37 @@ await writeFile(
   new URL("site/public/apple-wrapped-companion.zip", root),
   Buffer.concat([...local, directory, end]),
 );
+for (const file of ["privacy.html", "privacy.css"]) {
+  await writeFile(
+    new URL(`site/public/${file}`, root),
+    await readFile(new URL(`extension/${file}`, root)),
+  );
+}
+if (store) {
+  await writeFile(
+    new URL("releases/chrome-store/apple-wrapped-companion.zip", root),
+    Buffer.concat([...local, directory, end]),
+  );
+  await writeFile(
+    new URL("releases/chrome-store/release.json", root),
+    JSON.stringify(
+      {
+        version: outputManifest.version,
+        siteUrl: release.siteUrl,
+        privacyUrl: new URL("privacy.html", release.siteUrl).href,
+        files,
+        permissions: outputManifest.permissions,
+        hostPermissions: outputManifest.host_permissions,
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+}
 console.log(
-  `Packaged Apple Wrapped local companion (${files.length} production files).`,
+  `Packaged ${release ? "HTTPS" : "LOCAL DEVELOPMENT"} companion (${files.length} runtime files).${store ? " Store ZIP: releases/chrome-store/apple-wrapped-companion.zip" : ""}`,
 );
+if (!release)
+  console.log(
+    "Not for Chrome Web Store submission: set APPLE_WRAPPED_SITE_URL when deploying.",
+  );

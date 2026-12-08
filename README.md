@@ -26,16 +26,16 @@ The top-five pages run back to back: songs, artists, albums, genres, and playlis
 
 The recap also selects up to three stories supported by the listener’s data: a close race between songs, a returning favorite, or how much of the year belonged to one artist. Listening streaks, release decades, and a monthly song yearbook add other ways to look back when the data supports them.
 
-| Your favorites | The stories behind them |
-| --- | --- |
+| Your favorites                                                                                                                     | The stories behind them                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | ![Top five songs, featuring a large cover for the number-one track alongside the other four favorites.](docs/images/top-songs.jpg) | ![The two leading songs compared by their annual play counts.](docs/images/song-race.jpg) |
 
 ## A year worth keeping
 
 Explore the year’s monthly number-one songs in an artwork-led calendar, with clear month labels and a shared song-details panel. Then finish with an interactive foil trading card containing favorite artwork, top artists, your leading song, listening time, and your thread. Tilt the card to catch the light, or turn it over to see your top five songs. The visible **Download card** button saves both sides together in one image. Separate 5:7 front and back PNGs are also available from the page menu, alongside story cards and the song yearbook.
 
-| Your year in songs | Your recap card |
-| --- | --- |
+| Your year in songs                                                                                                     | Your recap card                                                                                                                                         |
+| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ![A calendar of album covers with prominent month labels and details for the selected song.](docs/images/yearbook.jpg) | ![Closing slide with a shareable card of album artwork, top artists, favorite song, listening thread, and total minutes.](docs/images/recap-poster.jpg) |
 
 <details>
@@ -64,7 +64,7 @@ The companion uses the same icon and typography in a quieter charcoal popup.
 
 ## Your data stays yours
 
-Listening data and saved years stay in your browser. You sign in on Apple’s own site; Apple credentials are excluded from the recap data.
+Listening data and saved years stay in your browser. You sign in on Apple’s own site; the extension uses Apple’s sign-in cookie locally to retrieve Replay, then sends only filtered listening statistics to the website. [Privacy & permissions](extension/privacy.html).
 
 Story selection, statistics, and wording are calculated locally from the imported Replay data. There is no external story-generation service.
 
@@ -73,3 +73,5 @@ Every statistic is limited to the data Apple returns. Missing months remain gaps
 ---
 
 An independent project by [Simon Balanoff](https://github.com/simonbalanoff). Not affiliated with Apple or Spotify. All screenshots use fictional sample listening data.
+
+The companion’s [Chrome Web Store release guide](docs/chrome-store.html) includes publishing steps, permission explanations, and listing copy. Its production package requires the hosted site’s HTTPS address.

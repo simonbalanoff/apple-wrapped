@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import ExtensionInstall from "./ExtensionInstall.jsx";
 import { getSetupState } from "./setup-state.js";
-import { format } from "../slideshow/format.js";
 import RecapPreview from "./RecapPreview.jsx";
 import "./Home.css";
 
@@ -26,13 +25,11 @@ export default function Setup({ replay, onStart, onSample }) {
             : "A closer look at your Apple Music"}
         </p>
         <h1 id="home-heading">
-          {state === "ready" ? `Your ${replay.data.year},` : "Your year,"}{" "}
-          <br />
+          Your year, <br />
           in music.
         </h1>
         <p className="home-description">
-          Your top five, your listening thread, and the stories behind your
-          year.
+          See your favorites and the listening habits behind them.
         </p>
       </section>
       <div className="home-showcase">
@@ -58,7 +55,11 @@ export default function Setup({ replay, onStart, onSample }) {
           <>
             <span className="setup-status">Extension connected</span>
             <h2 id="setup-heading">Import your Replay</h2>
-            <p>Sign in with Apple Music to bring your Replay here.</p>
+            <p>
+              Sign in on Apple Music. The extension uses your Apple sign-in
+              cookie locally to read Replay, then sends only listening stats to
+              this page.
+            </p>
             {replay.error && (
               <p className="error" role="alert">
                 {replay.error}
@@ -67,6 +68,14 @@ export default function Setup({ replay, onStart, onSample }) {
             <button className="button primary" onClick={connect}>
               {state === "error" ? "Try again" : "Connect Apple Music"}
             </button>
+            <a
+              className="import-privacy"
+              href={`${import.meta.env.BASE_URL}privacy.html`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Privacy & permissions ↗
+            </a>
           </>
         )}
         {state === "importing" && (
@@ -110,7 +119,7 @@ export default function Setup({ replay, onStart, onSample }) {
             </h2>
             <p className="ready-summary">
               <span />
-              {format(replay.data.totals.minutes)} minutes. Ready when you are.
+              Your Replay is imported.
             </p>
             {replay.error && (
               <p className="error" role="alert">
