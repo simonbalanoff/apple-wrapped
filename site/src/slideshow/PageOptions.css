@@ -7,14 +7,11 @@
   background: #ffffff0a;
   color: inherit;
   display: grid;
-  place-content: center;
+  place-items: center;
   padding: 0;
 }
-.page-options-trigger > span {
-  font-size: 1.5rem;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  margin-top: -7px;
+.page-options-trigger > svg {
+  display: block;
 }
 .page-options-trigger:hover {
   background: #ffffff18;

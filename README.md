@@ -4,7 +4,7 @@
 
 Your top five. The song that almost took first place. The artist who came back months later. Apple Wrapped turns Apple Music Replay into an animated, interactive story about your year in music.
 
-![Apple Wrapped opening slide with album artwork, a personal listening thread, and flowing purple gradients.](docs/images/recap.jpg)
+![Apple Wrapped opening slide with large album covers fanned into an arch and flowing purple gradients.](docs/images/recap.jpg)
 
 ## Try the demo
 
@@ -14,7 +14,7 @@ For your own recap, a companion browser extension imports your Apple Music Repla
 
 ## Follow the thread
 
-One line connects the year: height shows monthly listening minutes, and color identifies each month’s top artist. Hover, drag, or use the arrow keys to explore a month. A dedicated panel shows its artist and listening total without covering the chart.
+After an opening fan of favorite album covers, one line connects the year: height shows monthly listening minutes, and color identifies each month’s top artist. Hover, drag, or use the arrow keys to explore a month. A dedicated panel shows its artist and listening total without covering the chart.
 
 The thread returns throughout the recap, connecting individual stories to the wider year, and becomes part of the final shareable card.
 

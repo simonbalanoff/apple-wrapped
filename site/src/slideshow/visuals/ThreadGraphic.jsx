@@ -44,20 +44,27 @@ export default function ThreadGraphic({
       aria-label="Height shows total monthly listening minutes. Color shows the monthly top artist. Missing totals or winners leave gaps."
     >
       <defs>
-        <linearGradient id={`${id}-focus-beam`} x1="0" x2="1">
-          <stop stopColor="var(--thread-focus-color)" stopOpacity="0" />
+        <radialGradient id={`${id}-focus-beam`} cx=".5" cy=".5" r=".5">
+          <stop stopColor="var(--thread-focus-color)" stopOpacity=".13" />
           <stop
-            offset=".5"
+            offset=".45"
             stopColor="var(--thread-focus-color)"
-            stopOpacity=".11"
+            stopOpacity=".07"
           />
           <stop
             offset="1"
             stopColor="var(--thread-focus-color)"
             stopOpacity="0"
           />
-        </linearGradient>
-        <linearGradient id={`${id}-focus-line`} x1="0" y1="0" x2="0" y2="1">
+        </radialGradient>
+        <linearGradient
+          id={`${id}-focus-line`}
+          gradientUnits="userSpaceOnUse"
+          x1="0"
+          y1="25"
+          x2="0"
+          y2={extended ? 555 : 315}
+        >
           <stop stopColor="var(--thread-focus-color)" stopOpacity="0" />
           <stop
             offset=".45"

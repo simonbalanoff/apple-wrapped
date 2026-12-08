@@ -180,7 +180,18 @@ export default function StoryPlayer({
               onClick={onExit}
               aria-label="Close slideshow"
             >
-              ×
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                <path d="m7 7 10 10M17 7 7 17" />
+              </svg>
             </button>
           </div>
         </header>

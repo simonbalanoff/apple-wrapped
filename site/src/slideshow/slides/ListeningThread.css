@@ -139,6 +139,7 @@
 }
 .thread-card-artist > div:last-child {
   min-width: 0;
+  width: 100%;
 }
 .thread-card-artist span {
   display: block;
@@ -152,6 +153,8 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   overflow-wrap: anywhere;
+  height: 2.4em;
+  flex-shrink: 0;
   font-size: 1.65rem;
   font-weight: 500;
   line-height: 1.2;

@@ -82,14 +82,18 @@
   background: #ffffff16;
 }
 .close-story {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
   width: 34px;
   height: 34px;
   padding: 0;
   border: 0;
   border-radius: 50%;
   background: #ffffff15;
-  font-size: 1.4rem;
-  font-weight: 300;
+}
+.close-story > svg {
+  display: block;
 }
 .story-progress {
   flex-shrink: 0;
