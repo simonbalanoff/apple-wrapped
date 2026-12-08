@@ -1,3 +1,4 @@
+import { sceneAppearance } from "./background-scenes.js";
 import { VERTEX_SHADER, FRAGMENT_SHADER } from "./background-shaders.js";
 
 export function backgroundSeed(data) {
@@ -34,21 +35,6 @@ const color = (value, fallback) => {
         .map((n) => n / 255)
     : fallback;
 };
-const strengthFor = (scene) =>
-  ["home", "opening", "lineup"].includes(scene)
-    ? 0.9
-    : [
-          "song",
-          "artists",
-          "albums",
-          "genres",
-          "playlists",
-          "thread",
-          "yearbook",
-        ].includes(scene)
-      ? 0.38
-      : 0.62;
-
 export function createProceduralBackground(canvas, initial = {}) {
   let gl;
   try {
@@ -76,8 +62,12 @@ export function createProceduralBackground(canvas, initial = {}) {
     elapsed = 0,
     lastDraw = 0;
   let options = { scene: "home", seed: 0, ...initial },
-    strength = strengthFor(options.scene),
-    seed = options.seed;
+    appearance = sceneAppearance(options.scene),
+    strength = appearance.strength,
+    shape = [...appearance.shape],
+    form = appearance.form,
+    speed = appearance.speed,
+    seed = options.seed + appearance.offset;
   let pointer = [0.5, 0.5],
     targetPointer = [0.5, 0.5],
     palette,
@@ -87,12 +77,19 @@ export function createProceduralBackground(canvas, initial = {}) {
   const animate = () => !motion.matches && !connection?.saveData;
   const readPalette = () => {
     const css = getComputedStyle(canvas.parentElement);
-    return [
+    const colors = [
       color(css.getPropertyValue("--glow-a"), [0.45, 0.34, 0.6]),
       color(css.getPropertyValue("--glow-b"), [0.52, 0.33, 0.5]),
       color(css.getPropertyValue("--glow-c"), [0.22, 0.3, 0.47]),
       color(css.getPropertyValue("--accent"), [0.9, 0.83, 1]),
     ];
+    return colors.map((values, index) =>
+      index === 3
+        ? values
+        : values.map((value, channel) =>
+            Math.max(0, Math.min(1, value + appearance.tint[channel])),
+          ),
+    );
   };
   const release = () => {
     if (buffer) gl.deleteBuffer(buffer);
@@ -145,6 +142,8 @@ export function createProceduralBackground(canvas, initial = {}) {
         "time",
         "seed",
         "strength",
+        "shape",
+        "form",
         "a",
         "b",
         "c",
@@ -176,8 +175,14 @@ export function createProceduralBackground(canvas, initial = {}) {
     palette = palette.map((values, i) =>
       values.map((value, j) => value + (nextPalette[i][j] - value) * 0.12),
     );
-    strength += (strengthFor(options.scene) - strength) * 0.08;
-    seed += (options.seed - seed) * 0.04;
+    strength += (appearance.strength - strength) * 0.08;
+    shape = shape.map(
+      (value, i) => value + (appearance.shape[i] - value) * 0.065,
+    );
+    form += (appearance.form - form) * 0.055;
+    if (Math.abs(appearance.form - form) < 0.001) form = appearance.form;
+    speed += (appearance.speed - speed) * 0.06;
+    seed += (options.seed + appearance.offset - seed) * 0.04;
     pointer = pointer.map(
       (value, i) => value + (targetPointer[i] - value) * 0.045,
     );
@@ -187,6 +192,8 @@ export function createProceduralBackground(canvas, initial = {}) {
     gl.uniform1f(locations.time, elapsed / 1000);
     gl.uniform1f(locations.seed, seed);
     gl.uniform1f(locations.strength, strength);
+    gl.uniform4fv(locations.shape, shape);
+    gl.uniform1f(locations.form, form);
     ["a", "b", "c", "accent"].forEach((name, i) =>
       gl.uniform3fv(locations[name], palette[i]),
     );
@@ -196,7 +203,7 @@ export function createProceduralBackground(canvas, initial = {}) {
   const tick = (now) => {
     frame = 0;
     if (disposed || lost || document.hidden) return;
-    if (last) elapsed += Math.min(100, now - last);
+    if (last) elapsed += Math.min(100, now - last) * speed;
     last = now;
     if (now - lastDraw >= 1000 / 30) {
       draw(now);
@@ -218,8 +225,11 @@ export function createProceduralBackground(canvas, initial = {}) {
     else {
       palette = readPalette();
       nextPalette = palette;
-      strength = strengthFor(options.scene);
-      seed = options.seed;
+      strength = appearance.strength;
+      shape = [...appearance.shape];
+      form = appearance.form;
+      speed = appearance.speed;
+      seed = options.seed + appearance.offset;
       draw(performance.now());
     }
   };
@@ -272,6 +282,7 @@ export function createProceduralBackground(canvas, initial = {}) {
   return {
     update(next) {
       options = { ...options, ...next };
+      appearance = sceneAppearance(options.scene);
       styleUntil = performance.now() + 2000;
       nextPalette = readPalette();
       schedule();

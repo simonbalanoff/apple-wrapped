@@ -16,3 +16,7 @@
     transition: none;
   }
 }
+
+.procedural-background[data-renderer="fallback"] {
+  transition: none;
+}
