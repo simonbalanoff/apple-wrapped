@@ -41,10 +41,11 @@ export function usePageActions(actions) {
     return () => registry.remove(id);
   }, [registry, id, actions]);
 }
-function OptionsDialog({ entries, data, title, onClose, onError }) {
+function OptionsDialog({ entries, data, title, onClose }) {
   const { dialogProps, dismiss } = useAnimatedDialog(onClose);
   const [showEvidence, setShowEvidence] = useState(false),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(null),
+    [feedback, setFeedback] = useState(null);
   const actions = [...entries.current.values()];
   const saves = actions.flatMap((item) =>
     Array.isArray(item.save) ? item.save : item.save ? [item.save] : [],
@@ -52,16 +53,21 @@ function OptionsDialog({ entries, data, title, onClose, onError }) {
   const evidence = actions.flatMap((item) =>
     item.evidence ? [item.evidence] : [],
   );
-  const save = async (run) => {
-    if (busy) return;
-    setBusy(true);
+  const save = async (run, key) => {
+    if (busy !== null) return;
+    setBusy(key);
+    setFeedback(null);
     try {
       await run();
-      dismiss();
+      setFeedback({ key, message: "Download started.", error: false });
     } catch {
-      onError?.("Could not save this page. Please try again.");
+      setFeedback({
+        key,
+        message: "Couldn’t save this image. Please try again.",
+        error: true,
+      });
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
   return (
@@ -85,16 +91,20 @@ function OptionsDialog({ entries, data, title, onClose, onError }) {
             {saves.map((action, index) => (
               <button
                 key={index}
-                disabled={busy}
-                onClick={() => save(action.run)}
+                disabled={busy !== null}
+                onClick={() => save(action.run, index)}
               >
-                {busy ? "Saving…" : action.label}
+                {busy === index
+                  ? "Saving…"
+                  : feedback?.key === index && !feedback.error
+                    ? "Saved ✓"
+                    : action.label}
               </button>
             ))}
             {!saves.some((action) => action.label === "Save my recap file") && (
               <button
-                disabled={busy}
-                onClick={() => save(() => exportReplay(data))}
+                disabled={busy !== null}
+                onClick={() => save(() => exportReplay(data), "file")}
               >
                 Save recap file
               </button>
@@ -112,6 +122,12 @@ function OptionsDialog({ entries, data, title, onClose, onError }) {
               View on GitHub
             </a>
           </div>
+          <p
+            className={`page-options-feedback${feedback?.error ? " is-error" : ""}`}
+            role={feedback?.error ? "alert" : "status"}
+          >
+            {feedback?.message || ""}
+          </p>
           {showEvidence && (
             <div id="page-calculation" className="page-calculation">
               {evidence.length ? (
@@ -164,7 +180,6 @@ export default function PageOptions({ data, title, onOpen, notify }) {
           data={data}
           title={title}
           onClose={() => setOpen(false)}
-          onError={notify}
         />
       )}
     </>

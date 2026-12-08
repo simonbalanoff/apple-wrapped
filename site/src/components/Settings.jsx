@@ -7,6 +7,7 @@ import { exportReplay } from "../library.js";
 export default function Settings({ replay, onClose, ai, onForget }) {
   const { dialogProps, dismiss } = useAnimatedDialog(onClose);
   const [tab, setTab] = useState("settings");
+  const [feedback, setFeedback] = useState("");
   const currentYear = new Date().getFullYear();
   const [year, setYear] = useState(
     String(Math.max(2015, (replay.data?.year || currentYear) - 1)),
@@ -111,7 +112,10 @@ export default function Settings({ replay, onClose, ai, onForget }) {
                   <button
                     className="button secondary"
                     disabled={busy}
-                    onClick={() => exportReplay(replay.data)}
+                    onClick={() => {
+                      exportReplay(replay.data);
+                      setFeedback("Backup download started.");
+                    }}
                   >
                     Save recap file
                   </button>
@@ -121,12 +125,15 @@ export default function Settings({ replay, onClose, ai, onForget }) {
                   label="Restore a recap file"
                   onRead={(value) => {
                     replay.restore(value);
-                    replay.notify(
+                    setFeedback(
                       `${value.year} is ready. Your other years are still saved.`,
                     );
                   }}
                 />
               </div>
+              <p className="settings-feedback" role="status">
+                {feedback}
+              </p>
               <p>
                 Recap files include your favorites and listening stats. Keep a
                 backup to restore your recap later. Apple login details are

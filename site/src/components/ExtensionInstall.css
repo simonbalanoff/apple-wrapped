@@ -1,0 +1,227 @@
+.extension-install > p {
+  font-size: 1rem;
+  line-height: 1.55;
+  color: #ded4e9;
+  margin-bottom: 18px;
+}
+.extension-install h2 {
+  margin-bottom: 12px;
+}
+.install-step-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.install-step-label {
+  color: #d8c2e8;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.install-step-header .text-button {
+  font-size: 0.8rem;
+  padding: 5px 0 5px 12px;
+}
+.install-example {
+  margin: 20px 0;
+  border: 1px solid #ffffff25;
+  border-radius: 13px;
+  background: #201a30a6;
+  overflow: hidden;
+}
+.install-example-bar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 14px;
+  background: #ffffff08;
+  border-bottom: 1px solid #ffffff15;
+  color: #d0c4df;
+  font-size: 0.75rem;
+}
+.install-example-bar > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b5a2c6;
+}
+.install-browser-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 14px 8px;
+}
+.install-browser-heading > strong {
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.install-browser-heading > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  font-size: 0.7rem;
+  border-radius: 7px;
+}
+.install-browser-heading i {
+  width: 24px;
+  height: 13px;
+  border-radius: 20px;
+  background: #c4a6da;
+  position: relative;
+}
+.install-browser-heading i::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fff4ff;
+  position: absolute;
+  right: 2px;
+  top: 2px;
+}
+.install-browser-toolbar {
+  padding: 8px 14px 18px;
+}
+.install-browser-toolbar > span {
+  display: inline-block;
+  padding: 7px 10px;
+  border: 1px solid #d7c4e760;
+  border-radius: 7px;
+  font-size: 0.75rem;
+}
+.install-example-highlight {
+  background: #bc93d528;
+  box-shadow: 0 0 0 1px #d4b9eb80;
+}
+.install-folder {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 18px;
+}
+.install-folder strong {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.install-folder span {
+  display: block;
+  color: #c6b7d7;
+  font-size: 0.8rem;
+  margin-top: 5px;
+}
+.install-address {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #ffffff30;
+  border-radius: 10px;
+  background: #ffffff0a;
+  color: #e9d8f8;
+  margin-bottom: 16px;
+  min-height: 44px;
+}
+.install-address > span {
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+.extension-install > .primary {
+  width: 100%;
+  margin-top: 2px;
+}
+.install-secondary {
+  display: block;
+  width: fit-content;
+  margin: 16px auto 0;
+  font-size: 0.875rem;
+}
+.extension-install .install-inline-note {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  margin: 14px 0 0;
+  color: #d2c4de;
+}
+.install-device-note {
+  padding: 18px;
+  border: 1px solid #ffffff25;
+  border-radius: 13px;
+  background: #ffffff06;
+  margin: 20px 0;
+}
+.install-device-note > strong {
+  font-size: 1rem;
+  font-weight: 500;
+}
+.install-device-note p {
+  margin: 8px 0 14px;
+  line-height: 1.5;
+  color: #d2c4de;
+  font-size: 0.875rem;
+}
+.install-copy-site {
+  min-height: 44px;
+}
+@media (max-width: 700px), (max-height: 700px) {
+  .install-example {
+    margin: 14px 0;
+  }
+  .extension-install > p {
+    font-size: 0.9rem;
+    margin-bottom: 14px;
+  }
+  .install-browser-heading {
+    padding-top: 10px;
+  }
+  .install-browser-toolbar {
+    padding-bottom: 12px;
+  }
+  .install-folder {
+    padding-block: 16px;
+  }
+}
+@media (max-width: 360px) {
+  .install-browser-heading {
+    gap: 5px;
+  }
+  .install-browser-heading > span {
+    gap: 5px;
+    font-size: 0.65rem;
+  }
+}
+
+.install-store-preview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid #ffffff25;
+  border-radius: 14px;
+  background: #ffffff05;
+}
+.install-store-mark {
+  display: grid;
+  place-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #8c6fa3, #584d7c);
+  color: #f4eaff;
+  font-size: 1rem;
+}
+.install-store-preview strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 500;
+}
+.install-store-preview div > span {
+  display: block;
+  color: #cbbcd9;
+  font-size: 0.875rem;
+  margin-top: 5px;
+}

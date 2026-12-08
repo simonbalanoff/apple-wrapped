@@ -86,3 +86,19 @@
     transition: none;
   }
 }
+
+@media (pointer: coarse) {
+  .thread-focus-halo {
+    r: 75px;
+  }
+  .thread-focus-ring {
+    r: 39px;
+    stroke-width: 2;
+  }
+  .thread-focus-ring-outer {
+    r: 46px;
+  }
+  .thread-axis-selected {
+    font-weight: 600;
+  }
+}

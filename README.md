@@ -32,11 +32,11 @@ The recap also selects up to three stories supported by the listener’s data: a
 
 ## A year worth keeping
 
-Browse the year’s monthly number-one songs, then finish with an interactive foil trading card containing favorite artwork, top artists, your leading song, listening time, and your thread. Tilt the card to catch the light, or turn it over to see your top five songs. The visible **Download card** button saves both sides together in one image. Separate 5:7 front and back PNGs are also available from the page menu, alongside story cards and the song yearbook.
+Explore the year’s monthly number-one songs in an artwork-led calendar, with clear month labels and a shared song-details panel. Then finish with an interactive foil trading card containing favorite artwork, top artists, your leading song, listening time, and your thread. Tilt the card to catch the light, or turn it over to see your top five songs. The visible **Download card** button saves both sides together in one image. Separate 5:7 front and back PNGs are also available from the page menu, alongside story cards and the song yearbook.
 
 | Your year in songs | Your recap card |
 | --- | --- |
-| ![An aligned grid of album covers for the monthly top songs.](docs/images/yearbook.jpg) | ![Closing slide with a shareable card of album artwork, top artists, favorite song, listening thread, and total minutes.](docs/images/recap-poster.jpg) |
+| ![A calendar of album covers with prominent month labels and details for the selected song.](docs/images/yearbook.jpg) | ![Closing slide with a shareable card of album artwork, top artists, favorite song, listening thread, and total minutes.](docs/images/recap-poster.jpg) |
 
 <details>
 <summary>See the homepage and mobile experience</summary>
@@ -54,7 +54,7 @@ The homepage shares the recap’s visual style and shows only the setup action s
 - **Modular slides.** A slide registry separates page components, data requirements, and story ordering, so new pages can be added without growing one giant component.
 - **Procedural backgrounds.** Four WebGL/GLSL styles—ribbons, liquid silk, glass pools, and constellations—blend smoothly through the recap. Backgrounds use no images or videos. Related pages share a style and neighboring colors.
 - **Designed for the screen.** The recap fits the viewport, supports keyboard and swipe navigation, and offers optional autoplay. Reduced motion uses a still background; CSS gradients provide a fallback when WebGL is unavailable.
-- **Exportable keepsakes.** Canvas renders standalone PNG cards and yearbooks for sharing.
+- **Exportable keepsakes.** The interactive trading card and its PNG downloads use the same Canvas renderer, keeping artwork, typography, and layout consistent. The yearbook also exports as an illustrated calendar.
 
 **Built with:** React · Vite · JavaScript · CSS · WebGL / GLSL · Canvas · Chrome extension APIs. Optional story wording uses a Node endpoint and Anthropic.
 

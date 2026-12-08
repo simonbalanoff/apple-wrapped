@@ -23,6 +23,8 @@ export default function ListeningThread({
   );
   const selected = threadMonth || localMonth;
   const [engaged, setEngaged] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const activePointer = useRef(null);
   const plot = useRef(null);
   const tallPlot = useCompactViewport(
     "(max-width: 700px) and (min-height: 701px)",
@@ -38,18 +40,11 @@ export default function ListeningThread({
     setLocalMonth(month);
     onThreadMonth?.(month);
   };
-  const valueText = `${MONTHS[selected - 1]}, ${point?.artist.name || "top artist not returned"}, ${minutes === null ? "minutes not returned" : `${format(minutes)} total listening minutes`}`;
+  const valueText = `${MONTHS[selected - 1]}, ${point?.artist.name || "top artist unavailable"}, ${minutes === null ? "minutes unavailable" : `${format(minutes)} total listening minutes`}`;
   usePageActions({
     save: {
       label: "Save my listening thread",
-      run: async () => {
-        try {
-          await saveListeningThread(data);
-          notify("Your listening thread is ready to share.");
-        } catch {
-          notify("Could not save your listening thread. Please try again.");
-        }
-      },
+      run: () => saveListeningThread(data),
     },
     evidence: (
       <>
@@ -67,11 +62,21 @@ export default function ListeningThread({
     ),
   });
   const pointer = (event) => {
-    if (event.pointerType !== "mouse" && event.buttons === 0) return;
+    if (event.isPrimary === false) return;
+    if (
+      event.pointerType !== "mouse" &&
+      (event.buttons === 0 || activePointer.current !== event.pointerId)
+    )
+      return;
     const rect = plot.current?.getBoundingClientRect();
     if (!rect?.width) return;
     const x = ((event.clientX - rect.left) / rect.width) * 1000;
     select(Math.max(1, Math.min(12, Math.round((x - 44) / 83) + 1)));
+  };
+  const endDrag = () => {
+    activePointer.current = null;
+    setDragging(false);
+    setEngaged(plot.current?.matches(":focus-visible") || false);
   };
   const keyboard = (event) => {
     if (
@@ -120,6 +125,7 @@ export default function ListeningThread({
       <div
         className="thread-workspace"
         data-engaged={engaged}
+        data-dragging={dragging}
         style={{ "--thread-color": point?.artist.color || "#c6b3ee" }}
       >
         <div className="thread-chart-column">
@@ -129,6 +135,7 @@ export default function ListeningThread({
           </div>
           <div
             className="thread-scrubber"
+            data-story-interaction="thread"
             ref={plot}
             tabIndex={0}
             role="slider"
@@ -149,16 +156,25 @@ export default function ListeningThread({
               onPause?.();
             }}
             onPointerLeave={(event) => {
-              if (!event.currentTarget.matches(":focus-visible"))
+              if (
+                activePointer.current === null &&
+                !event.currentTarget.matches(":focus-visible")
+              )
                 setEngaged(false);
             }}
             onPointerMove={pointer}
             onPointerDown={(event) => {
+              if (event.isPrimary === false) return;
+              activePointer.current = event.pointerId;
+              setDragging(event.pointerType !== "mouse");
               setEngaged(true);
               onPause?.();
               event.currentTarget.setPointerCapture(event.pointerId);
               pointer(event);
             }}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
+            onLostPointerCapture={endDrag}
             onKeyDown={keyboard}
           >
             <div className="thread-plot">
@@ -195,7 +211,7 @@ export default function ListeningThread({
               <div>
                 <span>Top artist</span>
                 <strong title={point?.artist.name}>
-                  {point?.artist.name || "Not returned"}
+                  {point?.artist.name || "Not available"}
                 </strong>
               </div>
             </div>
@@ -203,7 +219,7 @@ export default function ListeningThread({
               <strong>{minutes === null ? "—" : format(minutes)}</strong>
               <span>
                 {minutes === null
-                  ? "Minutes not returned"
+                  ? "Minutes unavailable"
                   : "minutes this month"}
               </span>
             </div>
@@ -214,7 +230,7 @@ export default function ListeningThread({
         <p>
           <strong>{thread.artists.length}</strong>{" "}
           {thread.artists.length === 1 ? "artist" : "artists"} led{" "}
-          {thread.points.length} returned months.
+          {thread.points.length} months with data.
         </p>
         <p>
           <strong>{thread.changes}</strong>{" "}

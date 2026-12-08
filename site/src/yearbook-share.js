@@ -1,72 +1,59 @@
-import { FONT_FAMILY } from "./typography.js";
+import {
+  shareCanvas,
+  drawText,
+  loadArtwork,
+  drawArtwork,
+  downloadCanvas,
+} from "./share-canvas.js";
 import { MONTHS } from "./slideshow/format.js";
-function lines(ctx, text, x, y, width, size, max = 2) {
-  ctx.font = `400 ${size}px ${FONT_FAMILY}`;
-  const words = String(text || "").split(/\s+/);
-  let line = "",
-    row = 0;
-  for (let i = 0; i < words.length; i++) {
-    const next = line ? line + " " + words[i] : words[i];
-    if (ctx.measureText(next).width > width && line) {
-      ctx.fillText(line, x, y + row * size * 1.2);
-      line = words[i];
-      row++;
-      if (row >= max - 1) {
-        line = [words[i], ...words.slice(i + 1)].join(" ");
-        break;
-      }
-    } else line = next;
-  }
-  while (ctx.measureText(line).width > width && line.length)
-    line = line.slice(0, -2);
-  ctx.fillText(line, x, y + row * size * 1.2);
-}
 export async function saveYearbook(data, months) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1080;
-  canvas.height = 1350;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw Error("Image export unavailable");
-  const background = ctx.createLinearGradient(0, 0, 1080, 1350);
-  background.addColorStop(0, "#7761d5");
-  background.addColorStop(0.5, "#7250b9");
-  background.addColorStop(1, "#275798");
-  ctx.fillStyle = background;
-  ctx.fillRect(0, 0, 1080, 1350);
-  ctx.fillStyle = "#fff";
-  ctx.textAlign = "left";
-  ctx.font = `400 26px ${FONT_FAMILY}`;
-  ctx.fillText(`Apple Wrapped · ${data.year}`, 60, 85);
-  ctx.font = `500 68px ${FONT_FAMILY}`;
-  ctx.fillText("Your year in songs.", 60, 185);
-  for (const [index, { month, song }] of months.slice(0, 12).entries()) {
-    const x = 60 + (index % 3) * 335,
-      y = 255 + Math.floor(index / 3) * 235;
-    ctx.fillStyle = "#ffffff14";
-    ctx.fillRect(x, y, 290, 205);
-    ctx.fillStyle = "#ffffffb0";
-    ctx.font = `400 22px ${FONT_FAMILY}`;
-    ctx.fillText(MONTHS[month - 1], x + 20, y + 35);
-    ctx.fillStyle = "#fff";
-    lines(ctx, song.name, x + 20, y + 85, 250, 27);
-    ctx.fillStyle = "#ffffffb0";
-    lines(ctx, song.artist, x + 20, y + 160, 250, 20, 1);
+  const { canvas, ctx } = shareCanvas(data.year, data.demo, "yearbook");
+  drawText(ctx, "Your year in songs.", 60, 185, {
+    size: 66,
+    weight: 500,
+    lines: 1,
+  });
+  const images = await Promise.all(
+    months.map((item) => loadArtwork(item.song)),
+  );
+  for (let month = 1; month <= 12; month++) {
+    const index = months.findIndex((item) => item.month === month);
+    const song = months[index]?.song;
+    const x = 60 + ((month - 1) % 4) * 240,
+      y = 250 + Math.floor((month - 1) / 4) * 330;
+    drawText(ctx, MONTHS[month - 1], x, y, {
+      size: 26,
+      weight: 500,
+      width: 220,
+      lines: 1,
+    });
+    if (song) {
+      drawArtwork(ctx, images[index], song, x, y + 25, 180, 4);
+      drawText(ctx, song.name, x, y + 240, {
+        size: 24,
+        width: 220,
+        lines: 2,
+        lineHeight: 29,
+        weight: 500,
+      });
+      drawText(ctx, song.artist, x, y + 307, {
+        size: 20,
+        width: 220,
+        lines: 1,
+        color: "#d6c8e2",
+      });
+    } else {
+      ctx.strokeStyle = "#ffffff35";
+      ctx.setLineDash([5, 6]);
+      ctx.strokeRect(x, y + 25, 180, 180);
+      ctx.setLineDash([]);
+      drawText(ctx, "No summary", x, y + 240, {
+        size: 24,
+        width: 220,
+        lines: 1,
+        color: "#d6c8e2",
+      });
+    }
   }
-  ctx.fillStyle = "#ffffffc0";
-  ctx.font = `400 22px ${FONT_FAMILY}`;
-  ctx.fillText(
-    `${months.length} returned monthly favorites${data.demo ? " · SAMPLE DATA" : ""}`,
-    60,
-    1265,
-  );
-  const blob = await new Promise((resolve) =>
-    canvas.toBlob(resolve, "image/png"),
-  );
-  if (!blob) throw Error("Could not create image");
-  const url = URL.createObjectURL(blob),
-    link = document.createElement("a");
-  link.href = url;
-  link.download = `my-apple-wrapped-yearbook-${data.year}.png`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  await downloadCanvas(canvas, `my-apple-wrapped-yearbook-${data.year}.png`);
 }

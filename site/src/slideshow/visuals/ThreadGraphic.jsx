@@ -189,8 +189,13 @@ export default function ThreadGraphic({
           className="thread-focus-marker"
           style={{ transform: `translate(${focus.x}px, ${focus.y}px)` }}
         >
-          <circle r="55" fill={`url(#${id}-focus-halo)`} />
           <circle
+            className="thread-focus-halo"
+            r="55"
+            fill={`url(#${id}-focus-halo)`}
+          />
+          <circle
+            className="thread-focus-ring"
             r="31"
             fill="none"
             stroke="var(--thread-focus-color)"
@@ -198,6 +203,7 @@ export default function ThreadGraphic({
             strokeOpacity=".65"
           />
           <circle
+            className="thread-focus-ring-outer"
             r="36"
             fill="none"
             stroke="var(--thread-focus-color)"

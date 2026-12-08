@@ -6,7 +6,7 @@
 }
 .trading-card-shell {
   perspective: 1500px;
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
   container-type: inline-size;
   --foil-x: 32%;
   --foil-y: 22%;
@@ -73,261 +73,6 @@
 }
 .trading-card-face.trading-card-back {
   transform: rotateY(180deg);
-}
-.poster-masthead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border-bottom: 1px solid #d5c4e34a;
-  padding-bottom: 2.5cqw;
-  flex-shrink: 0;
-}
-.poster-masthead > span {
-  font-size: 2.8cqw;
-  color: #e5ddf0;
-  font-weight: 500;
-  letter-spacing: 0.015em;
-}
-.poster-masthead > strong {
-  padding: 1cqw 2cqw;
-  font-size: 5cqw;
-  border: 1px solid #d3c0df70;
-  border-radius: 1.2cqw;
-  background: #c9b2da12;
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  line-height: 1.2;
-}
-.poster-edition {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 2cqw;
-  text-transform: uppercase;
-  font-size: 2.2cqw;
-  letter-spacing: 0.06em;
-  color: #d4c7df;
-  flex-shrink: 0;
-}
-.poster-edition > span {
-  color: #ece1f6;
-}
-.poster-sleeves {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.4cqw;
-  padding: 1.6cqw;
-  border: 1px solid #d7c7e540;
-  border-radius: 1.4cqw;
-  background: #211b31;
-  margin: 3cqw 0;
-  flex-shrink: 0;
-}
-.poster-sleeves .cover {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1;
-  border-radius: 0.5cqw;
-}
-.poster-favorites {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 5cqw;
-  min-height: 0;
-}
-.poster-favorites > div {
-  min-width: 0;
-}
-.poster-label {
-  display: block;
-  font-size: 2.4cqw;
-  color: #d2c6df;
-  margin-bottom: 2cqw;
-  letter-spacing: 0.04em;
-}
-.poster-artists ol {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.poster-artists li {
-  display: flex;
-  align-items: baseline;
-  gap: 2cqw;
-  margin-top: 1.5cqw;
-}
-.poster-artists li > span {
-  font-size: 2.3cqw;
-  color: #c1b7ce;
-}
-.poster-artists li > strong {
-  font-size: 3.2cqw;
-  line-height: 1.25;
-  font-weight: 400;
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.poster-artists li:first-child > strong {
-  font-size: 4cqw;
-  font-weight: 500;
-}
-.poster-song > strong {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-weight: 500;
-  font-size: 3.6cqw;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-.poster-song > span:last-child {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: 2.8cqw;
-  color: #d2c6df;
-  margin-top: 2cqw;
-  overflow-wrap: anywhere;
-}
-.poster-thread {
-  margin: auto 0 0;
-  padding-top: 2cqw;
-  height: auto;
-  aspect-ratio: 1000 / 380;
-  flex-shrink: 0;
-}
-.poster-thread .thread-graphic {
-  height: 100%;
-  width: 100%;
-}
-.poster-minutes {
-  display: flex;
-  align-items: baseline;
-  gap: 2.5cqw;
-  margin-top: 2.5cqw;
-  padding: 2.5cqw;
-  background: #1e192c80;
-  border: 1px solid #d5c4e340;
-  border-radius: 1.2cqw;
-  flex-shrink: 0;
-}
-.poster-minutes > strong {
-  font-size: 6.5cqw;
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  line-height: 1.1;
-}
-.poster-minutes > span {
-  font-size: 2.6cqw;
-  color: #d2c6df;
-}
-.card-back-heading {
-  margin-top: 3cqw;
-  flex-shrink: 0;
-}
-.card-back-heading .poster-label {
-  margin-bottom: 1.5cqw;
-}
-.card-back-heading h2 {
-  font-size: 7cqw;
-  font-weight: 500;
-  letter-spacing: -0.05em;
-  line-height: 1.1;
-}
-.card-back-heading p {
-  color: #d2c6df;
-  font-size: 2.8cqw;
-  margin-top: 1.5cqw;
-}
-.card-back-songs {
-  list-style: none;
-  padding: 0;
-  margin: 3cqw 0 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: repeat(var(--card-song-count), minmax(0, 1fr));
-  flex: 1;
-  min-height: 0;
-  min-width: 0;
-  border-top: 1px solid #d5c4e330;
-}
-.card-back-songs li {
-  display: flex;
-  align-items: center;
-  gap: 2.2cqw;
-  padding: 1.5cqw 0;
-  border-bottom: 1px solid #ffffff18;
-  min-height: 0;
-  min-width: 0;
-}
-.card-track-rank {
-  color: #e2cce9;
-  font-size: 2.4cqw;
-  flex: 0 0 4cqw;
-  font-weight: 500;
-}
-.card-back-songs .cover {
-  width: 8.5cqw;
-  height: 8.5cqw;
-  border-radius: 1.2cqw;
-  flex-shrink: 0;
-}
-.card-back-songs .card-track-credit {
-  flex: 1 1 0%;
-  min-width: 0;
-  overflow: hidden;
-}
-.card-back-songs .card-track-credit strong {
-  font-weight: 500;
-  font-size: 3.1cqw;
-  line-height: 1.25;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-}
-.card-back-songs .card-track-credit span {
-  display: block;
-  font-size: 2.5cqw;
-  color: #c6bad4;
-  margin-top: 1cqw;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.card-track-plays {
-  text-align: right;
-  font-size: 3.1cqw;
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
-}
-.card-track-plays small {
-  display: block;
-  font-size: 2.2cqw;
-  color: #c6bad4;
-  margin-top: 0.8cqw;
-}
-
-.card-back-seal {
-  display: flex;
-  align-items: center;
-  gap: 3cqw;
-  color: #d2c6df;
-  padding-top: 2cqw;
-  font-size: 2.5cqw;
-  line-height: 1.4;
-  flex-shrink: 0;
-}
-.card-back-seal > span:first-child {
-  font-size: 6cqw;
-  color: #e0caed;
 }
 .card-foil,
 .card-glare {
@@ -482,4 +227,22 @@
 }
 .poster-artists li > strong {
   min-width: 0;
+}
+
+.trading-card-face.recap-poster {
+  padding: 0;
+  border: 0;
+}
+.trading-card-face::after {
+  display: none;
+}
+.trading-card-artwork {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.card-artwork-error {
+  padding: 20px;
+  font-size: 1rem;
 }

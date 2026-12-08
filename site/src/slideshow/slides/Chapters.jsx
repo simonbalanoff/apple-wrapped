@@ -16,13 +16,13 @@ export default function Chapters({ data, stories }) {
         </h1>
         <p className="slide-description">
           <strong>{format(stories.most.minutes)} minutes.</strong> Your biggest
-          returned month.
+          month in the available stats.
           {stories.ratio > 1
             ? ` That’s ${stories.ratio}× your listening in ${MONTHS[stories.least.month - 1]}.`
             : ""}
         </p>
         <p className="small-note">
-          Only returned months are shown. Missing months aren’t counted as zero.
+          Only months with data are shown. Gaps don’t mean zero listening.
         </p>
       </div>
       <div className="chapters-visual">

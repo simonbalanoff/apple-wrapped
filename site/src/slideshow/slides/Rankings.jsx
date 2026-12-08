@@ -46,7 +46,7 @@ export default function Rankings({ data, category = "songs", leadIn }) {
       <div className="ranking-heading">
         <p className="eyebrow">
           {(leadIn || "Your favorites").replace(/\.+$/, "")} ·{" "}
-          {items.length === 5 ? "Top five" : `${items.length} returned`}
+          {items.length === 5 ? "Top five" : `${items.length} available`}
         </p>
         <h1 id="slide-heading" tabIndex={-1}>
           {config.title}

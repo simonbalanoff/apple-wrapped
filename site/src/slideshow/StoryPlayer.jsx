@@ -13,14 +13,14 @@ import "./storytelling.css";
 import { backgroundSeed } from "../visuals/procedural-background.js";
 import { buildListeningThread } from "../insights/listening-thread.js";
 import ThreadContext, { threadContext } from "./ThreadContext.jsx";
-import { useCompactViewport } from "./useCompactViewport.js";
+import { beginSwipe, trackSwipe, finishSwipe } from "./gestures.js";
+import { pagePacing } from "./pacing.js";
 import PageOptions, { PageOptionsProvider } from "./PageOptions.jsx";
 
-const DURATION = 9000;
 const isControl = (target) =>
   target instanceof Element &&
   !!target.closest(
-    'button,a,input,select,textarea,summary,[role="slider"],[contenteditable="true"]',
+    'button,a,input,select,textarea,summary,[data-story-interaction],[role="slider"],[contenteditable="true"]',
   );
 export default function StoryPlayer({
   data,
@@ -53,12 +53,9 @@ export default function StoryPlayer({
     Page = slide.component;
   const presentation = presentationFor(slide.id);
   const threadNote = threadContext(slide, data, thread, threadMonth);
-  const compact = useCompactViewport();
-  const waitingForInteraction =
-    slide.interactive ||
-    (slide.id === "yearbook" &&
-      compact &&
-      data.months.filter((month) => month.topSong?.name).length > 6);
+  const pacing = pagePacing(slide.id);
+  const duration = pacing.duration;
+  const waitingForInteraction = pacing.waitForInteraction || slide.interactive;
   const playing = autoplay && !hidden && !waitingForInteraction;
   const jump = (next) => {
     const bounded = Math.max(0, Math.min(slides.length - 1, next));
@@ -80,18 +77,18 @@ export default function StoryPlayer({
       const now = performance.now(),
         delta = now - last;
       last = now;
-      setElapsed((previous) => Math.min(DURATION, previous + delta));
+      setElapsed((previous) => Math.min(duration, previous + delta));
     }, 100);
     return () => clearInterval(timer);
-  }, [playing, index]);
+  }, [playing, index, duration]);
   useEffect(() => {
-    if (elapsed < DURATION) return;
+    if (elapsed < duration) return;
     if (index < slides.length - 1) {
       setDirection(1);
       setIndex((current) => current + 1);
       setElapsed(0);
     } else setAutoplay(false);
-  }, [elapsed, index, slides.length]);
+  }, [elapsed, index, slides.length, duration]);
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
@@ -206,7 +203,7 @@ export default function StoryPlayer({
               <span className="progress-track">
                 <span
                   style={{
-                    width: `${i < index ? 100 : i === index ? (autoplay ? (elapsed / DURATION) * 100 : 100) : 0}%`,
+                    width: `${i < index ? 100 : i === index ? (autoplay && !waitingForInteraction ? (elapsed / duration) * 100 : 100) : 0}%`,
                   }}
                 />
               </span>
@@ -225,19 +222,21 @@ export default function StoryPlayer({
             if (isControl(event.target)) setAutoplay(false);
           }}
           onTouchStart={(event) => {
-            const point = event.touches[0];
             touch.current = isControl(event.target)
               ? null
-              : { x: point.clientX, y: point.clientY };
+              : beginSwipe(event, window.innerWidth, performance.now());
+            if (touch.current) setAutoplay(false);
+          }}
+          onTouchMove={(event) => {
+            touch.current = trackSwipe(touch.current, event);
+          }}
+          onTouchCancel={() => {
+            touch.current = null;
           }}
           onTouchEnd={(event) => {
-            if (!touch.current) return;
-            const point = event.changedTouches[0],
-              dx = point.clientX - touch.current.x,
-              dy = point.clientY - touch.current.y;
+            const delta = finishSwipe(touch.current, event, performance.now());
             touch.current = null;
-            if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.5)
-              move(dx < 0 ? 1 : -1);
+            if (delta) move(delta);
           }}
         >
           <FitViewport key={slide.id}>
@@ -305,7 +304,7 @@ export default function StoryPlayer({
                   : "Play automatically (Space)"
               }
               onClick={() => {
-                if (index === slides.length - 1 && elapsed >= DURATION) jump(0);
+                if (index === slides.length - 1 && elapsed >= duration) jump(0);
                 setAutoplay((value) => !value);
               }}
             >

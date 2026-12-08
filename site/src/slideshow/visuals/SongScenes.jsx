@@ -25,9 +25,7 @@ export function SongPodium({ fact }) {
           </div>
         </article>
       ))}
-      <p className="race-source">
-        Annual plays · your two highest returned counts
-      </p>
+      <p className="race-source">Annual plays · your two most-played songs</p>
       {songs.length > 2 && (
         <p className="podium-footnote">
           Also in the comparison:{" "}

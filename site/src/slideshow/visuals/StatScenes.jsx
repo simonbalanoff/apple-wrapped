@@ -42,7 +42,7 @@ export function MonthlyBars({ fact, data }) {
     <div className="monthly-landscape">
       <p>
         {field === "artists" ? "Distinct artists" : "Listening minutes"} ·
-        returned months
+        months with data
       </p>
       <div className="monthly-columns">
         {months.map((m, i) => (

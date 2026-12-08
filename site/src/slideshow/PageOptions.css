@@ -120,3 +120,33 @@
 .page-options-actions > a:hover {
   background: #ffffff18;
 }
+
+.page-options-feedback {
+  min-height: 1.5em;
+  margin: 14px 2px 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: #d9c8e8;
+}
+.page-options-feedback.is-error {
+  color: #f0c1d2;
+}
+.page-options-trigger,
+.close-story {
+  position: relative;
+}
+.page-options-trigger::before,
+.close-story::before {
+  content: "";
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+@media (max-width: 700px) {
+  .story-player .story-header > div {
+    gap: 14px;
+  }
+}

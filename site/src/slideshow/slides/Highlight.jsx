@@ -54,22 +54,16 @@ export default function Highlight({
   usePageActions({
     save: {
       label: "Save this story",
-      run: async () => {
-        try {
-          await saveStoryCard({
-            year: data.year,
-            title: renderCopy(copy.title, fact.tokens),
-            body: renderCopy(copy.body, fact.tokens),
-            metrics: fact.metrics,
-            demo: data.demo,
-            filename: fact.id,
-            visual: fact.visual,
-          });
-          notify("Your story card is ready to share.");
-        } catch {
-          notify("Could not save this story. Please try again.");
-        }
-      },
+      run: () =>
+        saveStoryCard({
+          year: data.year,
+          title: renderCopy(copy.title, fact.tokens),
+          body: renderCopy(copy.body, fact.tokens),
+          metrics: fact.metrics,
+          demo: data.demo,
+          filename: fact.id,
+          visual: fact.visual,
+        }),
     },
     evidence: (
       <>

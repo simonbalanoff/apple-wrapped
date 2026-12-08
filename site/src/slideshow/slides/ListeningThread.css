@@ -45,7 +45,7 @@
 .thread-scrubber {
   position: relative;
   cursor: crosshair;
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
   border-radius: 12px;
 }
 .thread-scrubber:focus-visible {
@@ -355,5 +355,17 @@
   .thread-card-content {
     animation: none;
     transition: none;
+  }
+}
+
+.thread-workspace[data-dragging="true"] .thread-card-content {
+  animation: none;
+}
+@media (pointer: coarse) {
+  .thread-scrubber {
+    outline-offset: 6px;
+  }
+  .thread-scrubber .thread-axis-selected {
+    font-weight: 600;
   }
 }

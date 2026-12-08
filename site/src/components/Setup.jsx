@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect } from "react";
+import ExtensionInstall from "./ExtensionInstall.jsx";
 import { getSetupState } from "./setup-state.js";
 import { format } from "../slideshow/format.js";
 import RecapPreview from "./RecapPreview.jsx";
@@ -10,13 +11,14 @@ export default function Setup({
   preparing = false,
   onCancelPreparation,
 }) {
-  const [downloaded, setDownloaded] = useState(false);
   const state = preparing ? "preparing" : getSetupState(replay);
   const busy = state === "importing" || preparing;
-  const extensionsPage =
-    typeof navigator !== "undefined" && /Edg\//.test(navigator.userAgent)
-      ? "edge://extensions"
-      : "chrome://extensions";
+  useEffect(() => {
+    if (!["connect", "ready"].includes(state)) return;
+    try {
+      sessionStorage.removeItem("apple-wrapped.install-step.v1");
+    } catch {}
+  }, [state]);
   const connect = () => {
     if (!replay.connect()) replay.check();
   };
@@ -32,6 +34,11 @@ export default function Setup({
           Music.
         </p>
         <RecapPreview data={state === "ready" ? replay.data : null} />
+        {!busy && state !== "ready" && (
+          <button className="home-preview-action" onClick={onSample}>
+            Preview with sample data
+          </button>
+        )}
       </section>
       <section
         className="setup-panel"
@@ -62,44 +69,7 @@ export default function Setup({
             <p role="status">Looking for the extension in this browser.</p>
           </>
         )}
-        {state === "install" && (
-          <>
-            <h2 id="setup-heading">Install the extension</h2>
-            <p>
-              The extension imports your listening stats from Apple Music
-              Replay.
-            </p>
-            <a
-              className="button primary"
-              href="/apple-wrapped-companion.zip"
-              download
-              onClick={() => setDownloaded(true)}
-            >
-              {downloaded ? "Download again" : "Download extension"}
-            </a>
-            <ol className="install-instructions">
-              <li>Unzip the download.</li>
-              <li>
-                Open <code>{extensionsPage}</code>.
-              </li>
-              <li>
-                Turn on <strong>Developer mode</strong>, click{" "}
-                <strong>Load unpacked</strong>, and select the unzipped folder.
-              </li>
-            </ol>
-            <button
-              className="text-button"
-              onClick={() => window.location.reload()}
-            >
-              {downloaded ? "I’ve installed it · Reload page" : "Reload page"}
-            </button>
-            <p className="setup-hint">
-              {downloaded
-                ? "After installing, reload this page to connect."
-                : "Already installed? Enable it and reload."}
-            </p>
-          </>
-        )}
+        {state === "install" && <ExtensionInstall replay={replay} />}
         {(state === "connect" || state === "error") && (
           <>
             <span className="setup-status">Extension connected</span>
@@ -168,13 +138,6 @@ export default function Setup({
               See my Apple Wrapped
             </button>
           </>
-        )}
-        {!busy && state !== "ready" && (
-          <div className="sample-option">
-            <button className="text-button" onClick={onSample}>
-              Preview with sample data
-            </button>
-          </div>
         )}
       </section>
     </main>

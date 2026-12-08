@@ -216,7 +216,9 @@ export function buildStoryFacts(data) {
           : "A lead of {gap} plays.";
     const body = landslide
       ? "{song} had more plays than your next four favorites combined."
-      : "{song} finished {gap} plays ahead of {runnerup}.";
+      : gap === 0
+        ? "{song} and {runnerup} shared first place."
+        : "{song} took first place. {runnerup} was your runner-up.";
     add(
       "showdown",
       "songs",
@@ -244,7 +246,7 @@ export function buildStoryFacts(data) {
       "contrast",
       76,
       "Two kinds of favorite.",
-      "{song} was your most-played returned song, but {artist} led your annual artist list.",
+      "{song} was your most-played song in these rankings, but {artist} led your artist list.",
       { song: ranked[0].name, artist: artists[0].name },
       [],
       [

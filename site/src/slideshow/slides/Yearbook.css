@@ -1,109 +1,230 @@
-.yearbook-layout {
-  max-width: 1250px;
+/* Month labels lead; song details have one shared, stable reading area. */
+.story-player .yearbook-layout {
+  width: 100%;
+  max-width: 1200px;
   margin: auto;
-  text-align: center;
   padding: 24px 6%;
+  text-align: center;
 }
-.yearbook-layout h1 {
-  font-size: clamp(2.5rem, 4vw, 4rem);
-  letter-spacing: -0.05em;
+.story-player .yearbook-layout h1 {
+  font-size: clamp(2.2rem, 3.6vw, 3.5rem);
+  margin: 12px 0 30px;
   font-weight: 500;
+  letter-spacing: -0.05em;
   line-height: 1.1;
-  margin: 15px 0 28px;
 }
-.yearbook-layout h1:focus {
-  outline: none;
-}
-.yearbook-grid {
+.story-player .yearbook-months {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  text-align: left;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 22px 24px;
 }
-.yearbook-grid article {
+.yearbook-month {
+  min-width: 0;
   display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  min-width: 0;
-  padding: 12px;
-  border-radius: 16px;
-  background: #ffffff0f;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  border-radius: 6px;
 }
-.yearbook-grid .cover {
-  width: 56px;
-  height: 56px;
-  flex-shrink: 0;
-  border-radius: 9px;
-  font-size: 1.3rem;
-}
-.yearbook-grid article > div {
-  min-width: 0;
-}
-.yearbook-grid span {
+.yearbook-month-name {
   display: block;
-  font-size: 0.75rem;
-  opacity: 0.75;
-  margin-bottom: 5px;
+  margin-bottom: 10px;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  color: #e4d8ef;
+  font-weight: 500;
 }
-.yearbook-grid strong {
+.story-player .yearbook-months .cover,
+.yearbook-missing-cover {
+  width: min(100%, 116px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 3px;
+  box-shadow: 0 7px 18px #100a2528;
+}
+.yearbook-missing-cover {
+  display: grid;
+  place-content: center;
+  border: 1px dashed #ffffff30;
+  color: #c4b5d5;
+  box-shadow: none;
+}
+.yearbook-selection-mark {
+  display: block;
+  height: 2px;
+  width: 24px;
+  border-radius: 2px;
+  background: var(--accent);
+  margin-top: 10px;
+  opacity: 0;
+  transition: opacity 200ms;
+}
+.yearbook-month.is-selected .yearbook-selection-mark {
+  opacity: 1;
+}
+.yearbook-month.is-selected .yearbook-month-name {
+  color: #fff;
+}
+.yearbook-month.is-missing .yearbook-month-name {
+  color: #b7aac9;
+}
+.yearbook-month:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+.yearbook-selected {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: center;
+  text-align: left;
+  gap: 24px;
+  border-top: 1px solid #ffffff25;
+  padding-top: 18px;
+  margin-top: 20px;
+}
+.yearbook-selected-month {
+  font-size: 1.2rem;
+  font-weight: 500;
+  color: #e3cfee;
+}
+.yearbook-selected > div {
+  min-width: 0;
+}
+.yearbook-selected strong {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  font-size: 0.85rem;
-  font-weight: 500;
+  overflow-wrap: anywhere;
+  font-size: 1.1rem;
   line-height: 1.3;
+  max-height: 2.6em;
+  font-weight: 500;
 }
-.yearbook-grid p {
-  font-size: 0.75rem;
-  opacity: 0.7;
-  margin-top: 4px;
+.yearbook-selected > div > span {
+  display: block;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 0.875rem;
+  margin-top: 3px;
+  color: #d5c8e2;
 }
-.yearbook-layout .small-note {
-  margin: 18px auto;
+.yearbook-hint {
+  font-size: 0.8rem;
+  color: #c7b8d6;
+  margin-top: 14px;
 }
-@media (max-width: 1000px) {
-  .yearbook-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
+.yearbook-period {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 20px;
+}
+.yearbook-period button {
+  font-size: 0.8rem;
+  padding: 10px 12px;
+  min-height: 40px;
+  border: 1px solid #ffffff25;
+  border-radius: 20px;
+  background: transparent;
+  color: #d5c8e2;
+}
+.yearbook-period button[aria-pressed="true"] {
+  background: #ffffff14;
+  border-color: #e4cfee65;
+  color: #fff;
 }
 @media (max-width: 700px) {
-  .yearbook-layout {
-    padding: 16px 7%;
+  .story-player .yearbook-layout {
+    padding: 16px 8%;
   }
-  .yearbook-layout h1 {
-    font-size: 2.2rem;
-    margin-bottom: 22px;
+  .story-player .yearbook-layout h1 {
+    font-size: 2rem;
+    margin-bottom: 20px;
   }
-  .yearbook-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 9px;
+  .story-player .yearbook-months {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px 14px;
   }
-  .yearbook-grid article {
-    padding: 9px;
-    gap: 8px;
+  .story-player .yearbook-months .cover,
+  .yearbook-missing-cover {
+    width: 100%;
+    max-width: 90px;
   }
-  .yearbook-grid .cover {
-    width: 34px;
-    height: 34px;
-    border-radius: 7px;
+  .yearbook-month-name {
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+  }
+  .yearbook-selected {
+    grid-template-columns: 75px minmax(0, 1fr);
+    gap: 14px;
+    padding-top: 16px;
+    margin-top: 16px;
+  }
+  .yearbook-selected-month {
+    font-size: 0.95rem;
+  }
+  .yearbook-selected > div {
+    height: 78px;
+  }
+  .yearbook-selected strong {
+    font-size: 1rem;
+  }
+  .yearbook-selected > div > span {
     font-size: 0.8rem;
   }
-  .yearbook-grid strong {
+  .yearbook-hint {
     font-size: 0.75rem;
   }
-  .yearbook-grid span,
-  .yearbook-grid p {
-    font-size: 0.65rem;
+}
+@media (max-width: 700px) and (max-height: 700px),
+  (min-width: 701px) and (max-height: 600px) {
+  .story-player .yearbook-layout {
+    padding-block: 10px;
   }
-  .yearbook-grid p {
+  .story-player .yearbook-layout h1 {
+    font-size: 1.7rem;
+    margin: 8px 0 14px;
+  }
+  .yearbook-period {
+    margin-bottom: 12px;
+  }
+  .story-player .yearbook-months {
+    gap: 10px 14px;
+  }
+  .story-player .yearbook-months .cover,
+  .yearbook-missing-cover {
+    max-width: 64px;
+  }
+  .yearbook-selection-mark {
+    margin-top: 6px;
+  }
+  .yearbook-selected {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+  .yearbook-hint {
     display: none;
   }
-  .yearbook-layout .small-note {
-    font-size: 0.7rem;
-    margin-block: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .yearbook-selection-mark {
+    transition: none;
+  }
+}
+
+.yearbook-selected > div {
+  height: 84px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+@media (max-width: 700px) {
+  .yearbook-selected > div {
+    height: 78px;
   }
 }

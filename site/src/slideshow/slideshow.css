@@ -127,7 +127,7 @@
   min-height: 0;
   overflow: clip;
   position: relative;
-  touch-action: pan-x;
+  touch-action: pan-y pinch-zoom;
 }
 .slide-enter {
   width: 100%;
@@ -554,4 +554,84 @@ body:has(.story-player) {
 
 .story-stage h1:focus {
   outline: none;
+}
+
+.story-player .small-note {
+  font-size: 0.875rem;
+  color: #d4c7e0;
+  opacity: 1;
+}
+.story-player .thread-footnote {
+  font-size: 0.8rem;
+  color: #cbbcd9;
+}
+.story-player .eyebrow {
+  color: #e7dcf1;
+  opacity: 1;
+}
+@media (max-width: 700px) and (max-height: 700px) {
+  .story-player .small-note {
+    font-size: 0.75rem;
+  }
+}
+
+/* Let the browser handle vertical intent and pinch zoom; horizontal swipes stay local. */
+.story-player {
+  --story-safe-inline: 4%;
+  --story-safe-top: 25px;
+}
+.story-player .story-header {
+  padding-top: max(var(--story-safe-top), env(safe-area-inset-top));
+  padding-left: max(
+    var(--story-safe-inline),
+    calc(env(safe-area-inset-left) + 12px)
+  );
+  padding-right: max(
+    var(--story-safe-inline),
+    calc(env(safe-area-inset-right) + 12px)
+  );
+}
+.story-player .story-controls {
+  padding-left: max(
+    var(--story-safe-inline),
+    calc(env(safe-area-inset-left) + 12px)
+  );
+  padding-right: max(
+    var(--story-safe-inline),
+    calc(env(safe-area-inset-right) + 12px)
+  );
+}
+@media (max-width: 700px) {
+  .story-player {
+    --story-safe-inline: 6%;
+    --story-safe-top: 18px;
+  }
+}
+@media (max-height: 700px) and (max-width: 700px),
+  (max-height: 600px) and (min-width: 701px) {
+  .story-player {
+    --story-safe-top: 10px;
+  }
+}
+@media (pointer: coarse) {
+  .story-player .nav-button,
+  .story-player .autoplay-button,
+  .story-player .trading-card-controls button,
+  .yearbook-period button {
+    min-height: 44px;
+  }
+  .story-player .autoplay-button {
+    min-width: 44px;
+    width: 44px;
+  }
+  .story-player button {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .story-player .nav-button:active,
+  .yearbook-period button:active {
+    box-shadow: inset 0 0 0 1px #f1dfff70;
+  }
+  .yearbook-month:active .cover {
+    filter: brightness(1.1);
+  }
 }
