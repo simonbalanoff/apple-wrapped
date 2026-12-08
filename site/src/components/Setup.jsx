@@ -3,6 +3,7 @@ import ExtensionInstall from "./ExtensionInstall.jsx";
 import { getSetupState } from "./setup-state.js";
 import { format } from "../slideshow/format.js";
 import RecapPreview from "./RecapPreview.jsx";
+import "./Home.css";
 
 export default function Setup({ replay, onStart, onSample }) {
   const state = getSetupState(replay);
@@ -17,23 +18,26 @@ export default function Setup({ replay, onStart, onSample }) {
     if (!replay.connect()) replay.check();
   };
   return (
-    <main className="home-content">
+    <main className="home-content" data-home-state={state}>
       <section className="home-intro" aria-labelledby="home-heading">
+        <p className="home-eyebrow">
+          {state === "ready"
+            ? "Your Replay is here"
+            : "A closer look at your Apple Music"}
+        </p>
         <h1 id="home-heading">
-          Your year <br />
+          {state === "ready" ? `Your ${replay.data.year},` : "Your year,"}{" "}
+          <br />
           in music.
         </h1>
-        <p>
-          Your top songs, favorite artists, and listening stats from Apple
-          Music.
+        <p className="home-description">
+          Your top five, your listening thread, and the stories behind your
+          year.
         </p>
-        <RecapPreview data={state === "ready" ? replay.data : null} />
-        {!busy && state !== "ready" && (
-          <button className="home-preview-action" onClick={onSample}>
-            Preview with sample data
-          </button>
-        )}
       </section>
+      <div className="home-showcase">
+        <RecapPreview data={state === "ready" ? replay.data : null} />
+      </div>
       <section
         className="setup-panel"
         aria-labelledby="setup-heading"
@@ -54,10 +58,7 @@ export default function Setup({ replay, onStart, onSample }) {
           <>
             <span className="setup-status">Extension connected</span>
             <h2 id="setup-heading">Import your Replay</h2>
-            <p>
-              Sign in on the Apple Music tab that opens. Your stats will appear
-              here when the import finishes.
-            </p>
+            <p>Sign in with Apple Music to bring your Replay here.</p>
             {replay.error && (
               <p className="error" role="alert">
                 {replay.error}
@@ -80,8 +81,8 @@ export default function Setup({ replay, onStart, onSample }) {
             </h2>
             <p role="status">
               {replay.phase === "collecting"
-                ? "Keep this page open. We’ll let you know when the import finishes."
-                : "Use the Apple Music tab to sign in. This page will update automatically."}
+                ? "Keep this page open. Your stats are on their way."
+                : "Sign in on the Apple Music tab. We’ll take it from there."}
             </p>
             <div
               className="import-progress"
@@ -104,20 +105,27 @@ export default function Setup({ replay, onStart, onSample }) {
         )}
         {state === "ready" && (
           <>
-            <span className="setup-status">Replay imported</span>
-            <h2 id="setup-heading">
-              Your {replay.data.year} Wrapped is ready.
+            <h2 id="setup-heading" className="home-sr-only">
+              Your Wrapped is ready
             </h2>
-            <p>{format(replay.data.totals.minutes)} minutes of listening.</p>
+            <p className="ready-summary">
+              <span />
+              {format(replay.data.totals.minutes)} minutes. Ready when you are.
+            </p>
             {replay.error && (
               <p className="error" role="alert">
                 {replay.error} Your previous import is still available.
               </p>
             )}
             <button className="button primary" onClick={onStart}>
-              See my Apple Wrapped
+              Start my Wrapped
             </button>
           </>
+        )}
+        {!busy && state !== "ready" && (
+          <button className="home-preview-action" onClick={onSample}>
+            Preview with sample data <span aria-hidden="true">→</span>
+          </button>
         )}
       </section>
     </main>

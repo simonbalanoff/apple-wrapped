@@ -1,0 +1,42 @@
+.chapter-thread {
+  position: absolute;
+  inset: 12% 4% 8%;
+  display: grid;
+  align-items: center;
+  pointer-events: none;
+  z-index: 0;
+  animation: chapter-thread-pass 1500ms ease both;
+}
+.chapter-thread .thread-graphic {
+  width: 100%;
+  filter: drop-shadow(0 0 12px #d6c0f328);
+}
+.chapter-thread .thread-stitch {
+  animation-duration: 850ms;
+  animation-delay: calc(var(--stitch) * 25ms);
+}
+.chapter-thread .thread-point {
+  opacity: 0;
+}
+@keyframes chapter-thread-pass {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  25% {
+    opacity: 0.18;
+  }
+  65% {
+    opacity: 0.12;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chapter-thread {
+    display: none;
+  }
+}

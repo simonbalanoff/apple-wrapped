@@ -18,6 +18,7 @@ uniform float u_seed;
 uniform float u_strength;
 uniform vec4 u_shape;
 uniform vec4 u_modes;
+uniform vec4 u_reading;
 uniform vec3 u_a;
 uniform vec3 u_b;
 uniform vec3 u_c;
@@ -51,7 +52,7 @@ float stars(vec2 p, float time, float layer) {
   float d = length(local - center);
   float visible = step(.83, hash(cell + 23.4 + layer));
   float twinkle = .78 + .22 * sin(time * .4 + hash(cell + 9.7) * 6.28);
-  return visible * twinkle * (bell(d * 38.0) * .9 + bell(d * 8.0) * .13);
+  return visible * twinkle * (bell(d * 38.0) * 1.15 + bell(d * 8.0) * .18);
 }
 // Broad, overlapping currents rather than hard facets. The highlight follows
 // the middle of each veil, keeping this softer than the sharper ribbon folds.
@@ -77,6 +78,9 @@ vec3 silk(vec2 p, vec2 warp, float time, float quiet) {
 }
 void main() {
   vec2 uv = gl_FragCoord.xy / u_resolution;
+  // The quiet region follows the actual reading area as the layout changes.
+  vec2 readingDistance = (uv - u_reading.xy) / max(u_reading.zw, vec2(.05));
+  float readingMask = exp(-dot(readingDistance, readingDistance) * 1.6);
   vec2 p = (gl_FragCoord.xy - .5 * u_resolution) / min(u_resolution.x, u_resolution.y);
   float t = u_time * .045;
   float angle = u_shape.x + .12 * sin(u_seed * 6.28);
@@ -124,12 +128,13 @@ void main() {
   if (u_modes.w > .001) {
     float nearStars = stars(p * 11.0 + vec2(t * .14, -t * .07), t, 4.7);
     float farStars = stars(p * 19.0 - vec2(t * .06, t * .03), t, 19.3);
-    float margins = .2 + .8 * smoothstep(.12, .65, length(uv - .5));
+    float margins = .38 + .62 * smoothstep(.12, .65, length(uv - .5));
     float nebula = pow(max(0.0, warp.x * .75 + warp.y * .25), 3.0);
     vec3 dust = vec3(.065, .05, .105) + mix(u_a, u_c, warp.y) * (.22 + nebula * .7);
-    dust += (u_accent * nearStars * .65 + mix(u_b, u_c, .7) * farStars * .8) * u_strength * margins;
+    dust += (u_accent * nearStars * 1.05 + mix(u_accent, u_c, .3) * farStars * .8) * u_strength * margins * (1.0 - .7 * readingMask);
     color += dust * u_modes.w;
   }
+  color *= 1.0 - .18 * readingMask;
   color += (hash(gl_FragCoord.xy + u_seed * 100.0) - .5) * .008;
   gl_FragColor = vec4(color, 1.0);
 }

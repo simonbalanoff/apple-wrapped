@@ -4,6 +4,16 @@
   --weight-heading: 500;
   --weight-body: 400;
   --weight-label: 500;
+  --text-primary: #faf7ff;
+  --text-secondary: #e0d5eb;
+  --text-muted: #cbbdd9;
+  --type-title: clamp(2.25rem, 3.6vw, 3.5rem);
+  --type-body: 1rem;
+  --type-label: 0.875rem;
+  --type-caption: 0.8125rem;
+  --tracking-title: -0.045em;
+  --tracking-label: 0.01em;
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
 }
 input,
 select,

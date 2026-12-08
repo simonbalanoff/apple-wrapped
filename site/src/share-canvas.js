@@ -2,6 +2,8 @@ import { presentationFor } from "./slideshow/presentation.js";
 import { FONT_FAMILY } from "./typography.js";
 import { safeArtwork } from "./artwork.js";
 import { downloadFile } from "./library.js";
+import { buildListeningThread } from "./insights/listening-thread.js";
+import { drawListeningThread } from "./thread-canvas.js";
 
 export function loadArtwork(item) {
   const src = safeArtwork(item?.artwork);
@@ -104,7 +106,12 @@ export function drawText(
   return y + used * lineHeight;
 }
 
-export function shareCanvas(year, demo = false, variant = "story") {
+export function shareCanvas(
+  year,
+  demo = false,
+  variant = "story",
+  { data } = {},
+) {
   const canvas = document.createElement("canvas");
   canvas.width = variant === "lineup" ? 1000 : 1080;
   canvas.height = variant === "lineup" ? 1400 : 1350;
@@ -128,12 +135,14 @@ export function shareCanvas(year, demo = false, variant = "story") {
   background.addColorStop(1, colors[2]);
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = "#ffffff15";
-  ctx.lineWidth = 1;
-  for (let i = 0; i < 3; i++) {
-    ctx.beginPath();
-    ctx.arc(1110, -40, 360 + i * 60, 0, Math.PI * 2);
-    ctx.stroke();
+  if (data) {
+    const thread = buildListeningThread(data);
+    if (thread.eligible) {
+      ctx.save();
+      ctx.globalAlpha = 0.07;
+      drawListeningThread(ctx, thread, 72, 880, 936, 328);
+      ctx.restore();
+    }
   }
   drawText(ctx, `Apple Wrapped · ${year}`, 72, 86, {
     size: 25,

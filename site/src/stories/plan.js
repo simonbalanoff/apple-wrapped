@@ -13,8 +13,23 @@ export function buildStoryPlan(facts) {
     .map(({ id, title, body }) => ({ id, title, body }));
   return { version: STORY_VERSION, stories };
 }
-export function renderCopy(template, tokens) {
-  return template.replace(/\{([a-z]+)\}/g, (_, name) =>
-    String(tokens[name] ?? ""),
-  );
+export function renderCopy(
+  template,
+  tokens,
+  { maxNameLength = Infinity } = {},
+) {
+  return template.replace(/\{([a-z]+)\}/g, (_, name) => {
+    const value = String(tokens[name] ?? "");
+    if (["artist", "song", "runnerup", "composer"].includes(name)) {
+      const letters = Array.from(value);
+      if (letters.length > maxNameLength)
+        return (
+          letters
+            .slice(0, maxNameLength - 1)
+            .join("")
+            .trimEnd() + "…"
+        );
+    }
+    return value;
+  });
 }

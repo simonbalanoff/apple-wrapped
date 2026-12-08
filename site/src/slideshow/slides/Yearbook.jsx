@@ -21,6 +21,7 @@ export default function Yearbook({ data, onPause }) {
   usePageActions({
     save: {
       label: "Save my yearbook",
+      detail: "All 12 months · PNG",
       run: () => saveYearbook(data, yearbook),
     },
   });
@@ -56,7 +57,7 @@ export default function Yearbook({ data, onPause }) {
             key={month}
             className={`yearbook-month${selected === month ? " is-selected" : ""}${!song ? " is-missing" : ""}`}
             aria-pressed={selected === month}
-            aria-label={`${MONTHS[month - 1]}: ${song ? `${song.name}, ${song.artist || "artist unavailable"}` : "no summary available"}`}
+            aria-label={`${MONTHS[month - 1]}: ${song ? `${song.name}, ${song.artist || "artist unavailable"}` : "not in this import"}`}
             onPointerEnter={(event) => {
               if (event.pointerType === "mouse") {
                 onPause?.();
@@ -77,7 +78,11 @@ export default function Yearbook({ data, onPause }) {
               <Cover item={song} />
             ) : (
               <span className="yearbook-missing-cover" aria-hidden="true">
-                —
+                <span>
+                  Not in
+                  <br />
+                  this import
+                </span>
               </span>
             )}
             <span className="yearbook-selection-mark" aria-hidden="true" />
@@ -88,13 +93,13 @@ export default function Yearbook({ data, onPause }) {
         <span className="yearbook-selected-month">{MONTHS[selected - 1]}</span>
         <div>
           <strong title={chosen.song?.name}>
-            {chosen.song?.name || "No summary available"}
+            {chosen.song?.name || "Not in this import"}
           </strong>
           <span>
             {chosen.song?.artist ||
               (chosen.song
                 ? "Artist unavailable"
-                : "Apple hasn’t provided a favorite for this month.")}
+                : "No monthly favorite was included in your imported Replay.")}
           </span>
         </div>
       </div>

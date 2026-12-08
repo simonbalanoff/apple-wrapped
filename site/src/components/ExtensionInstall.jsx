@@ -96,32 +96,26 @@ export default function ExtensionInstall({
   if (!environment.supported)
     return (
       <div className="extension-install">
-        <p className="install-step-label">Your recap works here</p>
-        <h2 id="setup-heading">
-          {environment.mobile
-            ? "Import on your computer."
-            : "Import in Chrome or Edge."}
-        </h2>
-        <p>
-          Use desktop Chrome or Edge for the extension. Once you’ve imported
-          your Replay, save a recap file from Settings and open it here.
-        </p>
+        <div className="install-device-heading">
+          <h2 id="setup-heading">
+            {environment.mobile
+              ? "Import on your computer."
+              : "Import in Chrome or Edge."}
+          </h2>
+          <button
+            className="text-button install-copy-site"
+            onClick={() => copy(window.location.href)}
+          >
+            <span aria-live="polite">{copied ? "Copied ✓" : "Copy link"}</span>
+          </button>
+        </div>
+        <p>Import in desktop Chrome or Edge, then open your recap file here.</p>
         <div className="install-device-note">
-          <strong>Already have your recap file?</strong>
-          <p>Restore it to watch your own Wrapped on this device.</p>
           <FilePicker
             label="Open my recap file"
             onRead={(value) => replay.restore(value)}
           />
         </div>
-        <button
-          className="text-button install-copy-site"
-          onClick={() => copy(window.location.href)}
-        >
-          <span aria-live="polite">
-            {copied ? "Link copied ✓" : "Copy this site’s link"}
-          </span>
-        </button>
         {copyError && (
           <p className="install-inline-note" role="status">
             Copy the address from your browser’s address bar.
@@ -134,15 +128,21 @@ export default function ExtensionInstall({
       <div className="extension-install">
         <p className="install-step-label">Chrome Web Store</p>
         <h2 id="setup-heading">
-          {storeOpened ? "Ready to connect?" : "Add the extension"}
+          {storeOpened ? "Connect this tab" : "Add the extension"}
         </h2>
         <p>
           {storeOpened
-            ? "After adding Apple Wrapped, return to this page and reload to connect your Replay."
+            ? "Added it? Reload once so this tab can connect to the extension."
             : "Add Apple Wrapped from the Chrome Web Store, then return here to import your Replay."}
         </p>
         <div className="install-store-preview" aria-hidden="true">
-          <span className="install-store-mark">AW</span>
+          <img
+            className="install-store-mark"
+            src="/icon.svg"
+            width="52"
+            height="52"
+            alt=""
+          />
           <div>
             <strong>Apple Wrapped</strong>
             <span>Apple Music companion</span>
@@ -205,7 +205,7 @@ export default function ExtensionInstall({
       </div>
       <h2 id="setup-heading">{headings[step]}</h2>
       <p>{descriptions[step]}</p>
-      <BrowserExample step={step} page={environment.page} />
+      {step > 0 && <BrowserExample step={step} page={environment.page} />}
       {step === 2 && (
         <button
           className="install-address"

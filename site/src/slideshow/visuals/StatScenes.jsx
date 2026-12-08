@@ -20,7 +20,7 @@ export function ArtistSpotlight({ fact }) {
         #1
       </span>
       <Cover item={fact.visual.artist} />
-      <strong>{fact.visual.artist.name}</strong>
+      <strong title={fact.visual.artist.name}>{fact.visual.artist.name}</strong>
       <span>
         {[
           fact.tokens.first || fact.tokens.start,

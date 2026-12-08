@@ -1,4 +1,5 @@
 import { usePageActions } from "../PageOptions.jsx";
+import { useCompactViewport } from "../useCompactViewport.js";
 import { renderCopy } from "../../stories/plan.js";
 import EraTimeline from "../visuals/EraTimeline.jsx";
 import DecadeChart from "../visuals/DecadeChart.jsx";
@@ -50,11 +51,18 @@ export default function Highlight({
   notify = () => {},
 }) {
   const Visual = VISUALS[fact.id];
+  const compact = useCompactViewport();
+  const fullTitle = renderCopy(copy.title, fact.tokens);
+  const fullBody = renderCopy(copy.body, fact.tokens);
+  const displayOptions = { maxNameLength: compact ? 44 : 80 };
+  const title = renderCopy(copy.title, fact.tokens, displayOptions);
+  const body = renderCopy(copy.body, fact.tokens, displayOptions);
   usePageActions({
     save: {
       label: "Save this story",
       run: () =>
         saveStoryCard({
+          data,
           year: data.year,
           title: renderCopy(copy.title, fact.tokens),
           body: renderCopy(copy.body, fact.tokens),
@@ -81,28 +89,45 @@ export default function Highlight({
             <p className="race-teaser" aria-hidden="true">
               Two favorites. One finish line.
             </p>
-            <h1 id="slide-heading" tabIndex={-1}>
-              {renderCopy(copy.title, fact.tokens)}
+            <h1
+              id="slide-heading"
+              tabIndex={-1}
+              title={fullTitle}
+              aria-label={fullTitle}
+            >
+              {title}
             </h1>
           </div>
         ) : (
-          <h1 id="slide-heading" tabIndex={-1}>
-            {renderCopy(copy.title, fact.tokens)}
+          <h1
+            id="slide-heading"
+            tabIndex={-1}
+            title={fullTitle}
+            aria-label={fullTitle}
+          >
+            {title}
           </h1>
         )}
-        <p className="slide-description">
-          {renderCopy(copy.body, fact.tokens)}
+        <p
+          className="slide-description"
+          title={body !== fullBody ? fullBody : undefined}
+        >
+          <span aria-hidden={body !== fullBody ? true : undefined}>{body}</span>
+          {body !== fullBody && (
+            <span className="visually-hidden">{fullBody}</span>
+          )}
         </p>
-        {!!fact.metrics.length && fact.id !== "streak-story" && (
-          <div className="highlight-metrics">
-            {fact.metrics.map((metric) => (
-              <div key={metric.label}>
-                <strong>{metric.value}</strong>
-                <span>{metric.label}</span>
-              </div>
-            ))}
-          </div>
-        )}
+        {!!fact.metrics.length &&
+          !["streak-story", "decade"].includes(fact.id) && (
+            <div className="highlight-metrics">
+              {fact.metrics.map((metric) => (
+                <div key={metric.label}>
+                  <strong>{metric.value}</strong>
+                  <span>{metric.label}</span>
+                </div>
+              ))}
+            </div>
+          )}
       </div>
       <div className="highlight-visual">
         {Visual ? (

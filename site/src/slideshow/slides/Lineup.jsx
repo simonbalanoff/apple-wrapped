@@ -27,8 +27,9 @@ export default function Lineup({ data, leadIn, onPause }) {
     save: ["both", "front", "back"].map((side) => ({
       label:
         side === "both"
-          ? "Download both sides (PNG)"
-          : `Download card ${side} (PNG)`,
+          ? "Download card"
+          : `${side === "front" ? "Front" : "Back"} only`,
+      detail: side === "both" ? "Front + back · PNG" : "PNG image",
       run: async () => {
         if (!(await downloadCard(side))) throw Error("Download failed");
       },
@@ -41,13 +42,20 @@ export default function Lineup({ data, leadIn, onPause }) {
           {leadIn || `Your Apple Wrapped · ${data.year}`}
         </p>
         <h1 id="slide-heading" tabIndex={-1}>
-          Same time
-          <br /> next year?
+          Your year,
+          <br /> worth keeping.
         </h1>
         <p className="slide-description">
-          Your year. Your collectible.
-          <br />
-          Front and back, in one image.
+          {data.topArtists.find((artist) => artist.name)?.name ? (
+            <>
+              <strong>
+                {data.topArtists.find((artist) => artist.name).name}
+              </strong>{" "}
+              at the top.
+              <br />
+            </>
+          ) : null}
+          Your favorites, together in one card.
         </p>
       </div>
       <RecapPoster

@@ -1,0 +1,381 @@
+dialog.settings-dialog {
+  width: min(460px, calc(100vw - 32px));
+  background:
+    radial-gradient(ellipse at 12% 0, #8c78b51c, transparent 60%),
+    linear-gradient(155deg, #2d293b, #211f2e);
+}
+.settings-dialog .settings-content {
+  padding: 26px;
+}
+.settings-dialog .settings-heading {
+  margin-bottom: 22px;
+}
+.settings-dialog .settings-heading h2 {
+  font-size: 1.4rem;
+  letter-spacing: -0.035em;
+}
+.settings-dialog svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+}
+.settings-dialog button,
+.settings-dialog select {
+  font: inherit;
+  transition:
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+.settings-dialog button:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+.settings-close {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #ffffff1c;
+  background: #ffffff06;
+  color: #d6cde2;
+}
+.settings-close:hover {
+  background: #ffffff13;
+}
+.settings-library {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid #d5c5f22a;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at 100% 0, #98c2c31a, transparent 75%),
+    linear-gradient(125deg, #bba3e016, #ffffff03);
+  box-shadow: inset 0 1px 0 #ffffff06;
+}
+.settings-library-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.settings-kicker {
+  color: #d3c7e2;
+  font-size: 0.75rem;
+}
+.settings-library-copy strong {
+  font-size: 2.6rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.06em;
+}
+.settings-library-copy strong:not(:first-child) {
+  text-wrap: balance;
+}
+.settings-storage {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #c8c1d2;
+  font-size: 0.75rem;
+  margin-top: 2px;
+}
+.settings-storage i,
+.settings-connection i {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #a8cbbb;
+}
+.settings-refresh {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #ffffff20;
+  border-radius: 30px;
+  padding: 10px 12px;
+  color: #e3d9ed;
+  background: #ffffff06;
+  font-size: 0.75rem !important;
+}
+.settings-refresh svg {
+  width: 16px;
+  height: 16px;
+}
+.settings-refresh:hover:not(:disabled) {
+  background: #ffffff13;
+}
+.settings-section {
+  margin-top: 22px;
+}
+.settings-dialog .settings-section h3 {
+  margin: 0 0 10px;
+  color: #b8aec8;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  font-size: 0.875rem;
+  border-bottom: 1px solid #ffffff10;
+}
+.settings-row select {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  max-width: 150px;
+  padding: 6px 28px 6px 12px;
+  border: 1px solid #ffffff1c;
+  border-radius: 9px;
+  background: #ffffff06;
+  color: #eee5f7;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.settings-year-field {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: 104px;
+}
+.settings-year-field::after {
+  content: "";
+  position: absolute;
+  right: 13px;
+  top: calc(50% - 4px);
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid #d3c7e2;
+  border-bottom: 1.5px solid #d3c7e2;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.settings-saved-year {
+  width: 140px;
+}
+.settings-row select option {
+  background: #2d293b;
+  color: #eee5f7;
+}
+.settings-import-controls {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+.settings-import {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #e2d2f3;
+  border-radius: 10px;
+  background: #e2d2f3;
+  color: #31283f;
+}
+.settings-import:hover:not(:disabled) {
+  background: #f0e5fb;
+}
+.settings-dialog .settings-connection {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 10px 0 0;
+  color: #b9b0c6;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+}
+.settings-connection i[data-connected="false"] {
+  background: #9d94a9;
+}
+.settings-backup-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.settings-save,
+.settings-restore .button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ffffff20;
+  border-radius: 12px;
+  color: #e6ddef;
+  background: #ffffff04;
+  font-size: 0.8125rem !important;
+  font-weight: 400;
+  box-shadow: none;
+}
+.settings-save:hover:not(:disabled),
+.settings-restore .button:hover:not(:disabled) {
+  border-color: #d9c8ed55;
+  background: #ffffff0c;
+  transform: none;
+}
+.settings-restore {
+  position: relative;
+}
+.settings-restore > svg {
+  position: absolute;
+  left: calc(50% - 53px);
+  top: 14px;
+  pointer-events: none;
+  color: #e6ddef;
+}
+.settings-restore:has(button:disabled) > svg {
+  opacity: 0.38;
+}
+.settings-restore .button {
+  padding-left: 36px;
+}
+.settings-dialog .file-error {
+  margin: 6px 0 0;
+  font-size: 0.75rem;
+  color: #f2bfc7;
+  line-height: 1.4;
+}
+.settings-dialog .settings-feedback {
+  min-height: 18px;
+  margin: 8px 0;
+  color: #bcd7ca;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+.settings-footer {
+  border-top: 1px solid #ffffff13;
+  padding-top: 14px;
+}
+.settings-dialog .settings-footer > p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  color: #b9afc6;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+}
+.settings-footer > p svg {
+  width: 12px;
+  height: 12px;
+}
+.settings-removal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 4px;
+  font-size: 0.6875rem;
+  color: #c6bccc;
+}
+.settings-removal button {
+  border: 0;
+  padding: 10px 4px;
+  background: transparent;
+  font-size: 0.6875rem;
+  min-height: 36px;
+}
+.settings-forget {
+  color: #c9acb8;
+}
+.settings-cancel {
+  color: #e6dcef;
+}
+.settings-delete {
+  color: #f3aab9;
+}
+.settings-removal button:hover:not(:disabled) {
+  color: #fff;
+}
+@media (max-width: 480px) {
+  .settings-dialog .settings-content {
+    padding: 22px;
+  }
+  .settings-dialog .settings-heading {
+    margin-bottom: 16px;
+  }
+  .settings-library {
+    padding: 16px;
+  }
+  .settings-section {
+    margin-top: 18px;
+  }
+  .settings-library-copy strong {
+    font-size: 2.25rem;
+  }
+}
+@media (pointer: coarse) {
+  .settings-close,
+  .settings-import,
+  .settings-row select {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .settings-removal button {
+    min-height: 44px;
+  }
+}
+@media (max-height: 700px) {
+  .settings-dialog .settings-content {
+    padding: 18px;
+  }
+  .settings-dialog .settings-heading {
+    margin-bottom: 12px;
+  }
+  .settings-library {
+    padding: 14px 16px;
+  }
+  .settings-library-copy {
+    gap: 4px;
+  }
+  .settings-library-copy strong {
+    font-size: 2rem;
+  }
+  .settings-section {
+    margin-top: 14px;
+  }
+  .settings-dialog .settings-section h3 {
+    margin-bottom: 6px;
+  }
+  .settings-row {
+    min-height: 48px;
+  }
+  .settings-dialog .settings-connection {
+    margin-top: 8px;
+  }
+  .settings-save,
+  .settings-restore .button {
+    min-height: 44px;
+    padding-block: 10px;
+  }
+  .settings-restore > svg {
+    top: 12px;
+  }
+  .settings-dialog .settings-feedback {
+    margin-block: 4px;
+  }
+  .settings-footer {
+    padding-top: 10px;
+  }
+  .settings-removal {
+    margin-top: 0;
+  }
+}

@@ -158,3 +158,18 @@ test("an annual song without a monthly win requires returned evidence and suppre
   });
   assert.equal(candidate(), undefined);
 });
+
+test("compact copy abbreviates long names without altering statistics or the full export copy", () => {
+  const tokens = {
+    artist: "An artist with an exceptionally long collaboration credit",
+    minutes: "46,000",
+    month: "September",
+  };
+  const template = "{artist}: {minutes} minutes in {month}.";
+  const compact = renderCopy(template, tokens, { maxNameLength: 24 });
+  assert.match(compact, /…: 46,000 minutes in September\./);
+  assert.equal(
+    renderCopy(template, tokens),
+    `${tokens.artist}: 46,000 minutes in September.`,
+  );
+});

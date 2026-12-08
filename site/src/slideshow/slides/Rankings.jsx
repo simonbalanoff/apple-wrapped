@@ -80,7 +80,7 @@ export default function Rankings({ data, category = "songs", leadIn }) {
                   <span className="collection-winner">Your number one</span>
                 )}
                 <strong title={item.name}>{item.name}</strong>
-                {item.artist && <span>{item.artist}</span>}
+                {item.artist && <span title={item.artist}>{item.artist}</span>}
               </div>
               {metric && (
                 <div className="collection-metric">

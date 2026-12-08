@@ -52,7 +52,7 @@ after(async () => {
 const render = (Component, props = {}) =>
   renderToStaticMarkup(React.createElement(Component, props));
 const showButton = (html) =>
-  html.match(/<button[^>]*>See my Apple Wrapped<\/button>/)?.[0];
+  html.match(/<button[^>]*>Start my Wrapped<\/button>/)?.[0];
 test("homepage waits for extension detection before showing installation", () => {
   const html = render(App);
   assert.match(html, /Checking the extension/);
@@ -62,20 +62,20 @@ test("homepage waits for extension detection before showing installation", () =>
   );
   assert.doesNotMatch(
     html,
-    /Download extension|Connect Apple Music|See my Apple Wrapped/,
+    /Download extension|Connect Apple Music|Start my Wrapped/,
   );
 });
 test("only the missing step is rendered", () => {
   const base = { data: null, phase: "idle", checking: false, connected: false };
   const install = render(Setup, { replay: base });
   assert.match(install, /Download extension/);
-  assert.match(install, /Load unpacked/);
-  assert.doesNotMatch(install, /Connect Apple Music|See my Apple Wrapped/);
+  assert.doesNotMatch(install, /Load unpacked/);
+  assert.doesNotMatch(install, /Connect Apple Music|Start my Wrapped/);
   const connect = render(Setup, { replay: { ...base, connected: true } });
   assert.match(connect, /Connect Apple Music/);
   assert.doesNotMatch(
     connect,
-    /Download extension|Load unpacked|See my Apple Wrapped/,
+    /Download extension|Load unpacked|Start my Wrapped/,
   );
   const error = render(Setup, {
     replay: {
@@ -118,7 +118,7 @@ test("in-progress import takes priority over saved data", () => {
     assert.match(html, /Cancel import/);
     assert.doesNotMatch(
       html,
-      /See my Apple Wrapped|Download extension|Preview with sample data/,
+      /Start my Wrapped|Download extension|Preview with sample data/,
     );
   }
 });

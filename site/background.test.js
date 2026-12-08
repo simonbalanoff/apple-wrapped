@@ -37,6 +37,13 @@ test("drawing buffers remain bounded on retina and very large displays", () => {
     assert.ok(size.width * size.height < 1103000);
   }
 });
+test("adaptive background resolution reduces pixel work without changing layout dimensions", () => {
+  const full = drawingSize(1440, 900, 2);
+  const reduced = drawingSize(1440, 900, 2, 0.65);
+  assert.ok(reduced.width * reduced.height < full.width * full.height * 0.45);
+  assert.ok(Math.abs(reduced.width / reduced.height - 1440 / 900) < 0.01);
+  assert.deepEqual(drawingSize(1440, 900, 2, 4), full);
+});
 test("favorite pages have distinct compositions and restrained neighboring tints", () => {
   const looks = ["song", "artists", "albums", "genres", "playlists"].map(
     sceneAppearance,

@@ -12,10 +12,12 @@ export function backgroundSeed(data) {
     hash = Math.imul(hash ^ char.codePointAt(0), 16777619);
   return (hash >>> 0) / 4294967295;
 }
-export function drawingSize(width, height, dpr = 1) {
+export function drawingSize(width, height, dpr = 1, quality = 1) {
   const w = Math.max(1, width),
     h = Math.max(1, height);
-  const ratio = Math.min(Math.max(1, dpr), 1.3, Math.sqrt(1100000 / (w * h)));
+  const ratio =
+    Math.min(Math.max(1, dpr), 1.3, Math.sqrt(1100000 / (w * h))) *
+    Math.max(0.65, Math.min(1, quality));
   return {
     width: Math.max(1, Math.round(w * ratio)),
     height: Math.max(1, Math.round(h * ratio)),
@@ -60,7 +62,10 @@ export function createProceduralBackground(canvas, initial = {}) {
     lost = false,
     last = 0,
     elapsed = 0,
-    lastDraw = 0;
+    lastDraw = 0,
+    quality = 1,
+    sampleTime = 0,
+    sampleFrames = 0;
   let options = { scene: "home", seed: 0, ...initial },
     appearance = sceneAppearance(options.scene),
     strength = appearance.strength,
@@ -73,9 +78,26 @@ export function createProceduralBackground(canvas, initial = {}) {
     palette,
     nextPalette,
     styleUntil = performance.now() + 1800,
-    lastStyle = 0;
+    lastStyle = 0,
+    reading = [0.5, 0.5, 0.45, 0.4],
+    nextReading = [...reading];
+  const readReadingZone = () => {
+    const element = canvas.parentElement.querySelector(
+      ".home-intro,.opening-copy,.ranking-layout,.listening-thread-layout,.yearbook-layout,.lineup-copy,.slide-copy",
+    );
+    if (!element) return [0.5, 0.5, 0.45, 0.4];
+    const area = element.getBoundingClientRect(),
+      frame = canvas.parentElement.getBoundingClientRect();
+    return [
+      (area.left - frame.left + area.width / 2) / Math.max(1, frame.width),
+      1 - (area.top - frame.top + area.height / 2) / Math.max(1, frame.height),
+      Math.max(0.15, (area.width + 60) / Math.max(1, frame.width)),
+      Math.max(0.15, (area.height + 80) / Math.max(1, frame.height)),
+    ];
+  };
   const animate = () => !motion.matches && !connection?.saveData;
   const readPalette = () => {
+    nextReading = readReadingZone();
     const css = getComputedStyle(canvas.parentElement);
     const colors = [
       color(css.getPropertyValue("--glow-a"), [0.45, 0.34, 0.6]),
@@ -150,6 +172,7 @@ export function createProceduralBackground(canvas, initial = {}) {
         "strength",
         "shape",
         "modes",
+        "reading",
         "a",
         "b",
         "c",
@@ -157,6 +180,7 @@ export function createProceduralBackground(canvas, initial = {}) {
       ].map((name) => [name, gl.getUniformLocation(program, `u_${name}`)]),
     );
     palette = readPalette();
+    reading = [...nextReading];
     nextPalette = palette.map((values) => [...values]);
   };
   const resize = () => {
@@ -165,12 +189,14 @@ export function createProceduralBackground(canvas, initial = {}) {
       rect.width,
       rect.height,
       window.devicePixelRatio || 1,
+      quality,
     );
     if (canvas.width !== size.width || canvas.height !== size.height) {
       canvas.width = size.width;
       canvas.height = size.height;
     }
     gl.viewport(0, 0, canvas.width, canvas.height);
+    nextReading = readReadingZone();
   };
   const draw = (now) => {
     if (disposed || lost) return;
@@ -180,6 +206,9 @@ export function createProceduralBackground(canvas, initial = {}) {
     }
     palette = palette.map((values, i) =>
       values.map((value, j) => value + (nextPalette[i][j] - value) * 0.12),
+    );
+    reading = reading.map(
+      (value, i) => value + (nextReading[i] - value) * 0.12,
     );
     strength += (appearance.strength - strength) * 0.08;
     shape = shape.map(
@@ -205,6 +234,7 @@ export function createProceduralBackground(canvas, initial = {}) {
     gl.uniform1f(locations.strength, strength);
     gl.uniform4fv(locations.shape, shape);
     gl.uniform4fv(locations.modes, modes);
+    gl.uniform4fv(locations.reading, reading);
     ["a", "b", "c", "accent"].forEach((name, i) =>
       gl.uniform3fv(locations[name], palette[i]),
     );
@@ -214,7 +244,21 @@ export function createProceduralBackground(canvas, initial = {}) {
   const tick = (now) => {
     frame = 0;
     if (disposed || lost || document.hidden) return;
-    if (last) elapsed += Math.min(100, now - last) * speed;
+    if (last) {
+      const delta = now - last;
+      elapsed += Math.min(100, delta) * speed;
+      sampleTime += Math.min(150, delta);
+      sampleFrames++;
+      // Lower pixel density after sustained frame pressure, never on one slow
+      // frame. Geometry, colors, and motion remain the same; no oscillation.
+      if (sampleFrames >= 60) {
+        if (sampleTime / sampleFrames > 38 && quality > 0.65) {
+          quality = Math.max(0.65, quality * 0.8);
+          resize();
+        }
+        sampleFrames = sampleTime = 0;
+      }
+    }
     last = now;
     if (now - lastDraw >= 1000 / 30) {
       draw(now);
@@ -226,6 +270,7 @@ export function createProceduralBackground(canvas, initial = {}) {
     cancelAnimationFrame(frame);
     frame = 0;
     last = 0;
+    sampleTime = sampleFrames = 0;
     styleUntil = performance.now() + 1800;
     lastStyle = 0;
     canvas.dataset.motion = document.hidden
@@ -237,6 +282,7 @@ export function createProceduralBackground(canvas, initial = {}) {
     if (animate()) frame = requestAnimationFrame(tick);
     else {
       palette = readPalette();
+      reading = [...nextReading];
       nextPalette = palette;
       strength = appearance.strength;
       shape = [...appearance.shape];

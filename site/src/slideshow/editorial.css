@@ -1,0 +1,829 @@
+/* Shared type and reading surfaces. Individual slides keep their compositions. */
+.story-player .eyebrow {
+  font-size: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  color: var(--text-secondary);
+  font-weight: 400;
+  opacity: 1;
+}
+.story-player
+  :is(.slide-description, .small-note, .ranking-note, .thread-footnote) {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+.story-player :is(.small-note, .ranking-note, .thread-footnote) {
+  font-size: var(--type-caption);
+  line-height: 1.55;
+}
+.story-player
+  :is(
+    .collection-credit > span,
+    .collection-metric > span,
+    .yearbook-hint,
+    .yearbook-selected > div > span
+  ) {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+.story-player :is(.collection-credit strong, .yearbook-selected strong) {
+  font-weight: var(--weight-label);
+  letter-spacing: -0.02em;
+}
+.story-player
+  :is(
+    .giant-stat,
+    .collection-metric,
+    .highlight-metrics,
+    .thread-card-minutes,
+    .mini-stats
+  ) {
+  font-variant-numeric: tabular-nums;
+}
+.story-player .story-stage {
+  isolation: isolate;
+}
+.story-stage > .fit-viewport {
+  z-index: 1;
+}
+.story-player .story-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  min-height: 44px;
+}
+.story-player .story-brand .thread-mark {
+  width: 21px;
+  height: 21px;
+}
+.story-chapter {
+  color: var(--text-muted);
+  font-size: var(--type-caption);
+}
+.story-player .sample-badge {
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+  background: transparent;
+  padding: 0;
+  letter-spacing: 0.02em;
+}
+.story-player .story-header {
+  padding-bottom: 0;
+}
+.story-player .story-progress > button {
+  padding-block: 10px;
+}
+.story-header :is(.story-brand, .story-chapter, .sample-badge),
+.story-progress,
+.story-controls :is(.story-pagination, .previous-button, .autoplay-button) {
+  transition: opacity 500ms ease;
+}
+.story-player[data-frame="quiet"]
+  .story-header:not(:hover):not(:focus-within)
+  :is(.story-brand, .story-chapter, .sample-badge) {
+  opacity: 0.65;
+}
+.story-player[data-frame="quiet"]
+  .story-progress:not(:hover):not(:focus-within) {
+  opacity: 0.45;
+}
+.story-player[data-frame="quiet"]
+  .story-controls:not(:hover):not(:focus-within)
+  :is(.previous-button, .autoplay-button) {
+  opacity: 0.65;
+}
+.story-player .story-controls .thread-context {
+  display: flex;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 240px;
+  color: var(--text-secondary);
+}
+.story-player .story-controls .thread-context::after {
+  content: none;
+}
+.story-player .story-controls .thread-context-plot {
+  width: 38px;
+  flex-basis: 38px;
+}
+.story-player .story-controls .thread-context-label {
+  display: block;
+  max-width: 160px;
+  font-size: var(--type-caption);
+  opacity: 1;
+}
+.thread-context-arrow {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.story-player .nav-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: var(--type-caption);
+}
+.story-player .next-button {
+  color: #30283f;
+}
+.story-player .story-pagination {
+  gap: 14px;
+  color: var(--text-secondary);
+}
+.story-player .story-pagination > span > span {
+  color: var(--text-muted);
+  opacity: 1;
+}
+.story-player .yearbook-missing-cover {
+  color: var(--text-secondary);
+  background: #ffffff03;
+  border-color: #d1bddb50;
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+.story-player .yearbook-month-name {
+  color: var(--text-secondary);
+}
+.story-player .yearbook-month.is-missing .yearbook-month-name {
+  color: var(--text-muted);
+}
+.story-player .thread-axis-label,
+.story-player .thread-card-month,
+.story-player .thread-card-artist > div > span,
+.story-player .thread-card-minutes > span {
+  color: var(--text-secondary);
+}
+.story-player .thread-axis-month {
+  opacity: 0.85;
+}
+.story-player .thread-scale {
+  opacity: 0.85;
+}
+@media (max-width: 700px) {
+  .story-player .story-chapter {
+    display: none;
+  }
+  .story-player .story-brand {
+    flex-wrap: wrap;
+    column-gap: 7px;
+    row-gap: 0;
+    max-width: 180px;
+  }
+  .story-player .story-brand .mobile-sample {
+    width: 100%;
+    margin: 0 0 0 28px;
+    font-size: 0.6875rem;
+    letter-spacing: 0;
+    opacity: 1;
+    color: var(--text-muted);
+  }
+  .story-player .previous-button {
+    width: 44px;
+    padding: 10px;
+  }
+  .story-player .previous-button > span {
+    display: none;
+  }
+  .story-player .story-controls .thread-context-label {
+    font-size: 0.75rem;
+    max-width: 90px;
+  }
+  .story-player .story-controls .thread-context-plot,
+  .thread-context-arrow {
+    display: none;
+  }
+  .story-player .story-pagination {
+    gap: 10px;
+  }
+  .story-player .story-progress > button {
+    padding-block: 8px;
+  }
+  .story-player :is(.eyebrow, .small-note, .ranking-note, .thread-footnote) {
+    font-size: 0.8125rem;
+  }
+  .story-player .yearbook-selected > div > span {
+    font-size: 0.8125rem;
+  }
+  .story-player .yearbook-hint {
+    font-size: 0.75rem;
+  }
+  .story-player .collection-credit > span,
+  .story-player .collection-metric > span {
+    font-size: 0.8125rem;
+  }
+}
+@media (max-width: 380px) {
+  .story-player .story-pagination .thread-context {
+    display: none;
+  }
+  .story-player .story-controls {
+    gap: 8px;
+  }
+  .story-player .playback {
+    gap: 4px;
+  }
+}
+@media (max-width: 700px) and (max-height: 700px) {
+  .story-player .slide-layout {
+    gap: 14px;
+    padding-block: 10px;
+  }
+  .story-player .slide-copy > .eyebrow {
+    margin-bottom: 8px;
+  }
+  .story-player .slide-description {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .story-player .highlight-metrics {
+    margin-top: 12px;
+  }
+  .story-player .yearbook-layout {
+    padding-block: 10px;
+  }
+  .story-player .yearbook-layout h1 {
+    font-size: 1.75rem;
+    margin-block: 8px 14px;
+  }
+}
+@media (max-height: 500px) and (min-width: 701px) {
+  .story-player .story-header {
+    padding-top: max(6px, env(safe-area-inset-top));
+  }
+  .story-player .story-progress > button {
+    padding-block: 6px;
+  }
+  .story-player .story-controls {
+    padding-block: 4px max(8px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 700px) and (max-height: 700px) {
+  /* Preserve the five results and their readable labels before shrinking. */
+  .story-player .ranking-heading .eyebrow,
+  .story-player .ranking-heading .slide-description {
+    display: none;
+  }
+  .story-player .ranking-heading h1 {
+    margin-block: 0 12px;
+  }
+  .story-player .collection-credit strong,
+  .story-player .collection-metric strong {
+    font-size: 0.9375rem;
+  }
+  .story-player .ranking-collection li {
+    padding-block: 8px;
+  }
+  .story-player .lineup-layout {
+    gap: 8px;
+    padding-block: 8px;
+  }
+  .story-player .lineup-layout .lineup-copy h1 {
+    font-size: 1.25rem;
+    margin-block: 4px;
+  }
+  .story-player .trading-card-wrap {
+    max-width: min(280px, calc((100dvh - 250px) * 5 / 7));
+  }
+  .story-player .trading-card-controls {
+    padding-top: 4px;
+  }
+  .story-player .trading-card-controls button {
+    font-size: 0.8125rem;
+    min-height: 44px;
+  }
+}
+
+@media (min-width: 701px) and (max-height: 800px) {
+  .story-player .listening-thread-layout {
+    padding-block: 16px;
+  }
+  .story-player .thread-heading h1 {
+    font-size: 2.5rem;
+    margin-top: 8px;
+  }
+  .story-player .thread-workspace {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    margin-block: 18px;
+    gap: 28px;
+  }
+  .story-player .thread-month-panel {
+    padding: 20px;
+  }
+  .story-player .thread-card-artist {
+    margin-top: 16px;
+    gap: 12px;
+  }
+  .story-player .thread-card-artist .cover,
+  .story-player .thread-empty-cover {
+    width: 64px;
+    height: 64px;
+    flex-basis: 64px;
+  }
+  .story-player .thread-card-artist strong {
+    font-size: 1.375rem;
+  }
+  .story-player .thread-card-minutes {
+    margin-top: 16px;
+    padding-top: 14px;
+  }
+  .story-player .thread-card-minutes strong {
+    font-size: 2rem;
+  }
+  .story-player .thread-footnote {
+    margin-top: 10px;
+  }
+}
+@media (max-width: 700px) {
+  .story-player .thread-heading > p {
+    font-size: 0.8125rem;
+  }
+  .story-player .thread-workspace {
+    margin-block: 18px;
+    gap: 14px;
+  }
+  .story-player .thread-month-panel {
+    padding: 16px;
+  }
+  .story-player .thread-card-content {
+    grid-template-columns: minmax(0, 1fr) 86px;
+    gap: 12px;
+  }
+  .story-player .thread-card-month {
+    grid-column: 1 / -1;
+  }
+  .story-player .thread-card-artist {
+    margin-top: 0;
+    gap: 10px;
+  }
+  .story-player .thread-card-artist .cover,
+  .story-player .thread-empty-cover {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+  }
+  .story-player .thread-card-artist strong {
+    font-size: 1.125rem;
+  }
+  .story-player .thread-card-artist span {
+    font-size: 0.8125rem;
+  }
+  .story-player .thread-card-minutes {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    margin: 0;
+    padding: 0 0 0 12px;
+    border-top: 0;
+    border-left: 1px solid #ffffff25;
+    gap: 5px;
+  }
+  .story-player .thread-card-minutes strong {
+    font-size: 1.75rem;
+  }
+  .story-player .thread-card-minutes span {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+}
+@media (max-width: 700px) and (max-height: 700px) {
+  .story-player .thread-heading .eyebrow {
+    display: none;
+  }
+  .story-player .thread-heading h1 {
+    margin-top: 0;
+  }
+  .story-player .thread-heading > p {
+    margin-top: 8px;
+  }
+  .story-player .thread-workspace {
+    margin-block: 12px;
+    gap: 12px;
+  }
+  .story-player .thread-month-panel {
+    padding: 14px;
+  }
+  .story-player .thread-axis-label {
+    margin-bottom: 6px;
+  }
+  .story-player .thread-detail {
+    display: block;
+    padding-top: 10px;
+  }
+  .story-player .thread-detail p {
+    font-size: 0.8125rem;
+  }
+}
+@media (min-width: 701px) and (max-height: 500px) {
+  .story-player .trading-card-wrap {
+    max-width: min(250px, calc((100dvh - 170px) * 5 / 7));
+  }
+  .story-player .trading-card-controls button {
+    min-height: 44px;
+    font-size: 0.8125rem;
+  }
+  .story-player .yearbook-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 230px;
+    grid-template-areas: "title period" "months selected";
+    gap: 12px 28px;
+    text-align: left;
+    padding: 10px 5%;
+  }
+  .story-player .yearbook-layout > .eyebrow {
+    display: none;
+  }
+  .story-player .yearbook-layout h1 {
+    grid-area: title;
+    font-size: 1.5rem;
+    margin: 0;
+  }
+  .story-player .yearbook-period {
+    grid-area: period;
+    margin: 0;
+    gap: 6px;
+  }
+  .story-player .yearbook-period button {
+    font-size: 0.75rem;
+    padding: 6px 8px;
+    min-height: 44px;
+  }
+  .story-player .yearbook-months {
+    grid-area: months;
+    gap: 10px;
+  }
+  .story-player .yearbook-selected {
+    grid-area: selected;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    padding: 0 0 0 18px;
+    border-top: 0;
+    border-left: 1px solid #ffffff25;
+  }
+  .story-player .yearbook-selected > div {
+    height: 84px;
+  }
+}
+@media (min-width: 901px) and (max-height: 800px) {
+  .story-player .ranking-layout {
+    padding-block: 14px;
+  }
+  .story-player .ranking-heading {
+    margin-bottom: 18px;
+  }
+  .story-player .ranking-heading h1 {
+    font-size: 2.5rem;
+    margin-block: 8px;
+  }
+  .story-player .ranking-collection li {
+    padding-block: 10px;
+  }
+  .story-player .ranking-collection .cover {
+    width: 64px;
+    height: 64px;
+    flex-basis: 64px;
+  }
+  .story-player .ranking-collection li:first-child {
+    padding: 0;
+    gap: 10px;
+  }
+  .story-player .ranking-collection li:first-child .cover {
+    width: min(100%, 220px);
+    height: auto;
+  }
+  .story-player .ranking-collection li:first-child .collection-credit strong {
+    font-size: 1.25rem;
+  }
+  .story-player .ranking-note {
+    margin-top: 14px;
+  }
+}
+@media (min-width: 701px) and (min-height: 501px) and (max-height: 800px) {
+  .story-player .yearbook-layout {
+    padding-block: 14px;
+  }
+  .story-player .yearbook-layout h1 {
+    font-size: 2.5rem;
+    margin: 10px 0 22px;
+  }
+  .story-player .yearbook-months {
+    gap: 16px 22px;
+  }
+  .story-player .yearbook-months .cover,
+  .story-player .yearbook-missing-cover {
+    max-width: 96px;
+  }
+  .story-player .yearbook-selected {
+    margin-top: 14px;
+    padding-top: 14px;
+  }
+  .story-player .yearbook-selected > div {
+    height: 68px;
+  }
+  .story-player .yearbook-hint {
+    display: none;
+  }
+  .story-player .trading-card-wrap {
+    max-width: min(360px, calc((100dvh - 265px) * 5 / 7));
+  }
+}
+@media (max-width: 700px) and (max-height: 700px) {
+  .story-player .highlight-decade .slide-copy > .eyebrow {
+    display: none;
+  }
+  .story-player .highlight-decade .decade-chart {
+    padding: 12px 16px;
+  }
+  .story-player .decade-chart > div {
+    margin-bottom: 10px;
+  }
+  .story-player .decade-chart > div:last-child {
+    margin-bottom: 0;
+  }
+  .story-player .decade-chart > div > div {
+    font-size: 0.8125rem;
+    margin-bottom: 6px;
+  }
+  .story-player .highlight-decade .decade-track {
+    height: 8px;
+  }
+}
+@media (max-width: 700px) {
+  .story-player .decade-chart[data-dense="true"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .story-player .decade-chart[data-dense="true"] > div {
+    margin: 0;
+  }
+}
+@media (min-width: 701px) and (max-height: 500px) {
+  .story-player .opening-layout {
+    padding-block: 10px;
+  }
+  .story-player .opening-copy h1 {
+    font-size: 1.875rem;
+    margin-block: 10px;
+  }
+  .story-player .replay-year {
+    font-size: 3.5rem;
+  }
+  .story-player .opening-sleeves {
+    height: 130px;
+    margin: 0 0 8px;
+  }
+  .story-player .ranking-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    gap: 24px;
+    align-items: center;
+    max-width: 1000px;
+    padding: 10px 5%;
+  }
+  .story-player .ranking-heading {
+    margin: 0;
+  }
+  .story-player .ranking-heading .eyebrow {
+    display: none;
+  }
+  .story-player .ranking-heading h1 {
+    font-size: 2rem;
+  }
+  .story-player .ranking-collection li,
+  .story-player .ranking-collection li:first-child {
+    padding: 4px 0;
+    gap: 10px;
+    margin: 0;
+    background: transparent;
+    border-radius: 0;
+  }
+  .story-player .ranking-collection .cover,
+  .story-player .ranking-collection li:first-child .cover {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+  .story-player .collection-credit strong {
+    -webkit-line-clamp: 1;
+    font-size: 0.875rem;
+  }
+  .story-player .collection-credit > span {
+    font-size: 0.8125rem;
+    margin-top: 2px;
+  }
+  .story-player .collection-credit .collection-winner {
+    display: none;
+  }
+  .story-player .collection-metric strong {
+    font-size: 0.9375rem;
+  }
+  .story-player .collection-metric > span {
+    font-size: 0.8125rem;
+    margin-top: 0;
+  }
+  .story-player .thread-heading .eyebrow,
+  .story-player .thread-axis-label {
+    display: none;
+  }
+  .story-player .thread-heading h1 {
+    font-size: 1.75rem;
+    margin-top: 0;
+  }
+  .story-player .thread-heading > p {
+    font-size: 0.8125rem;
+  }
+  .story-player .thread-workspace {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    margin-block: 10px;
+    gap: 20px;
+  }
+  .story-player .thread-month-panel {
+    padding: 14px;
+  }
+  .story-player .thread-card-month {
+    font-size: 0.8125rem;
+  }
+  .story-player .thread-card-artist {
+    margin-top: 8px;
+  }
+  .story-player .thread-card-artist .cover,
+  .story-player .thread-empty-cover {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+  }
+  .story-player .thread-card-artist strong {
+    font-size: 1.125rem;
+  }
+  .story-player .thread-card-artist span {
+    font-size: 0.8125rem;
+    margin-bottom: 4px;
+  }
+  .story-player .thread-card-minutes {
+    margin-top: 8px;
+    padding-top: 8px;
+    gap: 5px;
+  }
+  .story-player .thread-card-minutes strong {
+    font-size: 1.75rem;
+  }
+  .story-player .thread-card-minutes span {
+    font-size: 0.8125rem;
+  }
+  .story-player .thread-detail {
+    padding-top: 10px;
+  }
+  .story-player .thread-detail p {
+    font-size: 0.8125rem;
+  }
+  .story-player .streak-calendar {
+    max-width: 220px;
+    padding: 0;
+  }
+  .story-player .streak-dots {
+    margin-block: 14px;
+    gap: min(6px, var(--streak-gap));
+  }
+  .story-player .highlight-showdown {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 28px;
+    padding: 10px 5%;
+    text-align: left;
+  }
+  .story-player .highlight-showdown .slide-copy {
+    display: block;
+  }
+  .story-player .highlight-showdown .eyebrow {
+    margin-bottom: 8px;
+  }
+  .story-player .highlight-showdown .race-title h1 {
+    font-size: 1.75rem;
+    margin-bottom: 12px;
+  }
+  .story-player .highlight-showdown .race-teaser {
+    font-size: 1.75rem;
+  }
+  .story-player .highlight-showdown .slide-description {
+    font-size: 0.875rem;
+  }
+  .story-player .race-lane {
+    grid-template-columns: 44px minmax(0, 1fr) 60px;
+    padding-block: 12px;
+    gap: 12px;
+  }
+  .story-player .race-lane .cover {
+    width: 44px;
+    height: 44px;
+  }
+  .story-player .race-credit strong {
+    font-size: 0.875rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .story-player .race-credit > span {
+    font-size: 0.8125rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .story-player .race-count > strong {
+    font-size: 1.75rem;
+  }
+  .story-player .race-track {
+    height: 6px;
+  }
+  .story-player .race-source {
+    margin-top: 10px;
+    font-size: 0.75rem;
+  }
+  .story-player .highlight-decade .decade-chart {
+    padding: 12px 18px;
+  }
+  .story-player .decade-chart > div {
+    margin-bottom: 10px;
+  }
+  .story-player .decade-chart > div > div {
+    font-size: 0.8125rem;
+    margin-bottom: 6px;
+  }
+  .story-player .highlight-decade .decade-track {
+    height: 8px;
+  }
+}
+@media (max-width: 700px) {
+  /* SVG units scale with the chart: 44 units keep month labels near 12–14px. */
+  .story-player .thread-axis-month {
+    font-size: 44px;
+  }
+}
+@media (max-width: 380px) {
+  .story-player .thread-card-artist .cover,
+  .story-player .thread-empty-cover {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+  .story-player .thread-card-artist {
+    gap: 8px;
+  }
+  .story-player .thread-card-artist strong {
+    font-size: 1.0625rem;
+  }
+}
+@media (min-width: 701px) and (max-height: 500px) {
+  .story-player .trading-card-wrap {
+    max-width: min(250px, calc((100dvh - 205px) * 5 / 7));
+  }
+  .story-player .listening-thread-layout {
+    padding-block: 6px;
+  }
+  .story-player .thread-workspace {
+    margin-block: 8px;
+  }
+  .story-player .thread-month-panel {
+    padding: 12px;
+  }
+  .story-player .thread-detail {
+    padding-top: 8px;
+  }
+}
+.story-player
+  :is(
+    .race-credit strong,
+    .artist-spotlight > strong,
+    .annual-winner-record > strong
+  ) {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.story-player .race-credit > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-secondary);
+  opacity: 1;
+}
+@media (max-width: 700px) {
+  .story-player .thread-card-minutes strong {
+    font-size: clamp(1.375rem, 6.2vw, 1.625rem);
+  }
+}
+@media (min-width: 701px) {
+  .story-player .lineup-copy .slide-description {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}

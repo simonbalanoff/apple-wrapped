@@ -11,8 +11,8 @@ export function SongPodium({ fact }) {
         <article className={`race-lane race-lane-${i + 1}`} key={song.id || i}>
           <Cover item={song} />
           <div className="race-credit">
-            <strong>{song.name}</strong>
-            <span>{song.artist}</span>
+            <strong title={song.name}>{song.name}</strong>
+            <span title={song.artist}>{song.artist}</span>
           </div>
           <div className="race-count">
             <strong>
@@ -42,7 +42,7 @@ export function AnnualWinner({ fact }) {
   return (
     <div className="annual-winner-record">
       <Cover item={fact.visual.song} />
-      <strong>{fact.visual.song.name}</strong>
+      <strong title={fact.visual.song.name}>{fact.visual.song.name}</strong>
       <span>{fact.visual.song.artist}</span>
       <div
         className="annual-winner-months"
@@ -67,8 +67,8 @@ export function CreditConnection({ fact }) {
         {fact.visual.songs.slice(0, 4).map((song, i) => (
           <article key={i}>
             <Cover item={song} />
-            <strong>{song.name}</strong>
-            <span>{song.artist}</span>
+            <strong title={song.name}>{song.name}</strong>
+            <span title={song.artist}>{song.artist}</span>
           </article>
         ))}
       </div>
@@ -105,7 +105,7 @@ export function SongPortrait({ fact }) {
     <div className="song-portrait">
       <Cover item={fact.visual.song} />
       <div>
-        <strong>{fact.visual.song.name}</strong>
+        <strong title={fact.visual.song.name}>{fact.visual.song.name}</strong>
         <span>{fact.visual.song.artist}</span>
       </div>
       <span className="portrait-sticker">A different sound</span>

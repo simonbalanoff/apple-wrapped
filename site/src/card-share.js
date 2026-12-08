@@ -7,6 +7,7 @@ import {
 } from "./share-canvas.js";
 import { streakGrid } from "./insights/streak.js";
 import { format } from "./slideshow/format.js";
+import { drawFactVisual } from "./story-card-visuals.js";
 
 export async function saveStoryCard({
   year,
@@ -16,8 +17,9 @@ export async function saveStoryCard({
   demo = false,
   filename = "story",
   visual = {},
+  data,
 }) {
-  const { canvas, ctx } = shareCanvas(year, demo, filename);
+  const { canvas, ctx } = shareCanvas(year, demo, filename, { data });
   const end = drawText(ctx, title, 72, 235, {
     size: 68,
     weight: 500,
@@ -30,7 +32,9 @@ export async function saveStoryCard({
     lineHeight: 42,
     color: "#e2d9e9",
   });
-  if (filename === "showdown" && visual.songs?.length >= 2) {
+  if (await drawFactVisual(ctx, filename, visual, data)) {
+    // The chart occupies the shared visual area above the supporting metrics.
+  } else if (filename === "showdown" && visual.songs?.length >= 2) {
     const songs = visual.songs.slice(0, 2),
       images = await Promise.all(songs.map(loadArtwork));
     const max = Math.max(1, ...songs.map((s) => s.plays || 0));
@@ -87,7 +91,7 @@ export async function saveStoryCard({
       ? [visual.artist]
       : visual.song
         ? [visual.song]
-        : (visual.songs || []).slice(0, 3);
+        : (visual.songs || []).slice(0, 4);
     const images = await Promise.all(items.map(loadArtwork));
     if (items.length === 1) {
       drawArtwork(
@@ -105,11 +109,15 @@ export async function saveStoryCard({
         lines: 3,
         weight: 500,
       });
-    } else if (items.length)
-      items.forEach((item, i) =>
-        drawArtwork(ctx, images[i], item, 72 + i * 320, 640, 296),
+    } else if (items.length) {
+      const size = Math.min(
+        296,
+        (936 - (items.length - 1) * 24) / items.length,
       );
-    else if (metrics[0]) {
+      items.forEach((item, i) =>
+        drawArtwork(ctx, images[i], item, 72 + i * (size + 24), 640, size),
+      );
+    } else if (metrics[0]) {
       drawText(ctx, metrics[0].value, 72, 830, {
         size: 148,
         width: 936,

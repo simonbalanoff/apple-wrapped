@@ -1,5 +1,5 @@
 // A still foil treatment for PNG exports; the live card uses pointer-driven CSS.
-export function drawTradingCardFinish(ctx, width, height) {
+export function drawTradingCardFinish(ctx, width, height, thread = null) {
   ctx.save();
   const rim = ctx.createLinearGradient(0, 0, width, height);
   [
@@ -15,6 +15,37 @@ export function drawTradingCardFinish(ctx, width, height) {
   ctx.beginPath();
   ctx.roundRect(22, 22, width - 44, height - 44, 28);
   ctx.stroke();
+  // The front's fine foil edge repeats the same monthly curve as the card.
+  // Missing months remain gaps; the pattern is never invented from a seed.
+  if (thread?.eligible) {
+    ctx.save();
+    ctx.globalAlpha = 0.65;
+    ctx.lineWidth = 1.5;
+    for (const { a, b } of thread.segments) {
+      const x = (point) => 48 + (point.x / 1000) * (width - 96);
+      const y = (point) => 27 + ((point.y - 48) / 244) * 9;
+      const ink = ctx.createLinearGradient(x(a), 0, x(b), 0);
+      ink.addColorStop(0, a.artist.color);
+      ink.addColorStop(1, b.artist.color);
+      ctx.strokeStyle = ink;
+      for (const bottom of [false, true]) {
+        const ya = bottom ? height - y(a) : y(a);
+        const yb = bottom ? height - y(b) : y(b);
+        ctx.beginPath();
+        ctx.moveTo(x(a), ya);
+        ctx.bezierCurveTo(
+          (x(a) + x(b)) / 2,
+          ya,
+          (x(a) + x(b)) / 2,
+          yb,
+          x(b),
+          yb,
+        );
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
   ctx.strokeStyle = "#ffffff30";
   ctx.lineWidth = 1;
   ctx.beginPath();

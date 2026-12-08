@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import TradingCardArtwork from "../visuals/TradingCardArtwork.jsx";
-import { format } from "../format.js";
+import { format, MONTHS } from "../format.js";
 import "./RecapPoster.css";
 
 export default function RecapPoster({
@@ -75,7 +75,9 @@ export default function RecapPoster({
                 aria-label={
                   side === "front"
                     ? "Your year in one card"
-                    : "Your top five songs"
+                    : songs.length
+                      ? "Your top songs"
+                      : "Your monthly listening"
                 }
                 aria-hidden={side === "back" ? !flipped : flipped}
                 inert={side === "back" ? !flipped : flipped}
@@ -90,21 +92,44 @@ export default function RecapPoster({
                   </h2>
                   {side === "front" ? (
                     <>
-                      <h3>Your top artists</h3>
-                      <ol>
+                      {artists.length > 0 && <h3>Your top artists</h3>}
+                      <ol aria-hidden={artists.length === 0}>
                         {artists.map((artist, i) => (
                           <li key={artist.id || i}>{artist.name}</li>
                         ))}
                       </ol>
-                      <p>
-                        Your top song: {songs[0]?.name}, {songs[0]?.artist}.
-                      </p>
+                      {songs[0] && (
+                        <p>
+                          Your top song: {songs[0].name}, {songs[0].artist}.
+                        </p>
+                      )}
                       <p>{format(data.totals.minutes)} minutes of music.</p>
                     </>
                   ) : (
                     <>
-                      <h3>Your top songs</h3>
-                      <ol>
+                      <h3>
+                        {songs.length
+                          ? "Your top songs"
+                          : "Your listening year"}
+                      </h3>
+                      {!songs.length && (
+                        <>
+                          <p>
+                            {format(data.totals.minutes)} minutes of listening.
+                          </p>
+                          <ul>
+                            {data.months
+                              .filter((month) => Number.isFinite(month.minutes))
+                              .map((month) => (
+                                <li key={month.month}>
+                                  {MONTHS[month.month - 1]}:{" "}
+                                  {format(month.minutes)} minutes
+                                </li>
+                              ))}
+                          </ul>
+                        </>
+                      )}
+                      <ol aria-hidden={songs.length === 0}>
                         {songs.map((song, i) => (
                           <li key={song.id || i}>
                             {song.name}, {song.artist}

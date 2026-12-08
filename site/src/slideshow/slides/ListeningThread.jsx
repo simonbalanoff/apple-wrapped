@@ -44,19 +44,19 @@ export default function ListeningThread({
   usePageActions({
     save: {
       label: "Save my listening thread",
+      detail: "Your full year · PNG",
       run: () => saveListeningThread(data),
     },
     evidence: (
       <>
         <p>
-          Height is the total listening minutes Apple returned for that calendar
-          month, scaled from zero. Color identifies the leading artist; it does
-          not measure the artist’s own minutes.
+          Height shows total listening minutes per month, starting at zero.
+          Color shows that month’s top artist, not their listening time.
         </p>
         <p>
-          Missing monthly totals or winners leave a gap. Changes count only
-          adjacent calendar months. Miniature threads elsewhere in the recap use
-          this same data; outlined points mark the months relevant to that page.
+          Gaps mean Apple didn’t provide a monthly total or winner. Artist
+          changes count only between consecutive months. Smaller threads use the
+          same data; outlined points mark months relevant to that slide.
         </p>
       </>
     ),
@@ -117,10 +117,7 @@ export default function ListeningThread({
             Your listening thread.
           </h1>
         </div>
-        <p>
-          Height is listening time.
-          <br /> Color is the top artist.
-        </p>
+        <p>Height: minutes · Color: top artist</p>
       </div>
       <div
         className="thread-workspace"
@@ -233,8 +230,8 @@ export default function ListeningThread({
           {thread.points.length} months with data.
         </p>
         <p>
-          <strong>{thread.changes}</strong>{" "}
-          {thread.changes === 1 ? "change" : "changes"} of monthly headliner.
+          Your top artist changed <strong>{thread.changes}</strong>{" "}
+          {thread.changes === 1 ? "time" : "times"}.
         </p>
       </div>
       <p className="thread-footnote" id="thread-instructions">

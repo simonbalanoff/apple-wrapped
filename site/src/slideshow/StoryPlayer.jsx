@@ -4,12 +4,15 @@ import { getSlides } from "./registry.js";
 import "./slideshow.css";
 import FitViewport from "../components/FitViewport.jsx";
 import StoryAtmosphere from "./StoryAtmosphere.jsx";
+import ChapterThread from "./ChapterThread.jsx";
+import ThreadMark from "../components/ThreadMark.jsx";
 import "./motion.css";
 import { presentationFor } from "./presentation.js";
 import "./scenes.css";
 import "./palette.css";
 import "./compact.css";
 import "./storytelling.css";
+import "./editorial.css";
 import { backgroundSeed } from "../visuals/procedural-background.js";
 import { buildListeningThread } from "../insights/listening-thread.js";
 import ThreadContext, { threadContext } from "./ThreadContext.jsx";
@@ -42,6 +45,17 @@ export default function StoryPlayer({
     [elapsed, setElapsed] = useState(0),
     [hidden, setHidden] = useState(false);
   const [direction, setDirection] = useState(1);
+  const [frameQuiet, setFrameQuiet] = useState(false);
+  const idleTimer = useRef(null);
+  const wakeFrame = () => {
+    setFrameQuiet(false);
+    clearTimeout(idleTimer.current);
+    idleTimer.current = setTimeout(() => setFrameQuiet(true), 3200);
+  };
+  useEffect(() => {
+    wakeFrame();
+    return () => clearTimeout(idleTimer.current);
+  }, [index]);
   const heading = useRef(null),
     touch = useRef(null),
     firstRender = useRef(true);
@@ -142,6 +156,11 @@ export default function StoryPlayer({
         data-surface={presentation.surface}
         data-palette={presentation.palette}
         data-mode="recap"
+        data-frame={frameQuiet ? "quiet" : "active"}
+        onPointerMove={wakeFrame}
+        onPointerDown={wakeFrame}
+        onKeyDownCapture={wakeFrame}
+        onFocusCapture={wakeFrame}
         style={{ "--page-direction": direction }}
         aria-label={`Your ${data.year} Apple Wrapped`}
       >
@@ -156,17 +175,18 @@ export default function StoryPlayer({
             onClick={onExit}
             aria-label="Apple Wrapped, back to setup"
           >
+            <ThreadMark />
             Apple Wrapped<span>.</span>
             {data.demo && <span className="mobile-sample">Sample recap</span>}
           </button>
           <div>
             {data.demo && <span className="sample-badge">SAMPLE DATA</span>}
-            <span className="story-year">{data.year}</span>
+            <span className="story-chapter">{slide.chapter}</span>
             <PageOptions
               data={data}
+              slide={slide}
               title={slide.label}
               onOpen={() => setAutoplay(false)}
-              notify={notify}
             />
             <button
               className="close-story"
@@ -235,6 +255,15 @@ export default function StoryPlayer({
             if (delta) move(delta);
           }}
         >
+          {index > 0 &&
+            (slides[index - 1].chapter !== slide.chapter ||
+              slide.id === "lineup") && (
+              <ChapterThread
+                key={slide.id}
+                thread={thread}
+                months={threadNote.months}
+              />
+            )}
           <FitViewport key={slide.id}>
             <div
               className="slide-enter"
@@ -321,11 +350,23 @@ export default function StoryPlayer({
               </span>
             </button>
             <button
-              className="nav-button"
+              className="nav-button previous-button"
+              aria-label="Previous page"
               disabled={index === 0}
               onClick={() => move(-1)}
             >
-              Previous
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                aria-hidden="true"
+              >
+                <path d="m14 6-6 6 6 6" />
+              </svg>
+              <span>Previous</span>
             </button>
             {index === slides.length - 1 ? (
               <button
@@ -340,12 +381,24 @@ export default function StoryPlayer({
             ) : (
               <button
                 className="nav-button next-button"
+                aria-label="Next page"
                 title={
                   slide.nextLabel ? `Up next: ${slide.nextLabel}` : undefined
                 }
                 onClick={() => move(1)}
               >
-                Next page
+                Next{" "}
+                <svg
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  aria-hidden="true"
+                >
+                  <path d="m10 6 6 6-6 6" />
+                </svg>
               </button>
             )}
           </div>
@@ -358,7 +411,7 @@ export default function StoryPlayer({
           }
         >
           {waitingForInteraction && autoplay && !playing
-            ? "Take your time here. Choose Next page when you’re ready."
+            ? "Take your time here. Choose Next when you’re ready."
             : "Use arrow keys or swipe. Space plays or pauses."}
         </p>
       </main>

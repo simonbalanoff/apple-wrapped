@@ -1,10 +1,19 @@
 import "./Chapters.css";
 import { useState } from "react";
+import { usePageActions } from "../PageOptions.jsx";
+import { saveMonthStory } from "../../story-download.js";
 import { format, MONTHS } from "../format.js";
 export default function Chapters({ data, stories }) {
   const months = data.months.filter((item) => Number.isFinite(item.minutes));
   const [selected, setSelected] = useState(stories.most.month);
   const month = months.find((item) => item.month === selected) || stories.most;
+  usePageActions({
+    save: {
+      label: "Download story",
+      detail: `${MONTHS[month.month - 1]} · PNG`,
+      run: () => saveMonthStory(data, month.month),
+    },
+  });
   return (
     <div className="slide-layout chapter-layout">
       <div className="slide-copy">

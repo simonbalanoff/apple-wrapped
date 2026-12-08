@@ -2,34 +2,12 @@ import { buildListeningThread } from "./insights/listening-thread.js";
 import { shareCanvas, drawText, downloadCanvas } from "./share-canvas.js";
 import { MONTHS } from "./slideshow/format.js";
 
-export function drawListeningThread(ctx, thread, x, y, width, height) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(width / 1000, height / 350);
-  for (const { a, b } of thread.segments) {
-    const gradient = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-    gradient.addColorStop(0, a.artist.color);
-    gradient.addColorStop(1, b.artist.color);
-    ctx.strokeStyle = gradient;
-    ctx.lineWidth = 10;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.bezierCurveTo((a.x + b.x) / 2, a.y, (a.x + b.x) / 2, b.y, b.x, b.y);
-    ctx.stroke();
-  }
-  for (const point of thread.points.filter((point) => point.y !== null)) {
-    ctx.beginPath();
-    ctx.arc(point.x, point.y, 8, 0, Math.PI * 2);
-    ctx.fillStyle = point.artist.color;
-    ctx.fill();
-  }
-  ctx.restore();
-}
+import { drawListeningThread } from "./thread-canvas.js";
+export { drawListeningThread } from "./thread-canvas.js";
 export async function saveListeningThread(data) {
   const thread = buildListeningThread(data);
   if (!thread.eligible) throw Error("Not enough monthly winners.");
-  const { canvas, ctx } = shareCanvas(data.year, data.demo, "thread");
+  const { canvas, ctx } = shareCanvas(data.year, data.demo, "thread", { data });
   drawText(ctx, "My listening thread.", 72, 235, {
     size: 70,
     weight: 500,
@@ -37,7 +15,7 @@ export async function saveListeningThread(data) {
   });
   drawText(
     ctx,
-    `${thread.artists.length} monthly headliners. ${thread.points.length} returned months.`,
+    `${thread.artists.length} top artists across ${thread.points.length} months with data.`,
     72,
     330,
     { size: 30, lines: 2, color: "#d7cfe0" },
@@ -80,7 +58,7 @@ export async function saveListeningThread(data) {
   if (thread.artists.length > 6)
     drawText(
       ctx,
-      `And ${thread.artists.length - 6} more monthly headliners.`,
+      `And ${thread.artists.length - 6} more top artists.`,
       72,
       1190,
       { size: 22, color: "#c5bad2" },

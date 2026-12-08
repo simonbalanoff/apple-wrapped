@@ -7,7 +7,9 @@ import {
 } from "./share-canvas.js";
 import { MONTHS } from "./slideshow/format.js";
 export async function saveYearbook(data, months) {
-  const { canvas, ctx } = shareCanvas(data.year, data.demo, "yearbook");
+  const { canvas, ctx } = shareCanvas(data.year, data.demo, "yearbook", {
+    data,
+  });
   drawText(ctx, "Your year in songs.", 60, 185, {
     size: 66,
     weight: 500,
@@ -47,7 +49,7 @@ export async function saveYearbook(data, months) {
       ctx.setLineDash([5, 6]);
       ctx.strokeRect(x, y + 25, 180, 180);
       ctx.setLineDash([]);
-      drawText(ctx, "No summary", x, y + 240, {
+      drawText(ctx, "Not in this import", x, y + 240, {
         size: 24,
         width: 220,
         lines: 1,

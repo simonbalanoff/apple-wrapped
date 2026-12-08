@@ -2,7 +2,7 @@ import { drawText, loadArtwork, drawArtwork } from "./share-canvas.js";
 import { buildListeningThread } from "./insights/listening-thread.js";
 import { drawListeningThread } from "./thread-share.js";
 import { drawTradingCardFinish } from "./trading-card-finish.js";
-import { format } from "./slideshow/format.js";
+import { format, MONTHS } from "./slideshow/format.js";
 
 const INK = "#faf7ff",
   MUTED = "#d6c8e2";
@@ -42,38 +42,69 @@ function paint(ctx, data, side, images) {
     lines: 1,
   });
   line(ctx, 146);
-  drawText(ctx, "LISTENING COLLECTION", 60, 184, {
-    size: 23,
+  const thread = buildListeningThread(data);
+  drawText(ctx, "YOUR LISTENING YEAR", 60, 184, {
+    size: 25,
     color: MUTED,
     lines: 1,
   });
-  drawText(ctx, `${data.year} EDITION`, 755, 184, {
-    size: 23,
-    color: MUTED,
-    width: 185,
-    lines: 1,
-  });
+  drawText(
+    ctx,
+    thread.eligible ? `${thread.points.length} MONTHS` : `${data.year} EDITION`,
+    755,
+    184,
+    {
+      size: 23,
+      color: MUTED,
+      width: 185,
+      lines: 1,
+    },
+  );
   if (side === "back") paintBack(ctx, data, images);
   else paintFront(ctx, data, images);
-  drawTradingCardFinish(ctx, 1000, 1400);
+  drawTradingCardFinish(ctx, 1000, 1400, side === "front" ? thread : null);
 }
 function paintFront(ctx, data, images) {
   const songs = data.topSongs.filter((song) => song.name).slice(0, 3);
   if (songs.length) {
     panel(ctx, 60, 210, 880, 304);
+    const left = 60 + (880 - songs.length * 276 - (songs.length - 1) * 12) / 2;
     songs.forEach((song, i) =>
-      drawArtwork(ctx, images[i], song, 74 + i * 288, 224, 276, 4),
+      drawArtwork(ctx, images[i], song, left + i * 288, 224, 276, 4),
     );
   }
   const artists = data.topArtists.filter((artist) => artist.name).slice(0, 5);
+  if (!songs.length) {
+    drawText(ctx, data.year, 60, 460, {
+      size: 220,
+      width: 880,
+      lines: 1,
+      weight: 500,
+      color: "#e4d6f0",
+    });
+  }
+  if (!songs.length && !artists.length) {
+    drawText(ctx, "Your year in listening.", 60, 680, {
+      size: 54,
+      width: 880,
+      lines: 2,
+      weight: 500,
+    });
+    drawText(ctx, "From your Apple Music Replay.", 60, 770, {
+      size: 32,
+      width: 880,
+      lines: 1,
+      color: MUTED,
+    });
+  }
   if (artists.length) {
     drawText(ctx, "Your top artists", 60, 565, {
-      size: 27,
+      size: 32,
       color: MUTED,
       lines: 1,
     });
     artists.forEach((artist, i) => {
-      const y = 620 + i * 52;
+      const y = 620 + i * 56;
       drawText(ctx, String(i + 1).padStart(2, "0"), 60, y, {
         size: 23,
         color: MUTED,
@@ -81,7 +112,7 @@ function paintFront(ctx, data, images) {
         lines: 1,
       });
       drawText(ctx, artist.name, 110, y, {
-        size: i === 0 ? 38 : 32,
+        size: i === 0 ? 44 : 38,
         weight: i === 0 ? 500 : 400,
         width: 390,
         lines: 1,
@@ -90,7 +121,7 @@ function paintFront(ctx, data, images) {
   }
   if (songs[0]) {
     drawText(ctx, "Your top song", 550, 565, {
-      size: 27,
+      size: 32,
       color: MUTED,
       width: 390,
       lines: 1,
@@ -127,14 +158,72 @@ function paintFront(ctx, data, images) {
 }
 function paintBack(ctx, data, images) {
   const songs = data.topSongs.filter((song) => song.name).slice(0, 5);
-  drawText(ctx, "On repeat.", 60, 270, { size: 70, weight: 500, lines: 1 });
+  drawText(ctx, songs.length ? "On repeat." : "Your listening year.", 60, 270, {
+    size: songs.length ? 70 : 62,
+    weight: 500,
+    lines: 1,
+  });
   drawText(
     ctx,
-    songs.length === 5 ? "Your top five songs." : "Your top songs.",
+    songs.length === 5
+      ? "Your top five songs."
+      : songs.length
+        ? "Your top songs."
+        : "The months in your Replay.",
     60,
     314,
     { size: 28, color: MUTED, lines: 1 },
   );
+  if (!songs.length) {
+    const months = data.months.filter((month) =>
+      Number.isFinite(month.minutes),
+    );
+    const maximum = Math.max(1, ...months.map((month) => month.minutes));
+    if (months.length) {
+      for (let month = 1; month <= 12; month++) {
+        const item = months.find((item) => item.month === month),
+          x = 60 + (month - 1) * 73;
+        if (item) {
+          const height = (item.minutes / maximum) * 400;
+          ctx.fillStyle = "#d9c9ed";
+          ctx.fillRect(x, 1030 - height, 46, height);
+          drawText(ctx, format(item.minutes), x, 1005 - height, {
+            size: 22,
+            width: 70,
+            lines: 1,
+            color: MUTED,
+          });
+        } else {
+          ctx.fillStyle = "#ffffff35";
+          ctx.fillRect(x, 1030, 46, 1);
+        }
+        drawText(ctx, MONTHS[month - 1].slice(0, 3), x, 1080, {
+          size: 22,
+          width: 70,
+          lines: 1,
+          color: MUTED,
+        });
+      }
+      drawText(
+        ctx,
+        "Monthly listening minutes · gaps are missing data",
+        60,
+        1160,
+        { size: 26, width: 880, lines: 1, color: MUTED },
+      );
+    } else {
+      drawText(ctx, format(data.totals.minutes), 60, 730, {
+        size: 160,
+        weight: 500,
+        lines: 1,
+      });
+      drawText(ctx, "minutes of listening", 60, 820, {
+        size: 38,
+        color: MUTED,
+        lines: 1,
+      });
+    }
+  }
   songs.forEach((song, i) => {
     const y = 365 + i * 164;
     drawText(ctx, String(i + 1).padStart(2, "0"), 60, y + 58, {
@@ -172,19 +261,29 @@ function paintBack(ctx, data, images) {
     }
     line(ctx, y + 139);
   });
-  drawText(ctx, "✧", 60, 1288, { size: 70, color: MUTED, lines: 1 });
-  drawText(ctx, "A year that sounds like you.", 155, 1258, {
-    size: 27,
+  const totals = [
+    Number.isFinite(data.totals.minutes)
+      ? `${format(data.totals.minutes)} minutes`
+      : null,
+    Number.isFinite(data.totals.songs)
+      ? `${format(data.totals.songs)} songs`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  drawText(ctx, `${data.year} · Personal collection`, 60, 1258, {
+    size: 29,
     color: MUTED,
-    width: 785,
+    width: 880,
     lines: 1,
   });
-  drawText(ctx, `${data.year} · Personal collection`, 155, 1303, {
-    size: 25,
-    color: MUTED,
-    width: 785,
-    lines: 1,
-  });
+  if (totals)
+    drawText(ctx, totals, 60, 1303, {
+      size: 27,
+      color: MUTED,
+      width: 880,
+      lines: 1,
+    });
 }
 
 // Both the interactive card and every PNG use these exact pixels and typography.
