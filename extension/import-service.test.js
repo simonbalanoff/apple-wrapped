@@ -329,15 +329,30 @@ test("expired pending statistics are cleared on the next action", async () => {
   assert.deepEqual(f.state, {});
 });
 
-test('immediate cancellation closes a Replay tab whose first navigation is still pending', async () => {
- const f=setup(); await f.service.handle({type:'APPLE_WRAPPED_START_IMPORT',requestId:id,year:2026},owner);
- f.tabs.get(2).url=''; f.tabs.get(2).pendingUrl='https://music.apple.com/us/replay?l=en-US';
- await f.service.handle({type:'APPLE_WRAPPED_CANCEL_IMPORT',requestId:id},owner);
- assert.ok(f.calls.some(call=>call[0]==='remove'&&call[1]===2));
+test("immediate cancellation closes a Replay tab whose first navigation is still pending", async () => {
+  const f = setup();
+  await f.service.handle(
+    { type: "APPLE_WRAPPED_START_IMPORT", requestId: id, year: 2026 },
+    owner,
+  );
+  f.tabs.get(2).url = "";
+  f.tabs.get(2).pendingUrl = "https://music.apple.com/us/replay?l=en-US";
+  await f.service.handle(
+    { type: "APPLE_WRAPPED_CANCEL_IMPORT", requestId: id },
+    owner,
+  );
+  assert.ok(f.calls.some((call) => call[0] === "remove" && call[1] === 2));
 });
-test('a pending navigation away from Replay is preserved on cancellation', async () => {
- const f=setup(); await f.service.handle({type:'APPLE_WRAPPED_START_IMPORT',requestId:id,year:2026},owner);
- f.tabs.get(2).pendingUrl='https://example.org/';
- await f.service.handle({type:'APPLE_WRAPPED_CANCEL_IMPORT',requestId:id},owner);
- assert.ok(!f.calls.some(call=>call[0]==='remove'));
+test("a pending navigation away from Replay is preserved on cancellation", async () => {
+  const f = setup();
+  await f.service.handle(
+    { type: "APPLE_WRAPPED_START_IMPORT", requestId: id, year: 2026 },
+    owner,
+  );
+  f.tabs.get(2).pendingUrl = "https://example.org/";
+  await f.service.handle(
+    { type: "APPLE_WRAPPED_CANCEL_IMPORT", requestId: id },
+    owner,
+  );
+  assert.ok(!f.calls.some((call) => call[0] === "remove"));
 });

@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "npm run dev",
-    "dev": "node scripts/build-product.mjs && vite",
+    "dev": "node scripts/build-product.mjs --local && vite",
     "build": "node scripts/build-product.mjs && vite build",
     "preview": "vite preview",
     "prepare:companion": "node scripts/build-product.mjs",

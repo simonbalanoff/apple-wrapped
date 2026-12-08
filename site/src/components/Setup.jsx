@@ -68,14 +68,6 @@ export default function Setup({ replay, onStart, onSample }) {
             <button className="button primary" onClick={connect}>
               {state === "error" ? "Try again" : "Connect Apple Music"}
             </button>
-            <a
-              className="import-privacy"
-              href={`${import.meta.env.BASE_URL}privacy.html`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Privacy & permissions ↗
-            </a>
           </>
         )}
         {state === "importing" && (

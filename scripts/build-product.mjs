@@ -3,19 +3,30 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { deflateRawSync } from "node:zlib";
 import { releaseConfiguration } from "./companion-release.mjs";
+const root = new URL("../", import.meta.url);
 const store = process.argv.includes("--store");
+const localBuild = process.argv.includes("--local");
+if (store && localBuild) throw Error("A store build cannot use --local.");
+let configuredSiteUrl;
+try {
+  configuredSiteUrl = JSON.parse(
+    await readFile(new URL("companion.config.json", root), "utf8"),
+  ).siteUrl;
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
 const urlIndex = process.argv.indexOf("--site-url");
-const siteUrl =
-  urlIndex >= 0
+const siteUrl = localBuild
+  ? null
+  : urlIndex >= 0
     ? process.argv[urlIndex + 1]
-    : process.env.APPLE_WRAPPED_SITE_URL;
+    : process.env.APPLE_WRAPPED_SITE_URL || configuredSiteUrl;
 if (urlIndex >= 0 && (!siteUrl || siteUrl.startsWith("--")))
   throw Error("--site-url requires a public HTTPS URL.");
 if (store && !siteUrl)
   throw Error(
     "The public site is not configured. Use --site-url https://your-real-host/ once it is live.",
   );
-const root = new URL("../", import.meta.url);
 const manifest = JSON.parse(
   await readFile(new URL("extension/manifest.json", root), "utf8"),
 );

@@ -23,7 +23,8 @@ export function createImportService(api) {
     if (!session?.replayTabId) return;
     try {
       const tab = await api.tabs.get(session.replayTabId);
-      if (isReplayUrl(tab?.pendingUrl || tab?.url)) await api.tabs.remove(session.replayTabId);
+      if (isReplayUrl(tab?.pendingUrl || tab?.url))
+        await api.tabs.remove(session.replayTabId);
     } catch {
       /* The user may already have closed the tab. */
     }

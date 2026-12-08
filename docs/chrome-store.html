@@ -11,25 +11,27 @@
       <p class="eyebrow">Release preparation · version 1.2.0</p>
       <h1>The companion’s<br />store release.</h1>
       <p>
-        The extension is prepared locally. Publishing still needs your real
-        HTTPS site, hosted privacy policy, store assets, and a successful
-        production import. Google makes the final approval decision.
+        The public site is
+        <a href="https://apple-wrapped-eight.vercel.app/"
+          >apple-wrapped-eight.vercel.app</a
+        >. Production builds use this address from
+        <code>companion.config.json</code>. Publishing still needs a successful
+        production import and Google's review.
       </p>
-      <h2>Once the website is hosted</h2>
+      <h2>Prepare the hosted release</h2>
       <ol>
         <li>
-          Build the website with
-          <code
-            >APPLE_WRAPPED_SITE_URL=https://your-real-host/ npm run build</code
-          >. For a subdirectory, include its trailing slash and configure Vite’s
-          base to the same path. Deploy the resulting site. This also builds the
-          matching companion download and public <code>privacy.html</code> page.
+          Run <code>npm run build</code> and deploy the resulting site. This
+          builds the matching HTTPS companion download and public privacy page.
+          The privacy URL is
+          <a href="https://apple-wrapped-eight.vercel.app/privacy.html"
+            >https://apple-wrapped-eight.vercel.app/privacy.html</a
+          >. Local development uses <code>npm run dev</code>, which builds a
+          localhost-only companion.
         </li>
         <li>
           Run
-          <code
-            >npm run prepare:store -- --site-url https://your-real-host/</code
-          >. Upload
+          <code>npm run prepare:store</code>. Upload
           <code>releases/chrome-store/apple-wrapped-companion.zip</code>. The
           manifest is at the ZIP root; only runtime files are packaged. The
           unpacked release is beside it in <code>extension/</code>, with a
@@ -52,7 +54,7 @@
         <li>
           Register your developer account and enable two-step verification.
           Supply a verified contact email, support URL, privacy URL, truthful
-          category and listing metadata, screenshots, required promotional
+          category and listing metadata, screenshots, optional promotional
           images, and any applicable distribution/trader declarations requested
           by your dashboard.
         </li>
@@ -131,6 +133,16 @@
         Capture the popup and hosted import with sample data clearly labeled
         where used. The README screenshots are portfolio assets, not a complete
         Chrome Web Store image set. Never imply Google or Apple endorsement.
+      </p>
+      <p>
+        Prepared assets:
+        <a href="chrome-store/connected.png"
+          >1280 × 800 connected-site screenshot</a
+        >, <a href="chrome-store/promo-440.png">440 × 280 promotional tile</a>,
+        and <a href="../extension/icons/icon-128.png">128 × 128 padded icon</a>.
+        The screenshot shows the local development connection with sample
+        artwork; replace it if the hosted experience changes. The popup
+        screenshot is also updated in the README.
       </p>
       <h2>Official references</h2>
       <ul>

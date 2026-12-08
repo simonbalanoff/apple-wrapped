@@ -515,19 +515,6 @@ body:has(.home-shell) {
   }
 }
 
-.import-privacy {
-  display: inline-block;
-  margin-top: 12px;
-  color: #c9c1d9;
-  font-size: 12px;
-  text-underline-offset: 3px;
-}
-.import-privacy:focus-visible {
-  outline: 2px solid #ddcaff;
-  outline-offset: 4px;
-  border-radius: 3px;
-}
-
 .home-shell .footer a {
   color: inherit;
   text-underline-offset: 3px;

@@ -8,7 +8,7 @@ Your top five. The song that almost took first place. The artist who came back m
 
 ## Try the demo
 
-On the homepage, choose **Preview with sample data** to explore a complete recap. The preview uses a fictional listening year and needs no account or extension. A hosted demo is coming soon.
+[Open Apple Wrapped](https://apple-wrapped-eight.vercel.app/), then choose **Preview with sample data** to explore a complete recap. The preview uses a fictional listening year and needs no account or extension.
 
 For your own recap, a companion browser extension imports your Apple Music Replay stats on desktop. The homepage guides the current setup step, then takes you straight into your Wrapped when your data is ready. On a phone, open a saved recap file or try the sample.
 
@@ -74,4 +74,4 @@ Every statistic is limited to the data Apple returns. Missing months remain gaps
 
 An independent project by [Simon Balanoff](https://github.com/simonbalanoff). Not affiliated with Apple or Spotify. All screenshots use fictional sample listening data.
 
-The companion’s [Chrome Web Store release guide](docs/chrome-store.html) includes publishing steps, permission explanations, and listing copy. Its production package requires the hosted site’s HTTPS address.
+The companion’s [Chrome Web Store release guide](docs/chrome-store.html) includes publishing steps, permission explanations, and listing copy. Production builds connect to [apple-wrapped-eight.vercel.app](https://apple-wrapped-eight.vercel.app/); `npm run dev` keeps a separate localhost companion.
