@@ -1,8 +1,11 @@
+import ThreadGraphic from "../visuals/ThreadGraphic.jsx";
+import { buildListeningThread } from "../../insights/listening-thread.js";
 import Cover from "../../components/Cover.jsx";
 import { format } from "../format.js";
 import "./RecapPoster.css";
 
 export default function RecapPoster({ data }) {
+  const thread = buildListeningThread(data);
   const artists = data.topArtists.filter((a) => a.name).slice(0, 5);
   const songs = data.topSongs.filter((s) => s.name).slice(0, 3);
   return (
@@ -11,12 +14,18 @@ export default function RecapPoster({ data }) {
         <span>Apple Wrapped{data.demo ? " · Sample" : ""}</span>
         <strong>{data.year}</strong>
       </div>
-      {songs.length > 0 && (
-        <div className="poster-sleeves" aria-hidden="true">
-          {songs.map((song, i) => (
-            <Cover item={song} key={song.id || i} />
-          ))}
+      {thread.eligible ? (
+        <div className="poster-thread" aria-hidden="true">
+          <ThreadGraphic thread={thread} miniature />
         </div>
+      ) : (
+        songs.length > 0 && (
+          <div className="poster-sleeves" aria-hidden="true">
+            {songs.map((song, i) => (
+              <Cover item={song} key={song.id || i} />
+            ))}
+          </div>
+        )
       )}
       {artists.length > 0 && (
         <div className="poster-artists">

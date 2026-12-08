@@ -1,11 +1,13 @@
+@import "./typography.css";
+
 :root {
-  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-  color: #302d3b;
-  background: #f7f7fa;
+  font-family: var(--font-family);
+  color: #faf7ff;
+  background: #211a36;
   font-size: 16px;
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
-  color-scheme: light;
+  color-scheme: dark;
 }
 * {
   box-sizing: border-box;
@@ -58,9 +60,10 @@ h3 {
   display: flex;
   flex-direction: column;
   overflow: clip;
-  background:
-    radial-gradient(ellipse at 0 10%, #e5dcffa0, transparent 60%),
-    radial-gradient(ellipse at 100% 80%, #ffe2ed90, transparent 60%), #f7f7fa;
+  isolation: isolate;
+  color: var(--ink);
+  color-scheme: dark;
+  background: var(--paper);
 }
 html:has(.home-shell),
 body:has(.home-shell) {
@@ -84,7 +87,7 @@ body:has(.home-shell) {
 .text-button {
   background: none;
   border: 0;
-  border-bottom: 1px solid #77718266;
+  border-bottom: 1px solid #ffffff35;
   padding: 5px 0;
   font-size: 0.9rem;
 }
@@ -113,16 +116,16 @@ body:has(.home-shell) {
   box-shadow: 0 4px 15px #38374618;
 }
 .primary {
-  background: #596381;
-  color: #fff;
+  background: #e7d4ff;
+  color: #2b2039;
 }
 .primary:hover {
-  background: #4e5876;
+  background: #f2e8ff;
 }
 .secondary {
-  background: #ffffff70;
-  color: #494657;
-  border-color: #74778940;
+  background: #ffffff0a;
+  color: #faf7ff;
+  border-color: #ffffff30;
 }
 .home-stage {
   flex: 1;
@@ -139,28 +142,28 @@ body:has(.home-shell) {
   gap: 10%;
 }
 .home-intro h1 {
-  font-size: clamp(3rem, 5.6vw, 5.5rem);
+  font-size: clamp(2.5rem, 4.5vw, 4rem);
   line-height: 1.04;
   letter-spacing: -0.055em;
-  font-weight: 600;
+  font-family: var(--font-family);
+  font-weight: var(--weight-heading);
   margin-bottom: 24px;
 }
 .home-intro > p {
   font-size: 1.05rem;
   line-height: 1.65;
-  color: #595464;
+  color: #e3daed;
   max-width: 350px;
 }
 .home-preview {
   max-width: 370px;
   margin-top: 30px;
   padding: 20px;
-  border-radius: 22px;
+  border-radius: 16px;
   color: #faf7ff;
-  background:
-    radial-gradient(ellipse at 95% 0%, #80618b80, transparent 75%),
-    linear-gradient(120deg, #302744, #414268);
-  box-shadow: 0 18px 40px #44335f18;
+  border: 1px solid #ffffff20;
+  background: #ffffff06;
+  box-shadow: 0 18px 40px #10091c18;
 }
 .preview-caption {
   display: flex;
@@ -194,7 +197,7 @@ body:has(.home-shell) {
 .preview-stat strong {
   display: block;
   font-size: 1.9rem;
-  font-weight: 550;
+  font-weight: 500;
   letter-spacing: -0.04em;
 }
 .preview-stat > span {
@@ -203,21 +206,24 @@ body:has(.home-shell) {
 }
 .setup-panel {
   padding: 34px;
-  border: 1px solid #ffffffb0;
-  border-radius: 26px;
-  background: #ffffffb8;
-  box-shadow: 0 12px 60px #4e405e08;
+  border: 1px solid #ffffff25;
+  border-radius: 22px;
+  background: #ffffff08;
+  box-shadow:
+    0 24px 70px #10091c30,
+    inset 0 1px 0 #ffffff08;
 }
 .setup-panel h2 {
   font-size: clamp(1.6rem, 2.5vw, 2rem);
-  font-weight: 600;
+  font-family: var(--font-family);
+  font-weight: var(--weight-heading);
   line-height: 1.2;
   letter-spacing: -0.035em;
   margin-bottom: 16px;
 }
 .setup-panel > p {
   font-size: 1rem;
-  color: #595464;
+  color: #ded4e9;
   line-height: 1.6;
   margin-bottom: 22px;
 }
@@ -226,20 +232,20 @@ body:has(.home-shell) {
 }
 .setup-panel .setup-hint {
   font-size: 0.875rem;
-  color: #66606e;
+  color: #c9bdd7;
   margin: 16px 0 0;
   line-height: 1.5;
 }
 .setup-status {
   display: block;
-  color: #48645a;
+  color: #b3cfc2;
   font-size: 0.875rem;
   font-weight: 500;
   margin-bottom: 16px;
 }
 .install-instructions {
   font-size: 0.9rem;
-  color: #494453;
+  color: #d7cce3;
   line-height: 1.6;
   padding-left: 20px;
   margin: 22px 0;
@@ -257,14 +263,14 @@ body:has(.home-shell) {
 code {
   font-size: 0.85rem;
   overflow-wrap: anywhere;
-  color: #45425b;
+  color: #e7d4ff;
 }
 .sample-option {
   margin-top: 26px;
   text-align: center;
 }
 .sample-option > button {
-  color: #595464;
+  color: #e7d4ff;
   font-size: 0.875rem;
 }
 .status-icon {
@@ -274,13 +280,13 @@ code {
   display: block;
   width: 24px;
   height: 24px;
-  border: 2px solid #d1cdda;
-  border-top-color: #646782;
+  border: 2px solid #ffffff25;
+  border-top-color: #e7d4ff;
   border-radius: 50%;
   animation: spin 1.3s linear infinite;
 }
 .setup-panel .error {
-  color: #963c4d;
+  color: #ffc1cf;
 }
 .footer {
   flex-shrink: 0;
@@ -290,7 +296,7 @@ code {
   gap: 20px;
   padding: 22px 5%;
   font-size: 0.8rem;
-  color: #68626f;
+  color: #c1b5ce;
   line-height: 1.5;
 }
 .settings-dialog {
@@ -654,4 +660,34 @@ body:has(.story-player) .toast {
   .sample-option {
     margin-top: 12px;
   }
+}
+.thread-mark {
+  width: 25px;
+  height: 23px;
+  flex-shrink: 0;
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+@media (max-width: 350px) {
+  .wordmark {
+    gap: 6px;
+    font-size: 1rem;
+  }
+  .thread-mark {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.home-shell .nav {
+  background: linear-gradient(#17142625, transparent);
+}
+.home-shell .nav-actions {
+  color: #e2d8ed;
+}
+.preview-artwork .cover-placeholder {
+  font-size: 1.1rem;
 }

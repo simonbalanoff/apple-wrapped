@@ -1,6 +1,7 @@
+import { FONT_FAMILY } from "./typography.js";
 import { MONTHS } from "./slideshow/format.js";
 function lines(ctx, text, x, y, width, size, max = 2) {
-  ctx.font = `400 ${size}px Helvetica, Arial, sans-serif`;
+  ctx.font = `400 ${size}px ${FONT_FAMILY}`;
   const words = String(text || "").split(/\s+/);
   let line = "",
     row = 0;
@@ -34,9 +35,9 @@ export async function saveYearbook(data, months) {
   ctx.fillRect(0, 0, 1080, 1350);
   ctx.fillStyle = "#fff";
   ctx.textAlign = "left";
-  ctx.font = "400 26px Helvetica, Arial, sans-serif";
+  ctx.font = `400 26px ${FONT_FAMILY}`;
   ctx.fillText(`Apple Wrapped · ${data.year}`, 60, 85);
-  ctx.font = "500 68px Helvetica, Arial, sans-serif";
+  ctx.font = `500 68px ${FONT_FAMILY}`;
   ctx.fillText("Your year in songs.", 60, 185);
   for (const [index, { month, song }] of months.slice(0, 12).entries()) {
     const x = 60 + (index % 3) * 335,
@@ -44,7 +45,7 @@ export async function saveYearbook(data, months) {
     ctx.fillStyle = "#ffffff14";
     ctx.fillRect(x, y, 290, 205);
     ctx.fillStyle = "#ffffffb0";
-    ctx.font = "400 22px Helvetica, Arial, sans-serif";
+    ctx.font = `400 22px ${FONT_FAMILY}`;
     ctx.fillText(MONTHS[month - 1], x + 20, y + 35);
     ctx.fillStyle = "#fff";
     lines(ctx, song.name, x + 20, y + 85, 250, 27);
@@ -52,7 +53,7 @@ export async function saveYearbook(data, months) {
     lines(ctx, song.artist, x + 20, y + 160, 250, 20, 1);
   }
   ctx.fillStyle = "#ffffffc0";
-  ctx.font = "400 22px Helvetica, Arial, sans-serif";
+  ctx.font = `400 22px ${FONT_FAMILY}`;
   ctx.fillText(
     `${months.length} returned monthly favorites${data.demo ? " · SAMPLE DATA" : ""}`,
     60,

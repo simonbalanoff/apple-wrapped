@@ -1,0 +1,13 @@
+:root {
+  --font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --display-font: var(--font-family);
+  --weight-heading: 500;
+  --weight-body: 400;
+  --weight-label: 500;
+}
+input,
+select,
+textarea,
+code {
+  font-family: inherit;
+}

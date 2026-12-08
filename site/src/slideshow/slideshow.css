@@ -10,7 +10,7 @@
   isolation: isolate;
   color: var(--ink);
   background: var(--paper);
-  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  font-family: var(--font-family);
   color-scheme: dark;
   transition:
     background 1.5s ease,
@@ -19,6 +19,7 @@
     --glow-c 1.5s ease,
     --accent 1.5s ease;
 }
+.home-shell::before,
 .story-player::before {
   content: "";
   position: absolute;
@@ -33,6 +34,7 @@
   opacity: 0.72;
   animation: ambient-drift 28s ease-in-out infinite alternate;
 }
+.home-shell::after,
 .story-player::after {
   content: "";
   position: absolute;
@@ -413,20 +415,6 @@ body:has(.story-player) {
     transition: none !important;
   }
 }
-.explore-trigger,
-.browse-trigger {
-  border: 1px solid #ffffff35;
-  background: #ffffff0a;
-  border-radius: 18px;
-  padding: 8px 13px;
-  font-size: 0.875rem;
-  color: inherit;
-}
-.browse-trigger {
-  border-color: transparent;
-  background: transparent;
-  padding-inline: 4px;
-}
 .lineup-explore {
   display: block;
   margin: 18px auto 0;
@@ -453,19 +441,6 @@ body:has(.story-player) {
   }
   .story-brand {
     font-size: 0.95rem;
-  }
-  .explore-trigger {
-    font-size: 0.8rem;
-    padding: 7px 11px;
-  }
-  .browse-trigger {
-    font-size: 0.8rem;
-  }
-  .story-player[data-mode="explore"] .playback {
-    justify-content: flex-end;
-  }
-  .story-player[data-mode="explore"] .page-label::before {
-    content: "Explore · ";
   }
 }
 .story-brand .mobile-sample {

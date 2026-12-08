@@ -425,18 +425,22 @@ export function extraStoryFacts(data) {
       { identity: identity.id, songs: identitySongs },
     );
   }
-  if (data.streak?.days >= 7)
+  if (Number.isSafeInteger(data.streak?.days) && data.streak.days >= 1)
     add(
       "streak-story",
       "routine",
       80,
-      "{days} days of music in a row.",
-      "Your longest reported listening streak lasted {days} days.",
-      { days: format(data.streak.days) },
+      "{days} {unit} of music in a row.",
+      "Your longest reported listening streak lasted {days} {unit}.",
+      {
+        days: format(data.streak.days),
+        unit: data.streak.days === 1 ? "day" : "days",
+      },
       [metric(data.streak.days, "days in your longest reported streak")],
       [
         "Uses Apple’s longest returned annual listening streak. No listening hours or daily behavior are inferred.",
       ],
+      { streak: { days: data.streak.days } },
     );
   return facts;
 }

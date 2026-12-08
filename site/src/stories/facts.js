@@ -2,7 +2,7 @@ import { validateReplay } from "../../../extension/replay-model.js";
 import { MONTHS, format } from "../slideshow/format.js";
 import { extraStoryFacts } from "../insights/music.js";
 
-export const STORY_VERSION = 5;
+export const STORY_VERSION = 7;
 const text = (value) => {
   if (typeof value !== "string") return "";
   const clean = value.replace(/[\u0000-\u001f]/g, " ").trim();
@@ -165,6 +165,40 @@ export function buildStoryFacts(data) {
         { artist: reign.artist },
       );
   }
+  const monthlySongs = months.filter((month) => month.topSong.name);
+  const annualWinner = songs[0];
+  if (
+    data.topSongs[0]?.rank === 1 &&
+    annualWinner?.plays > 0 &&
+    monthlySongs.length >= 6 &&
+    !monthlySongs.some(
+      (month) =>
+        (annualWinner.id && month.topSong.id === annualWinner.id) ||
+        (same(month.topSong.name, annualWinner.name) &&
+          (!month.topSong.artist ||
+            !annualWinner.artist ||
+            same(month.topSong.artist, annualWinner.artist))),
+    )
+  )
+    add(
+      "annual-winner",
+      "songs",
+      96,
+      "An annual winner. No monthly crowns.",
+      "{song} topped your year, but wasn’t the top song in any of the {months} months Apple returned.",
+      { song: annualWinner.name, months: format(monthlySongs.length) },
+      [
+        { value: format(annualWinner.plays), label: "annual plays" },
+        {
+          value: format(monthlySongs.length),
+          label: "returned monthly song winners",
+        },
+      ],
+      [
+        "Compares the annual number-one song with each returned monthly number-one song, matching catalog IDs or exact normalized title and artist. A same-title match with missing artist metadata suppresses this story. Unreturned months are unknown. This does not infer monthly play counts or a discovery date.",
+      ],
+      { song: annualWinner, months: monthlySongs.map((month) => month.month) },
+    );
   const ranked = songs
     .filter((song) => song.plays !== null)
     .sort((a, b) => b.plays - a.plays);
@@ -288,7 +322,7 @@ export function buildStoryFacts(data) {
       "decade",
       "era",
       85,
-      "A decade worth revisiting.",
+      "{decade}s, on repeat.",
       "The {decade}s had the highest play count among your dated favorites.",
       { decade: String(decade) },
       [

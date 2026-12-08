@@ -40,6 +40,24 @@ export function SongPodium({ fact }) {
     </div>
   );
 }
+export function AnnualWinner({ fact }) {
+  return (
+    <div className="annual-winner-record">
+      <Cover item={fact.visual.song} />
+      <strong>{fact.visual.song.name}</strong>
+      <span>{fact.visual.song.artist}</span>
+      <div
+        className="annual-winner-months"
+        aria-label="Returned months with other songs at number one"
+      >
+        {fact.visual.months.map((month) => (
+          <span key={month}>{MONTHS[month - 1].slice(0, 3)}</span>
+        ))}
+      </div>
+      <p>Different monthly winners. One annual favorite.</p>
+    </div>
+  );
+}
 export function CreditConnection({ fact }) {
   return (
     <div className="credit-constellation">

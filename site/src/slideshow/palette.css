@@ -18,7 +18,9 @@
   inherits: true;
   initial-value: #394c79;
 }
+.home-shell,
 .story-player {
+  --display-font: var(--font-family);
   --paper: #211a36;
   --ink: #faf7ff;
   --accent: #e7d4ff;

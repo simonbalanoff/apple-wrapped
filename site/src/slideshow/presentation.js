@@ -18,6 +18,7 @@ const BERRY = new Set([
   "connection",
 ]);
 const QUIET = new Set([
+  "thread",
   "song",
   "artists",
   "albums",

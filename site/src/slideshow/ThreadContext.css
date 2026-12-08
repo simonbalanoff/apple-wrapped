@@ -1,0 +1,57 @@
+.thread-context {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 260px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.thread-context-plot {
+  display: block;
+  flex: 0 0 90px;
+  width: 90px;
+}
+.thread-context-label {
+  font-size: 0.65rem;
+  line-height: 1.4;
+  opacity: 0.75;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 140px;
+}
+.thread-context:hover .thread-context-label {
+  opacity: 1;
+}
+.thread-context .thread-stitch {
+  animation: none;
+}
+@media (max-width: 700px) {
+  .thread-context {
+    max-width: 210px;
+    gap: 8px;
+  }
+  .thread-context-plot {
+    flex-basis: 74px;
+    width: 74px;
+  }
+  .thread-context-label {
+    max-width: 122px;
+    font-size: 0.6rem;
+  }
+}
+@media (max-width: 350px) {
+  .thread-context {
+    max-width: 195px;
+  }
+  .thread-context-plot {
+    flex-basis: 65px;
+    width: 65px;
+  }
+  .thread-context-label {
+    max-width: 110px;
+  }
+}

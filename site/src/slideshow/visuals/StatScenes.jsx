@@ -1,3 +1,4 @@
+import { streakGrid } from "../../insights/streak.js";
 import Cover from "../../components/Cover.jsx";
 import { MONTHS, format } from "../format.js";
 
@@ -61,23 +62,43 @@ export function MonthlyBars({ fact, data }) {
   );
 }
 export function StreakCalendar({ data }) {
-  const count = Math.min(84, data.streak.days);
+  const { count, columns, drawable } = streakGrid(data.streak?.days);
   return (
     <div className="streak-calendar">
-      <span className="calendar-label">One dot. One day of your streak.</span>
-      <div
-        className="streak-dots"
-        aria-label={`${count} reported streak days represented`}
-      >
-        {Array.from({ length: count }, (_, i) => (
-          <span key={i} style={{ "--day": i }} aria-hidden="true" />
-        ))}
-      </div>
-      <span className="calendar-caption">
-        {data.streak.days > 84
-          ? `Showing ${count} of ${format(data.streak.days)} streak days`
-          : "Every day counted."}
+      <span className="calendar-label">
+        One dot for every day of your streak.
       </span>
+      {drawable ? (
+        <div
+          className="streak-dots"
+          role="img"
+          aria-label={`${format(count)} dots, one for each reported streak day`}
+          style={{
+            "--streak-columns": columns,
+            "--streak-gap": count > 120 ? "4px" : "9px",
+          }}
+        >
+          {Array.from({ length: count }, (_, i) => (
+            <span
+              key={i}
+              style={{
+                "--dot-delay": `${Math.round((i / Math.max(1, count - 1)) * 700)}ms`,
+              }}
+              aria-hidden="true"
+            />
+          ))}
+        </div>
+      ) : (
+        <p className="calendar-caption">
+          {format(count)} days reported. Dot view is unavailable for this total.
+        </p>
+      )}
+      {drawable && (
+        <span className="calendar-caption">
+          {format(count)} {count === 1 ? "day" : "days"}. Every one accounted
+          for.
+        </span>
+      )}
     </div>
   );
 }

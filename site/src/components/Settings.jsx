@@ -46,7 +46,7 @@ export default function Settings({ replay, onClose, ai, onForget }) {
             <>
               <h3>Bring another year along.</h3>
               <p>
-                Import an older Replay to unlock your time machine. Each year is
+                Import an older Replay to view that year’s recap. Each year is
                 saved separately in this browser.
               </p>
               <label className="settings-select">
@@ -129,8 +129,8 @@ export default function Settings({ replay, onClose, ai, onForget }) {
               </div>
               <p>
                 Recap files include your favorites and listening stats. Keep a
-                backup, or share one with a friend to compare. Apple login
-                details are never included.
+                backup to restore your recap later. Apple login details are
+                never included.
               </p>
             </>
           ) : (

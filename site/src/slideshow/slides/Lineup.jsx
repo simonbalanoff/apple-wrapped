@@ -2,7 +2,7 @@ import { usePageActions } from "../PageOptions.jsx";
 import "./Lineup.css";
 import RecapPoster from "./RecapPoster.jsx";
 import { saveLineup } from "../../share.js";
-export default function Lineup({ data, notify = () => {}, onExplore, leadIn }) {
+export default function Lineup({ data, notify = () => {}, leadIn }) {
   usePageActions({
     save: {
       label: "Save my lineup",
@@ -31,11 +31,6 @@ export default function Lineup({ data, notify = () => {}, onExplore, leadIn }) {
           Your favorites, all in one place.
           <br />A little of this year to keep.
         </p>
-        {onExplore && (
-          <button className="text-button lineup-explore" onClick={onExplore}>
-            Explore albums, receipts & more
-          </button>
-        )}
       </div>
       <RecapPoster data={data} />
     </div>

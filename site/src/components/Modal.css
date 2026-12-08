@@ -39,20 +39,20 @@ dialog.app-modal::backdrop {
   transform: translateX(-50%) scale(var(--fit-scale, 1));
   transform-origin: top center;
 }
-.app-modal :is(.settings-content, .explore-content, .page-options-content) {
+.app-modal :is(.settings-content, .page-options-content) {
   padding: 28px;
 }
-.app-modal :is(.settings-heading, .explore-heading, .page-options-heading) {
+.app-modal :is(.settings-heading, .page-options-heading) {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 20px;
   margin-bottom: 24px;
 }
-.app-modal :is(.settings-heading, .explore-heading, .page-options-heading) h2 {
+.app-modal :is(.settings-heading, .page-options-heading) h2 {
   color: var(--modal-ink);
   font-size: 1.65rem;
-  font-weight: 550;
+  font-weight: 500;
   letter-spacing: -0.04em;
   line-height: 1.15;
 }
@@ -74,11 +74,11 @@ dialog.app-modal::backdrop {
 .app-modal .modal-close:hover {
   background: #ffffff15;
 }
-.app-modal :is(.settings-tabs, .explore-tabs) {
+.app-modal .settings-tabs {
   gap: 8px;
   margin: 0 0 24px;
 }
-.app-modal :is(.settings-tabs, .explore-tabs) > button {
+.app-modal .settings-tabs > button {
   color: var(--modal-muted);
   font-size: 0.875rem;
   line-height: 1.35;
@@ -87,22 +87,15 @@ dialog.app-modal::backdrop {
   background: #ffffff06;
   border-radius: 18px;
 }
-.app-modal :is(.settings-tabs, .explore-tabs) > button[aria-pressed="true"] {
+.app-modal .settings-tabs > button[aria-pressed="true"] {
   background: var(--modal-accent);
   color: #302340;
 }
-.app-modal
-  :is(.settings-tabs, .explore-tabs)
-  > button:hover:not([aria-pressed="true"]) {
+.app-modal .settings-tabs > button:hover:not([aria-pressed="true"]) {
   background: #ffffff12;
   color: var(--modal-ink);
 }
-.app-modal
-  :is(
-    .explore-grid > button,
-    .page-options-actions > button,
-    .page-options-actions > a
-  ) {
+.app-modal :is(.page-options-actions > button, .page-options-actions > a) {
   border: 1px solid var(--modal-line);
   background: #ffffff05;
   border-radius: 14px;
@@ -112,19 +105,11 @@ dialog.app-modal::backdrop {
     border-color 180ms;
 }
 .app-modal
-  :is(
-    .explore-grid > button,
-    .page-options-actions > button,
-    .page-options-actions > a
-  ):hover:not(:disabled) {
+  :is(.page-options-actions > button, .page-options-actions > a):hover:not(
+    :disabled
+  ) {
   border-color: #d5bcef66;
   background: #ffffff0e;
-}
-.app-modal .explore-grid strong {
-  font-weight: 500;
-}
-.app-modal :is(.explore-grid span, .explore-intro) {
-  color: var(--modal-muted);
 }
 .app-modal .settings-content h3 {
   color: var(--modal-ink);
@@ -182,8 +167,7 @@ dialog.app-modal::backdrop {
   outline: 2px solid var(--modal-accent);
   outline-offset: 3px;
 }
-.app-modal[data-state="closing"]
-  :is(.settings-content, .explore-content, .page-options-content) {
+.app-modal[data-state="closing"] :is(.settings-content, .page-options-content) {
   pointer-events: none;
 }
 @keyframes modal-arrive {
@@ -236,10 +220,10 @@ dialog.app-modal::backdrop {
   dialog.app-modal {
     border-radius: 20px;
   }
-  .app-modal :is(.settings-content, .explore-content, .page-options-content) {
+  .app-modal :is(.settings-content, .page-options-content) {
     padding: 24px;
   }
-  .app-modal :is(.settings-heading, .explore-heading, .page-options-heading) {
+  .app-modal :is(.settings-heading, .page-options-heading) {
     gap: 14px;
   }
 }

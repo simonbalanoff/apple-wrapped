@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { deriveStories } from "../../../extension/replay-model.js";
-import { getSlides, getExploreSlides } from "./registry.js";
+import { getSlides } from "./registry.js";
 import "./slideshow.css";
 import FitViewport from "../components/FitViewport.jsx";
-import { DEMO_HISTORY } from "../demo.js";
 import StoryAtmosphere from "./StoryAtmosphere.jsx";
 import "./motion.css";
 import { presentationFor } from "./presentation.js";
@@ -11,7 +10,9 @@ import "./scenes.css";
 import "./palette.css";
 import "./compact.css";
 import "./storytelling.css";
-import ExploreMenu from "./ExploreMenu.jsx";
+import { backgroundSeed } from "../visuals/procedural-background.js";
+import { buildListeningThread } from "../insights/listening-thread.js";
+import ThreadContext, { threadContext } from "./ThreadContext.jsx";
 import { useCompactViewport } from "./useCompactViewport.js";
 import PageOptions, { PageOptionsProvider } from "./PageOptions.jsx";
 
@@ -19,35 +20,25 @@ const DURATION = 9000;
 const isControl = (target) =>
   target instanceof Element &&
   !!target.closest(
-    'button,a,input,select,textarea,summary,[contenteditable="true"]',
+    'button,a,input,select,textarea,summary,[role="slider"],[contenteditable="true"]',
   );
 export default function StoryPlayer({
   data,
   onExit,
   notify,
   initialSlide = 0,
-  initialExplore = false,
   plan = null,
-  history = [],
-  friend = null,
-  onFriend,
 }) {
+  const thread = useMemo(() => buildListeningThread(data), [data]);
+  const [threadMonth, setThreadMonth] = useState(
+    thread.peak?.month || thread.points[0]?.month || 1,
+  );
+  const [threadReturn, setThreadReturn] = useState(null);
   const stories = useMemo(() => deriveStories(data), [data]);
   const slides = useMemo(
-    () => getSlides({ data, stories, plan, history }),
-    [data, stories, plan, history],
+    () => getSlides({ data, stories, plan }),
+    [data, stories, plan],
   );
-  const exploreSlides = useMemo(
-    () => getExploreSlides({ data, stories, plan, history }),
-    [data, stories, plan, history],
-  );
-  const [exploreIndex, setExploreIndex] = useState(
-    initialExplore && exploreSlides.length
-      ? Math.min(initialSlide, exploreSlides.length - 1)
-      : null,
-  );
-  const [menuOpen, setMenuOpen] = useState(false);
-  const exploring = exploreIndex !== null;
   const [index, setIndex] = useState(() =>
     Math.max(0, Math.min(initialSlide, slides.length - 1)),
   );
@@ -58,38 +49,24 @@ export default function StoryPlayer({
   const heading = useRef(null),
     touch = useRef(null),
     firstRender = useRef(true);
-  const activeSlides = exploring ? exploreSlides : slides;
-  const activeIndex = exploring
-    ? Math.min(exploreIndex, exploreSlides.length - 1)
-    : index;
-  const slide = activeSlides[activeIndex],
+  const slide = slides[index],
     Page = slide.component;
   const presentation = presentationFor(slide.id);
+  const threadNote = threadContext(slide, data, thread, threadMonth);
   const compact = useCompactViewport();
   const waitingForInteraction =
     slide.interactive ||
     (slide.id === "yearbook" &&
       compact &&
       data.months.filter((month) => month.topSong?.name).length > 6);
-  const playing =
-    autoplay && !hidden && !exploring && !menuOpen && !waitingForInteraction;
+  const playing = autoplay && !hidden && !waitingForInteraction;
   const jump = (next) => {
-    const bounded = Math.max(0, Math.min(activeSlides.length - 1, next));
-    setDirection(bounded < activeIndex ? -1 : 1);
-    if (exploring) setExploreIndex(bounded);
-    else setIndex(bounded);
+    const bounded = Math.max(0, Math.min(slides.length - 1, next));
+    setDirection(bounded < index ? -1 : 1);
+    setIndex(bounded);
     setElapsed(0);
   };
-  const move = (delta) => jump(activeIndex + delta);
-  const openMenu = () => {
-    setAutoplay(false);
-    setMenuOpen(true);
-  };
-  const returnToRecap = () => {
-    setExploreIndex(null);
-    setAutoplay(false);
-    setElapsed(0);
-  };
+  const move = (delta) => jump(index + delta);
   useEffect(() => {
     const update = () => setHidden(document.hidden);
     update();
@@ -106,15 +83,15 @@ export default function StoryPlayer({
       setElapsed((previous) => Math.min(DURATION, previous + delta));
     }, 100);
     return () => clearInterval(timer);
-  }, [playing, activeIndex]);
+  }, [playing, index]);
   useEffect(() => {
-    if (elapsed < DURATION || exploring || menuOpen) return;
+    if (elapsed < DURATION) return;
     if (index < slides.length - 1) {
       setDirection(1);
       setIndex((current) => current + 1);
       setElapsed(0);
     } else setAutoplay(false);
-  }, [elapsed, index, slides.length, exploring, menuOpen]);
+  }, [elapsed, index, slides.length]);
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
@@ -126,19 +103,20 @@ export default function StoryPlayer({
       heading.current?.querySelector("h1")?.focus({ preventScroll: true });
       window.scrollTo({ top: 0 });
     }
-  }, [activeIndex, exploring, autoplay]);
+  }, [index]);
   useEffect(() => {
     const onKey = (event) => {
       if (document.querySelector("dialog[open]")) return;
       if (event.key === "Escape") {
-        if (exploring) returnToRecap();
-        else onExit();
+        onExit();
         return;
       }
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       if (
         event.target instanceof Element &&
-        event.target.closest('input,select,textarea,[contenteditable="true"]')
+        event.target.closest(
+          'input,select,textarea,[role="slider"],[contenteditable="true"]',
+        )
       )
         return;
       if (event.key === " " && isControl(event.target)) return;
@@ -157,12 +135,12 @@ export default function StoryPlayer({
       if (["ArrowRight", "ArrowDown"].includes(event.key)) move(1);
       if (["ArrowLeft", "ArrowUp"].includes(event.key)) move(-1);
       if (event.key === "Home") jump(0);
-      if (event.key === "End") jump(activeSlides.length - 1);
-      if (event.key === " " && !exploring) setAutoplay((value) => !value);
+      if (event.key === "End") jump(slides.length - 1);
+      if (event.key === " ") setAutoplay((value) => !value);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [activeSlides.length, onExit, activeIndex, exploring]);
+  }, [slides.length, onExit, index]);
   return (
     <PageOptionsProvider>
       <main
@@ -170,11 +148,15 @@ export default function StoryPlayer({
         data-scene={slide.id}
         data-surface={presentation.surface}
         data-palette={presentation.palette}
-        data-mode={exploring ? "explore" : "recap"}
+        data-mode="recap"
         style={{ "--page-direction": direction }}
         aria-label={`Your ${data.year} Apple Wrapped`}
       >
-        <StoryAtmosphere scene={slide.id} variant={presentation.atmosphere} />
+        <StoryAtmosphere
+          scene={slide.id}
+          palette={presentation.palette}
+          seed={backgroundSeed(data)}
+        />
         <header className="story-header">
           <button
             className="story-brand"
@@ -187,19 +169,10 @@ export default function StoryPlayer({
           <div>
             {data.demo && <span className="sample-badge">SAMPLE DATA</span>}
             <span className="story-year">{data.year}</span>
-            {exploreSlides.length > 0 && (
-              <button
-                className="explore-trigger"
-                onClick={exploring ? returnToRecap : openMenu}
-              >
-                {exploring ? "Back to recap" : "Explore stats"}
-              </button>
-            )}
             <PageOptions
               data={data}
               title={slide.label}
               onOpen={() => setAutoplay(false)}
-              onBrowse={exploring ? openMenu : null}
               notify={notify}
             />
             <button
@@ -212,17 +185,17 @@ export default function StoryPlayer({
           </div>
         </header>
         <nav className="story-progress" aria-label="Story pages">
-          {activeSlides.map((item, i) => (
+          {slides.map((item, i) => (
             <button
               key={item.id}
               aria-label={`Page ${i + 1}: ${item.label}`}
-              aria-current={activeIndex === i ? "step" : undefined}
+              aria-current={index === i ? "step" : undefined}
               onClick={() => jump(i)}
             >
               <span className="progress-track">
                 <span
                   style={{
-                    width: `${i < activeIndex ? 100 : i === activeIndex ? (autoplay ? (elapsed / DURATION) * 100 : 100) : 0}%`,
+                    width: `${i < index ? 100 : i === index ? (autoplay ? (elapsed / DURATION) * 100 : 100) : 0}%`,
                   }}
                 />
               </span>
@@ -261,7 +234,7 @@ export default function StoryPlayer({
               className="slide-enter"
               role="group"
               aria-roledescription="slide"
-              aria-label={`${activeIndex + 1} of ${activeSlides.length}: ${slide.label}`}
+              aria-label={`${index + 1} of ${slides.length}: ${slide.label}`}
             >
               <Page
                 data={data}
@@ -272,10 +245,20 @@ export default function StoryPlayer({
                 copy={slide.copy}
                 generationSource={slide.generationSource}
                 leadIn={slide.leadIn}
-                history={data.demo ? DEMO_HISTORY : history}
-                friend={friend}
-                onFriend={onFriend}
-                onExplore={exploreSlides.length ? openMenu : null}
+                threadMonth={threadMonth}
+                onThreadMonth={setThreadMonth}
+                onPause={() => setAutoplay(false)}
+                onReturnToStory={
+                  threadReturn !== null
+                    ? () => {
+                        jump(threadReturn);
+                        setThreadReturn(null);
+                      }
+                    : null
+                }
+                returnLabel={
+                  threadReturn !== null ? slides[threadReturn]?.label : null
+                }
               />
             </div>
           </FitViewport>
@@ -283,44 +266,51 @@ export default function StoryPlayer({
         <footer className="story-controls">
           <div className="story-pagination">
             <span aria-live={autoplay ? "off" : "polite"}>
-              {String(activeIndex + 1).padStart(2, "0")}{" "}
-              <span>/ {String(activeSlides.length).padStart(2, "0")}</span>
+              {String(index + 1).padStart(2, "0")}{" "}
+              <span>/ {String(slides.length).padStart(2, "0")}</span>
             </span>
-            <span className="page-label">{slide.chapter || slide.label}</span>
+            {thread.eligible && !["opening", "thread"].includes(slide.id) ? (
+              <ThreadContext
+                thread={thread}
+                context={threadNote}
+                onOpen={() => {
+                  setThreadReturn(index);
+                  setThreadMonth(threadNote.months[0] || threadMonth);
+                  setAutoplay(false);
+                  jump(slides.findIndex((item) => item.id === "thread"));
+                }}
+              />
+            ) : (
+              <span className="page-label">{slide.chapter || slide.label}</span>
+            )}
           </div>
           <div className="playback">
-            {!exploring && (
-              <>
-                <button
-                  className="autoplay-button"
-                  aria-pressed={autoplay}
-                  onClick={() => {
-                    if (index === slides.length - 1 && elapsed >= DURATION)
-                      jump(0);
-                    setAutoplay((value) => !value);
-                  }}
-                >
-                  {autoplay ? "Pause autoplay" : "Play automatically"}
-                </button>
-              </>
-            )}
+            <button
+              className="autoplay-button"
+              aria-pressed={autoplay}
+              onClick={() => {
+                if (index === slides.length - 1 && elapsed >= DURATION) jump(0);
+                setAutoplay((value) => !value);
+              }}
+            >
+              {autoplay ? "Pause autoplay" : "Play automatically"}
+            </button>
             <button
               className="nav-button"
-              disabled={activeIndex === 0}
+              disabled={index === 0}
               onClick={() => move(-1)}
             >
               Previous
             </button>
-            {activeIndex === activeSlides.length - 1 ? (
+            {index === slides.length - 1 ? (
               <button
                 className="nav-button next-button"
                 onClick={() => {
-                  if (exploring) returnToRecap();
-                  else jump(0);
+                  jump(0);
                   setAutoplay(false);
                 }}
               >
-                {exploring ? "Back to recap" : "Watch again"}
+                Watch again
               </button>
             ) : (
               <button
@@ -336,7 +326,7 @@ export default function StoryPlayer({
           </div>
         </footer>
         <p className="keyboard-help">
-          {!exploring && slide.nextLabel && (
+          {slide.nextLabel && (
             <span className="next-story">
               Up next · {slide.nextLabel}
               <span aria-hidden="true"> / </span>
@@ -344,22 +334,8 @@ export default function StoryPlayer({
           )}
           {waitingForInteraction && autoplay && !playing
             ? "Take your time here. Choose Next page when you’re ready."
-            : exploring
-              ? "Use arrow keys or swipe. Escape returns to your recap."
-              : "Use arrow keys or swipe. Space plays or pauses."}
+            : "Use arrow keys or swipe. Space plays or pauses."}
         </p>
-        {menuOpen && (
-          <ExploreMenu
-            pages={exploreSlides}
-            onClose={() => setMenuOpen(false)}
-            onSelect={(next) => {
-              setExploreIndex(next);
-              setMenuOpen(false);
-              setAutoplay(false);
-              setElapsed(0);
-            }}
-          />
-        )}
       </main>
     </PageOptionsProvider>
   );

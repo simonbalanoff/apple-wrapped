@@ -8,6 +8,7 @@ import { saveStoryCard } from "../../card-share.js";
 import ReleaseTimeline from "../visuals/ReleaseTimeline.jsx";
 import {
   SongPodium,
+  AnnualWinner,
   CreditConnection,
   DeepCuts,
   SongPortrait,
@@ -25,6 +26,7 @@ import "./HighlightScenes.css";
 const VISUALS = {
   eras: EraTimeline,
   showdown: SongPodium,
+  "annual-winner": AnnualWinner,
   connection: CreditConnection,
   "deep-dive": DeepCuts,
   outlier: SongPortrait,

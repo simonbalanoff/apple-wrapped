@@ -5,6 +5,8 @@ import {
   drawArtwork,
   downloadCanvas,
 } from "./share-canvas.js";
+import { buildListeningThread } from "./insights/listening-thread.js";
+import { drawListeningThread } from "./thread-share.js";
 import { format } from "./slideshow/format.js";
 
 export async function saveLineup(data) {
@@ -15,10 +17,19 @@ export async function saveLineup(data) {
     lines: 1,
   });
   const songs = data.topSongs.filter((s) => s.name).slice(0, 3);
-  const images = await Promise.all(songs.map(loadArtwork));
-  songs.forEach((song, i) =>
-    drawArtwork(ctx, images[i], song, 72 + i * 320, 290, 296, 3),
-  );
+  const thread = buildListeningThread(data);
+  if (thread.eligible) {
+    drawListeningThread(ctx, thread, 72, 270, 936, 300);
+    drawText(ctx, "YOUR LISTENING THREAD", 72, 600, {
+      size: 20,
+      color: "#cfc7dd",
+    });
+  } else {
+    const images = await Promise.all(songs.map(loadArtwork));
+    songs.forEach((song, i) =>
+      drawArtwork(ctx, images[i], song, 72 + i * 320, 290, 296, 3),
+    );
+  }
   const artists = data.topArtists.filter((a) => a.name).slice(0, 5);
   if (artists.length) {
     drawText(ctx, "YOUR TOP ARTISTS", 72, 665, { size: 22, color: "#cfc7dd" });

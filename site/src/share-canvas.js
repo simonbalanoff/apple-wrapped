@@ -1,3 +1,4 @@
+import { FONT_FAMILY } from "./typography.js";
 import { safeArtwork } from "./artwork.js";
 import { downloadFile } from "./library.js";
 
@@ -46,7 +47,7 @@ export function drawArtwork(ctx, image, item, x, y, size, radius = 8) {
     ctx.fillRect(x, y, size, size);
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
-    ctx.font = `500 ${Math.round(size * 0.24)}px Helvetica, Arial, sans-serif`;
+    ctx.font = `500 ${Math.round(size * 0.24)}px ${FONT_FAMILY}`;
     const initials = (item?.name || "♪")
       .split(/\s+/)
       .slice(0, 2)
@@ -74,7 +75,7 @@ export function drawText(
 ) {
   ctx.fillStyle = color;
   ctx.textAlign = "left";
-  ctx.font = `${weight} ${size}px Helvetica, Arial, sans-serif`;
+  ctx.font = `${weight} ${size}px ${FONT_FAMILY}`;
   let remaining = Array.from(String(text || "").slice(0, 2000)),
     used = 0;
   while (remaining.length && used < lines) {

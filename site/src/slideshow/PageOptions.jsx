@@ -41,7 +41,7 @@ export function usePageActions(actions) {
     return () => registry.remove(id);
   }, [registry, id, actions]);
 }
-function OptionsDialog({ entries, data, title, onClose, onBrowse, onError }) {
+function OptionsDialog({ entries, data, title, onClose, onError }) {
   const { dialogProps, dismiss } = useAnimatedDialog(onClose);
   const [showEvidence, setShowEvidence] = useState(false),
     [busy, setBusy] = useState(false);
@@ -106,15 +106,6 @@ function OptionsDialog({ entries, data, title, onClose, onBrowse, onError }) {
                 ? "How this was calculated"
                 : "About these stats"}
             </button>
-            {onBrowse && (
-              <button
-                onClick={() => {
-                  dismiss(onBrowse);
-                }}
-              >
-                Browse all stats
-              </button>
-            )}
             <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
               View on GitHub
             </a>
@@ -137,7 +128,7 @@ function OptionsDialog({ entries, data, title, onClose, onBrowse, onError }) {
     </dialog>
   );
 }
-export default function PageOptions({ data, title, onOpen, onBrowse, notify }) {
+export default function PageOptions({ data, title, onOpen, notify }) {
   const registry = useContext(ActionsContext),
     [open, setOpen] = useState(false);
   return (
@@ -161,7 +152,6 @@ export default function PageOptions({ data, title, onOpen, onBrowse, notify }) {
           data={data}
           title={title}
           onClose={() => setOpen(false)}
-          onBrowse={onBrowse}
           onError={notify}
         />
       )}

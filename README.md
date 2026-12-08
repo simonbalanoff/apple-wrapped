@@ -8,20 +8,13 @@ Apple Wrapped turns Apple Music Replay data into a personal, animated story: the
 
 ## The experience
 
-The recap opens with listening time and consecutive top-five pages for songs, artists, albums, genres, and playlists, wherever those categories are available. It then picks the strongest personal stories the data supports: a close race between favorite songs, an artist’s share of listening time, a returning monthly number one, or the release eras that kept showing up.
+The recap opens with a listening thread and listening time, followed by consecutive top-five pages for songs, artists, albums, genres, and playlists, wherever those categories are available. Release-decade and full listening-streak pages appear when supported. It also picks up to three personal stories the data supports: a close race between favorite songs, an artist’s share of listening time, a returning monthly number one, or the release eras that kept showing up.
 
-An artwork-led opening leads into listening time, favorites, and the stories behind the rankings. The song race counts up to the real totals before revealing the gap; the closing recap brings the year into one shareable poster. Related gradients and layouts tailored to each story keep the pages connected. Pages fit the screen, with keyboard and swipe navigation, optional autoplay, and reduced-motion support.
+An artwork-led opening leads into listening time, favorites, and the stories behind the rankings. The song race counts up to the real totals before revealing the gap; the closing recap brings the year into one shareable poster. A procedural WebGL shader draws flowing ribbons of light without image or video assets. The same background and typography connect the homepage and recap, with quieter visuals behind dense statistics. Reduced motion renders a still shader frame, and CSS gradients remain available when WebGL is unsupported. Pages fit the screen, with keyboard and swipe navigation, optional autoplay, and reduced-motion support.
 
-A separate **Explore stats** view adds depth without interrupting the recap:
+The **listening thread** follows the year’s listening volume in one continuous drawing. Height measures total monthly minutes, color identifies each month’s top artist, and missing data leaves gaps. It appears in the opening, a view explored by hovering, touch scrubbing, or keyboard, a small contextual thread throughout the recap, and the final shareable recap.
 
-- Artist cards and downloadable story images.
-- An interactive album crate and detailed song journeys.
-- Annual and monthly listening receipts.
-- Comparisons between saved years.
-- Local friend comparisons, song swaps, and a music quiz.
-- A monthly song yearbook that can be saved as an image.
-
-A fictional sample recap lets visitors explore the experience without connecting an account.
+A fictional sample recap lets visitors try the same ordered experience without connecting an account. Every page belongs to the recap; there are no extra stats menus or alternate browsing modes. Story cards, the monthly song yearbook, and the final recap can be saved from the page menu.
 
 ## Screenshots
 
@@ -31,15 +24,19 @@ Screenshots use fictional sample listening data.
 | --- | --- |
 | ![Top five songs with annual play counts.](docs/images/top-songs.jpg) | ![A comparison of the two most-played songs.](docs/images/song-race.jpg) |
 
-| Monthly song yearbook | Listening receipts |
+| Homepage | Monthly song yearbook |
 | --- | --- |
-| ![A month-by-month grid of favorite songs.](docs/images/yearbook.jpg) | ![Annual listening receipts with ranked songs, plays, and available minutes.](docs/images/listening-receipts.jpg) |
+| ![Homepage with the recap’s purple gradients, consistent typography, and current setup action.](docs/images/homepage.jpg) | ![A month-by-month grid of favorite songs.](docs/images/yearbook.jpg) |
 
-**Built with:** React, Vite, JavaScript, CSS, Canvas, a Chrome extension, and an optional Node/Anthropic integration.
+| Your listening thread | The year to keep |
+| --- | --- |
+| ![Monthly listening minutes plotted as a colored thread, with the selected month’s leading artist.](docs/images/listening-thread.jpg) | ![A final recap poster with a listening thread, top artists, favorite song, and minutes.](docs/images/recap-poster.jpg) |
+
+**Built with:** React, Vite, JavaScript, CSS, WebGL/GLSL, Canvas, a Chrome extension, and an optional Node/Anthropic integration.
 
 ## Data and privacy
 
-Listening data and saved years are stored in the browser. Apple authentication stays with Apple and the companion. Friend comparisons run locally from exchanged recap files. When AI stories are enabled, an allowlisted fact summary is sent to Anthropic; Apple credentials and raw responses are excluded.
+Listening data and saved years are stored in the browser. Apple authentication stays with Apple and the companion. When AI stories are enabled, an allowlisted fact summary is sent to Anthropic; Apple credentials and raw responses are excluded.
 
 The app works with the summaries Apple supplies. Missing dates, months, or metrics remain missing, and pages appear only when their required data is available. It does not invent discovery dates or worldwide fan rankings.
 

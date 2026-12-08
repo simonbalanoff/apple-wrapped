@@ -153,3 +153,25 @@ test("sparse valid recap yields no invented highlights", () => {
   assert.deepEqual(fallbackPlan(facts).stories, []);
   assert.deepEqual(facts.yearbook, []);
 });
+
+test("an annual song without a monthly win requires returned evidence and suppresses ambiguous matches", () => {
+  const data = structuredClone(DEMO);
+  data.months.forEach((month) => {
+    month.topSong = { ...data.topSongs[1] };
+  });
+  const candidate = () =>
+    buildStoryFacts(data).candidates.find((f) => f.id === "annual-winner");
+  assert.ok(candidate());
+  assert.equal(candidate().tokens.months, "11");
+  data.months[0].topSong = {
+    ...data.topSongs[0],
+    id: "different-catalog-id",
+    artist: "",
+  };
+  assert.equal(candidate(), undefined);
+  data.months = data.months.slice(0, 5);
+  data.months.forEach((month) => {
+    month.topSong = { ...data.topSongs[1] };
+  });
+  assert.equal(candidate(), undefined);
+});

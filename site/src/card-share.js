@@ -5,6 +5,7 @@ import {
   drawArtwork,
   downloadCanvas,
 } from "./share-canvas.js";
+import { streakGrid } from "./insights/streak.js";
 import { format } from "./slideshow/format.js";
 
 export async function saveStoryCard({
@@ -61,6 +62,26 @@ export async function saveStoryCard({
       ctx.fillStyle = i === 0 ? "#f0cee2" : "#bdc7e8";
       ctx.fillRect(190, y + 130, (818 * (song.plays || 0)) / max, 8);
     });
+  } else if (
+    filename === "streak-story" &&
+    streakGrid(visual.streak?.days).drawable
+  ) {
+    const { count, columns, rows } = streakGrid(visual.streak.days);
+    const cell = Math.min(936 / columns, 310 / rows),
+      radius = Math.min(13, cell * 0.3);
+    const left = 72 + (936 - columns * cell) / 2;
+    for (let i = 0; i < count; i++) {
+      ctx.beginPath();
+      ctx.arc(
+        left + ((i % columns) + 0.5) * cell,
+        640 + (Math.floor(i / columns) + 0.5) * cell,
+        radius,
+        0,
+        Math.PI * 2,
+      );
+      ctx.fillStyle = "#e6d4f4";
+      ctx.fill();
+    }
   } else {
     const items = visual.artist
       ? [visual.artist]

@@ -14,11 +14,12 @@ let testCache,
   getSetupState,
   StoryPlayer,
   getSlides,
-  getExploreSlides,
   getAvailableSlides,
   buildStoryFacts,
   canViewReplay,
-  deriveStories;
+  deriveStories,
+  fallbackPlan,
+  StreakCalendar;
 before(async () => {
   testCache = await mkdtemp(join(tmpdir(), "apple-wrapped-vite-test-"));
   server = await createServer({
@@ -34,7 +35,11 @@ before(async () => {
   ));
   StoryPlayer = (await server.ssrLoadModule("/src/slideshow/StoryPlayer.jsx"))
     .default;
-  ({ getSlides, getExploreSlides, getAvailableSlides, canViewReplay } =
+  ({ fallbackPlan } = await server.ssrLoadModule("/src/stories/plan.js"));
+  ({ StreakCalendar } = await server.ssrLoadModule(
+    "/src/slideshow/visuals/StatScenes.jsx",
+  ));
+  ({ getSlides, getAvailableSlides, canViewReplay } =
     await server.ssrLoadModule("/src/slideshow/registry.js"));
   ({ buildStoryFacts } = await server.ssrLoadModule("/src/stories/facts.js"));
   ({ deriveStories } = await server.ssrLoadModule(
@@ -52,7 +57,10 @@ const showButton = (html) =>
 test("homepage waits for extension detection before showing installation", () => {
   const html = render(App);
   assert.match(html, /Checking the extension/);
-  assert.match(html,/href="https:\/\/github.com\/simonbalanoff\/apple-wrapped"/);
+  assert.match(
+    html,
+    /href="https:\/\/github.com\/simonbalanoff\/apple-wrapped"/,
+  );
   assert.doesNotMatch(
     html,
     /Download extension|Connect Apple Music|See my Apple Wrapped/,
@@ -131,8 +139,11 @@ test("every registered sample slide renders independently", () => {
     assert.match(html, /aria-roledescription="slide"/);
     assert.match(html, /id="slide-heading"/);
     assert.match(html, /Previous/);
-    assert.match(html,/aria-label="Page options"/);
-    assert.doesNotMatch(html,/class="highlight-actions"|class="evidence-toggle"/);
+    assert.match(html, /aria-label="Page options"/);
+    assert.doesNotMatch(
+      html,
+      /class="highlight-actions"|class="evidence-toggle"/,
+    );
     assert.doesNotMatch(html, /NaN|undefined/);
   });
   const page = (id) => pages[slides.findIndex((slide) => slide.id === id)];
@@ -149,23 +160,36 @@ test("every registered sample slide renders independently", () => {
   assert.doesNotMatch(page("yearbook"), /Save my yearbook/);
   assert.doesNotMatch(page("lineup"), /Save my lineup/);
   assert.match(page("lineup"), /Watch again/);
-  assert.match(page("lineup"), /Explore albums, receipts/);
+  assert.doesNotMatch(
+    page("lineup"),
+    /Explore stats|Explore albums|Give feedback|Browse all stats/,
+  );
 });
-test("recap has a clear sequence and deeper pages remain available in Explore", () => {
+test("recap only exposes the ordered story and preserves consecutive favorites", () => {
   const context = { data: DEMO, stories: deriveStories(DEMO) };
-  const main = getSlides(context),
-    extra = getExploreSlides(context);
+  const main = getSlides(context);
   const ids = main.map((s) => s.id);
-  assert.deepEqual(ids.slice(2, 7), [
+  assert.deepEqual(ids.slice(3, 8), [
     "song",
     "artists",
     "albums",
     "genres",
     "playlists",
   ]);
+  assert.deepEqual(ids.slice(0, 3), ["opening", "thread", "minutes"]);
+  assert.ok(ids.includes("decade"));
+  assert.ok(ids.includes("streak-story"));
   assert.ok(ids.indexOf("showdown") > ids.indexOf("playlists"));
   assert.ok(ids.indexOf("artists") < ids.indexOf("comeback"));
   assert.equal(ids.at(-1), "lineup");
+  const lowArtistShare = structuredClone(DEMO);
+  lowArtistShare.topArtists[0].minutes = 0;
+  const focused = getSlides({
+    data: lowArtistShare,
+    stories: deriveStories(lowArtistShare),
+  }).map((slide) => slide.id);
+  assert.ok(focused.includes("decade"));
+  assert.ok(!focused.includes("release-age"));
   for (const id of [
     "artist-cards",
     "receipts",
@@ -176,19 +200,14 @@ test("recap has a clear sequence and deeper pages remain available in Explore", 
     "mystery",
   ]) {
     assert.ok(!ids.includes(id));
-    assert.ok(extra.some((s) => s.id === id));
   }
-  for (let i = 0; i < extra.length; i++) {
-    const html = render(StoryPlayer, {
-      data: DEMO,
-      initialExplore: true,
-      initialSlide: i,
-    });
-    assert.match(html, /data-mode="explore"/);
-    assert.match(html, /Back to recap/);
-    assert.doesNotMatch(html, /NaN|undefined|Play automatically/);
-    if (extra[i].id === "mystery")
-      assert.equal((html.match(/class="game-answer /g) || []).length, 4);
+  for (let i = 0; i < main.length; i++) {
+    const html = render(StoryPlayer, { data: DEMO, initialSlide: i });
+    assert.match(html, /data-mode="recap"/);
+    assert.doesNotMatch(
+      html,
+      /Explore stats|Explore albums|Browse all stats|Give feedback/,
+    );
   }
 });
 test("missing optional stats skip slides without inventing facts", () => {
@@ -259,33 +278,12 @@ test("all supported page types render with metadata-rich fictional data", () => 
     assert.match(html, /id="slide-heading"/);
     assert.doesNotMatch(html, /NaN|undefined/);
   }
-  for (const id of [
-    "decade",
-    "connection",
-    "outlier",
-    "yearbook",
-    "artist-cards",
-    "album-crate",
-    "song-journeys",
-    "receipts",
-    "time-machine",
-    "friend-compare",
-    "milestones",
-  ])
+  for (const id of ["decade", "connection", "outlier", "yearbook"])
     assert.ok(available.some((slide) => slide.id === id));
 });
 test("AI-selected copy is visibly attributed and cannot change computed metrics", () => {
   const facts = buildStoryFacts(DEMO);
-  const selected = {
-    source: "ai",
-    stories: [...getSlides({ data: DEMO, stories: deriveStories(DEMO) })]
-      .filter((slide) => slide.fact)
-      .map((slide) => ({
-        id: slide.id,
-        title: slide.copy.title,
-        body: slide.copy.body,
-      })),
-  };
+  const selected = { ...fallbackPlan(facts), source: "ai" };
   const slides = getSlides({
     data: DEMO,
     stories: deriveStories(DEMO),
@@ -300,4 +298,14 @@ test("AI-selected copy is visibly attributed and cannot change computed metrics"
   assert.match(html, /AI-assisted/);
   assert.match(html, /96/);
   assert.match(html, /84/);
+});
+
+test("streak dot counts match the complete reported streak, including leap-year lengths", () => {
+  for (const days of [1, 61, 365, 366]) {
+    const html = render(StreakCalendar, {
+      data: { ...DEMO, streak: { ...DEMO.streak, days } },
+    });
+    assert.equal((html.match(/aria-hidden="true"/g) || []).length, days);
+    assert.match(html, new RegExp(`${days} dots`));
+  }
 });

@@ -20,7 +20,7 @@
 }
 .story-player[data-scene="receipts"]
   :is(.receipt-columns, .receipt-rank, .receipt-rows li > span) {
-  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-family: var(--font-family);
 }
 .story-player[data-scene="minutes"] .giant-stat {
   font-size: clamp(4.5rem, 10vw, 8rem);
@@ -352,4 +352,7 @@
   }
 }
 
-.yearbook-grid article { transform:none;animation-name:item-arrive; }
+.yearbook-grid article {
+  transform: none;
+  animation-name: item-arrive;
+}

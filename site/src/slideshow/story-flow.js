@@ -4,6 +4,8 @@ const CONNECTIONS = {
   albums: "Some records stayed with you.",
   genres: "The sounds that ran through your year.",
   playlists: "And the playlists that went with you.",
+  "annual-winner": "The rankings had a surprise.",
+  thread: "Follow the favorites through your year.",
   showdown: "A closer look at your top songs.",
   "artist-share": "Beyond a place in the rankings.",
   "deep-dive": "You went beyond the biggest song.",
@@ -18,14 +20,13 @@ const CONNECTIONS = {
 export function connectStory(slides, year) {
   return slides.map((slide, index) => ({
     ...slide,
-    chapter:
-      index < 2
-        ? "Your year"
-        : FAVORITES.has(slide.id)
-          ? "Your favorites"
-          : ["yearbook", "lineup"].includes(slide.id)
-            ? "The whole year"
-            : "Behind the rankings",
+    chapter: ["opening", "minutes", "thread"].includes(slide.id)
+      ? "Your year"
+      : FAVORITES.has(slide.id)
+        ? "Your favorites"
+        : ["yearbook", "lineup"].includes(slide.id)
+          ? "The whole year"
+          : "Behind the rankings",
     leadIn:
       slide.id === "song" && slides[index - 1]?.id === "minutes"
         ? "Here’s what filled those minutes."

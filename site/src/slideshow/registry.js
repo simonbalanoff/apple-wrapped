@@ -4,20 +4,12 @@ import { fallbackPlan, validatePlan } from "../stories/plan.js";
 import Highlight from "./slides/Highlight.jsx";
 import Yearbook from "./slides/Yearbook.jsx";
 import Opening from "./slides/Opening.jsx";
+import ListeningThread from "./slides/ListeningThread.jsx";
+import { buildListeningThread } from "../insights/listening-thread.js";
 import Minutes from "./slides/Minutes.jsx";
 import Chapters from "./slides/Chapters.jsx";
-import Streak from "./slides/Streak.jsx";
-import Mystery from "./slides/Mystery.jsx";
 import Lineup from "./slides/Lineup.jsx";
-import ArtistCards from "./slides/ArtistCards.jsx";
-import Receipts from "./slides/Receipts.jsx";
-import AlbumCrate from "./slides/AlbumCrate.jsx";
-import SongJourney from "./slides/SongJourney.jsx";
-import TimeMachine from "./slides/TimeMachine.jsx";
-import FriendCompare from "./slides/FriendCompare.jsx";
-import Milestones from "./slides/Milestones.jsx";
 import Rankings from "./slides/Rankings.jsx";
-import { DEMO_HISTORY } from "../demo.js";
 import { connectStory } from "./story-flow.js";
 
 // Add a component here to add a page. Data-dependent pages declare their own gate.
@@ -51,33 +43,11 @@ export const SLIDES = [
     component: Chapters,
     when: ({ stories }) => !!stories.most,
   },
-  {
-    id: "streak",
-    label: "Your streak",
-    theme: "blush",
-    component: Streak,
-    when: ({ data }) =>
-      Number.isFinite(data.streak?.days) && data.streak.days > 0,
-  },
-  {
-    id: "mystery",
-    label: "Music mystery",
-    theme: "rose",
-    component: Mystery,
-    interactive: true,
-    when: ({ data }) =>
-      new Set(
-        data.topSongs
-          .filter(
-            (song) => song.name && song.artist && Number.isFinite(song.plays),
-          )
-          .map((song) => `${song.name}|${song.artist}`),
-      ).size >= 4,
-  },
   ...[
     ["eras", "Your musical eras", "lavender"],
     ["reign", "A lasting favorite", "blush"],
     ["showdown", "The top-song race", "rose"],
+    ["annual-winner", "The annual winner", "rose"],
     ["song-artist", "Two different favorites", "dusk"],
     ["deep-dive", "More than one song", "dusk"],
     ["wide-month", "Your widest month", "ocean"],
@@ -99,80 +69,22 @@ export const SLIDES = [
     highlight: true,
   })),
   {
-    id: "artist-cards",
-    label: "Your artist cards",
-    theme: "dusk",
-    component: ArtistCards,
-    interactive: true,
-    when: ({ data }) => data.topArtists.some((a) => a.name),
-  },
-  {
-    id: "album-crate",
-    label: "Your album crate",
-    theme: "blush",
-    component: AlbumCrate,
-    interactive: true,
-    when: ({ data }) => data.topAlbums.some((a) => a.name),
-  },
-  {
-    id: "song-journeys",
-    label: "Your song journeys",
-    theme: "rose",
-    component: SongJourney,
-    interactive: true,
-    when: ({ data }) => data.topSongs.some((s) => s.name),
-  },
-  {
-    id: "receipts",
-    label: "Your listening receipts",
-    theme: "ocean",
-    component: Receipts,
-    interactive: true,
-    when: ({ data }) =>
-      ["topSongs", "topArtists", "topAlbums", "topGenres", "playlists"].some(
-        (key) => data[key].some((item) => item.name),
-      ),
-  },
-  {
-    id: "time-machine",
-    label: "Your time machine",
-    theme: "lavender",
-    component: TimeMachine,
-    interactive: true,
-    when: ({ data, history = [] }) =>
-      history.some((year) => year.year < data.year && year.demo === data.demo),
-  },
-  {
-    id: "friend-compare",
-    label: "You and a friend",
-    theme: "dusk",
-    component: FriendCompare,
-    interactive: true,
-    when: ({ data }) => data.topArtists.filter((a) => a.name).length >= 2,
-  },
-  {
-    id: "milestones",
-    label: "Your Apple milestones",
-    theme: "blush",
-    component: Milestones,
-    interactive: true,
-    when: ({ data }) =>
-      (data.milestones || []).some((m) => m.title || m.description),
-  },
-  {
     id: "yearbook",
     label: "Your year in songs",
     theme: "ocean",
     component: Yearbook,
     when: ({ facts }) => facts.yearbook.length >= 3,
   },
+  {
+    id: "thread",
+    label: "Your listening thread",
+    theme: "dusk",
+    component: ListeningThread,
+    when: ({ data }) => buildListeningThread(data).eligible,
+  },
   { id: "lineup", label: "Your lineup", theme: "dawn", component: Lineup },
 ];
 export function getAvailableSlides(context) {
-  context = {
-    ...context,
-    history: context.data.demo ? DEMO_HISTORY : context.history || [],
-  };
   const facts = context.facts || buildStoryFacts(context.data);
   return SLIDES.filter((slide) =>
     slide.highlight
@@ -197,10 +109,22 @@ export function getSlides(context) {
     const index = highlights.findIndex((slide) => slide.id === id);
     return index < 0 ? [] : highlights.splice(index, 1);
   };
+  const requested = ["decade", "streak-story"].flatMap((id) => {
+    const selected = take(id);
+    if (selected.length) return selected;
+    const fact = factById.get(id);
+    return fact && available.has(id)
+      ? [{ ...available.get(id), fact, copy: fact, generationSource: "local" }]
+      : [];
+  });
+  const requestedGroups = new Set(requested.map((slide) => slide.fact.group));
+  for (let i = highlights.length - 1; i >= 0; i--) {
+    if (requestedGroups.has(highlights[i].fact.group)) highlights.splice(i, 1);
+  }
   const favorites = ["song", "artists", "albums", "genres", "playlists"]
     .filter((id) => available.has(id))
     .map((id) => available.get(id));
-  const songHighlights = take("showdown");
+  const songHighlights = [...take("showdown"), ...take("annual-winner")];
   const artistHighlights = ["artist-share", "deep-dive", "song-artist"].flatMap(
     take,
   );
@@ -216,8 +140,10 @@ export function getSlides(context) {
   return connectStory(
     [
       available.get("opening"),
+      ...(available.has("thread") ? [available.get("thread")] : []),
       available.get("minutes"),
       ...favorites,
+      ...requested,
       ...songHighlights,
       ...artistHighlights,
       ...monthly,
@@ -234,38 +160,6 @@ export function getSlides(context) {
   );
 }
 
-// The deeper views are always reachable, without lengthening the main recap.
-export function getExploreSlides(context) {
-  const facts = buildStoryFacts(context.data);
-  const mainIds = new Set(getSlides(context).map((slide) => slide.id));
-  const all = getAvailableSlides({ ...context, facts });
-  const factById = new Map(facts.candidates.map((fact) => [fact.id, fact]));
-  const tools = [
-    "artist-cards",
-    "receipts",
-    "album-crate",
-    "song-journeys",
-    "time-machine",
-    "friend-compare",
-    "mystery",
-    "milestones",
-  ];
-  const pages = tools
-    .map((id) => all.find((slide) => slide.id === id))
-    .filter(Boolean);
-  return [
-    ...pages,
-    ...all
-      .filter((slide) => slide.highlight && !mainIds.has(slide.id))
-      .map((slide) => ({
-        ...slide,
-        fact: factById.get(slide.id),
-        copy: factById.get(slide.id),
-        generationSource: "local",
-        interactive: true,
-      })),
-  ];
-}
 export function canViewReplay(data) {
   try {
     validateReplay(data);
