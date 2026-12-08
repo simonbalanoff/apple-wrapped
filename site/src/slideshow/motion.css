@@ -342,3 +342,52 @@
 .crate-record {
   animation: visual-arrive 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+
+/* Ranking pages share a quiet transition; chapter pages keep their wider entrance. */
+.story-player:is(
+    [data-scene="song"],
+    [data-scene="artists"],
+    [data-scene="albums"],
+    [data-scene="genres"],
+    [data-scene="playlists"]
+  )
+  .slide-enter {
+  animation-name: ranking-page-arrive;
+  animation-duration: 480ms;
+}
+.ranking-heading {
+  animation: reveal-copy 600ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+}
+.ranking-collection li:first-child .cover {
+  animation: favorite-reveal 1000ms cubic-bezier(0.16, 1, 0.3, 1) 100ms both;
+}
+.lineup-layout .recap-poster {
+  animation: favorite-reveal 1100ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
+}
+@keyframes ranking-page-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes favorite-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ranking-heading,
+  .ranking-collection li:first-child .cover,
+  .lineup-layout .recap-poster {
+    animation: none !important;
+  }
+}

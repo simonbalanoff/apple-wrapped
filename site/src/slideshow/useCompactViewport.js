@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-export function useCompactViewport() {
-  const query = "(max-width: 700px), (max-height: 600px)";
+export function useCompactViewport(
+  query = "(max-width: 700px), (max-height: 600px)",
+) {
   const [compact, setCompact] = useState(
     () => typeof window !== "undefined" && window.matchMedia(query).matches,
   );
@@ -10,6 +11,6 @@ export function useCompactViewport() {
     update();
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
-  }, []);
+  }, [query]);
   return compact;
 }

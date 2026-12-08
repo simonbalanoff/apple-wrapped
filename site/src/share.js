@@ -11,44 +11,36 @@ import { format } from "./slideshow/format.js";
 
 export async function saveLineup(data) {
   const { canvas, ctx } = shareCanvas(data.year, data.demo, "lineup");
-  drawText(ctx, "Your year. On repeat.", 72, 225, {
+  drawText(ctx, "Your year, in music.", 72, 222, {
     size: 66,
     weight: 500,
     lines: 1,
   });
   const songs = data.topSongs.filter((s) => s.name).slice(0, 3);
   const thread = buildListeningThread(data);
-  if (thread.eligible) {
-    drawListeningThread(ctx, thread, 72, 270, 936, 300);
-    drawText(ctx, "YOUR LISTENING THREAD", 72, 600, {
-      size: 20,
-      color: "#cfc7dd",
-    });
-  } else {
-    const images = await Promise.all(songs.map(loadArtwork));
-    songs.forEach((song, i) =>
-      drawArtwork(ctx, images[i], song, 72 + i * 320, 290, 296, 3),
-    );
-  }
+  const images = await Promise.all(songs.map(loadArtwork));
+  songs.forEach((song, i) =>
+    drawArtwork(ctx, images[i], song, 72 + i * 320, 270, 296, 16),
+  );
   const artists = data.topArtists.filter((a) => a.name).slice(0, 5);
   if (artists.length) {
-    drawText(ctx, "YOUR TOP ARTISTS", 72, 665, { size: 22, color: "#cfc7dd" });
+    drawText(ctx, "YOUR TOP ARTISTS", 72, 625, { size: 22, color: "#cfc7dd" });
     artists.forEach((artist, i) => {
-      drawText(ctx, String(i + 1).padStart(2, "0"), 72, 735 + i * 64, {
+      drawText(ctx, String(i + 1).padStart(2, "0"), 72, 690 + i * 58, {
         size: 20,
         color: "#b7adc7",
       });
-      drawText(ctx, artist.name, 116, 735 + i * 64, {
+      drawText(ctx, artist.name, 116, 690 + i * 58, {
         size: i === 0 ? 40 : 30,
-        width: 425,
+        width: 455,
         lines: 1,
         weight: i === 0 ? 500 : 400,
       });
     });
   }
   if (songs[0]) {
-    drawText(ctx, "YOUR TOP SONG", 620, 665, { size: 22, color: "#cfc7dd" });
-    const end = drawText(ctx, songs[0].name, 620, 735, {
+    drawText(ctx, "YOUR TOP SONG", 620, 625, { size: 22, color: "#cfc7dd" });
+    const end = drawText(ctx, songs[0].name, 620, 690, {
       size: 38,
       width: 388,
       lines: 3,
@@ -62,8 +54,11 @@ export async function saveLineup(data) {
       color: "#cfc7dd",
     });
   }
+  if (thread.eligible) {
+    drawListeningThread(ctx, thread, 72, 975, 936, 110);
+  }
   ctx.fillStyle = "#ffffff30";
-  ctx.fillRect(72, 1080, 936, 1);
+  ctx.fillRect(72, 1100, 936, 1);
   drawText(ctx, format(data.totals.minutes), 72, 1180, {
     size: 80,
     width: 550,

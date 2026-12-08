@@ -1,23 +1,82 @@
-import { useId } from "react";
+import { threadCurve } from "../../insights/listening-thread.js";
+import { useId, useMemo } from "react";
 import { MONTHS } from "../format.js";
 import { safeArtwork } from "../../artwork.js";
 import "./ThreadGraphic.css";
 
 export default function ThreadGraphic({
-  thread,
+  thread: source,
+  tall = false,
+  interactive = false,
   selected,
   miniature = false,
   highlighted = [],
 }) {
+  // Reproject the same zero-based values into a taller phone chart.
+  const thread = useMemo(() => {
+    if (!tall || miniature) return source;
+    const y = (value) =>
+      value === null ? null : 48 + (value - 48) * (484 / 244);
+    const points = source.points.map((point) => ({ ...point, y: y(point.y) }));
+    const byMonth = new Map(points.map((point) => [point.month, point]));
+    return {
+      ...source,
+      points,
+      segments: source.segments.map((segment) => {
+        const a = byMonth.get(segment.a.month),
+          b = byMonth.get(segment.b.month);
+        return { a, b, path: threadCurve(a, b) };
+      }),
+    };
+  }, [source, tall, miniature]);
+  const extended = tall && !miniature;
+  const focus = thread.points.find((point) => point.month === selected);
+  const focusX = 44 + ((selected || 1) - 1) * 83;
   const id = useId().replaceAll(":", "");
   return (
     <svg
       className={`thread-graphic${miniature ? " thread-miniature" : ""}`}
-      viewBox="0 0 1000 380"
+      data-interactive={interactive}
+      style={{ "--thread-focus-color": focus?.artist.color || "#c6b3ee" }}
+      viewBox={`0 0 1000 ${extended ? 620 : 380}`}
       role="img"
       aria-label="Height shows total monthly listening minutes. Color shows the monthly top artist. Missing totals or winners leave gaps."
     >
       <defs>
+        <linearGradient id={`${id}-focus-beam`} x1="0" x2="1">
+          <stop stopColor="var(--thread-focus-color)" stopOpacity="0" />
+          <stop
+            offset=".5"
+            stopColor="var(--thread-focus-color)"
+            stopOpacity=".11"
+          />
+          <stop
+            offset="1"
+            stopColor="var(--thread-focus-color)"
+            stopOpacity="0"
+          />
+        </linearGradient>
+        <linearGradient id={`${id}-focus-line`} x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="var(--thread-focus-color)" stopOpacity="0" />
+          <stop
+            offset=".45"
+            stopColor="var(--thread-focus-color)"
+            stopOpacity=".7"
+          />
+          <stop
+            offset="1"
+            stopColor="var(--thread-focus-color)"
+            stopOpacity="0"
+          />
+        </linearGradient>
+        <radialGradient id={`${id}-focus-halo`}>
+          <stop stopColor="var(--thread-focus-color)" stopOpacity=".2" />
+          <stop
+            offset="1"
+            stopColor="var(--thread-focus-color)"
+            stopOpacity="0"
+          />
+        </radialGradient>
         {thread.segments.map((segment, i) => (
           <linearGradient
             key={i}
@@ -45,12 +104,12 @@ export default function ThreadGraphic({
           <line
             x1="35"
             x2="965"
-            y1="292"
-            y2="292"
+            y1={extended ? 532 : 292}
+            y2={extended ? 532 : 292}
             stroke="currentColor"
             strokeOpacity=".15"
           />
-          <text x="44" y="336">
+          <text x="44" y={extended ? 576 : 336}>
             0 min
           </text>
           {thread.maximum > 0 && (
@@ -78,7 +137,7 @@ export default function ThreadGraphic({
             x1={44 + i * 83}
             x2={44 + i * 83}
             y1="25"
-            y2="315"
+            y2={extended ? 555 : 315}
             className="thread-guide"
           />
         ))}
@@ -96,16 +155,48 @@ export default function ThreadGraphic({
         />
       ))}
       {!miniature && selected && (
-        <line
+        <g
           className="thread-cursor"
-          x1={44 + (selected - 1) * 83}
-          x2={44 + (selected - 1) * 83}
-          y1="25"
-          y2="315"
-          stroke="currentColor"
-          strokeWidth="1"
-          strokeDasharray="4 6"
-        />
+          style={{ transform: `translateX(${focusX}px)` }}
+        >
+          <rect
+            x="-35"
+            y="25"
+            width="70"
+            height={extended ? 530 : 290}
+            fill={`url(#${id}-focus-beam)`}
+          />
+          <line
+            x1="0"
+            x2="0"
+            y1="25"
+            y2={extended ? 555 : 315}
+            stroke={`url(#${id}-focus-line)`}
+            strokeWidth="1.5"
+          />
+        </g>
+      )}
+      {interactive && focus?.y != null && (
+        <g
+          className="thread-focus-marker"
+          style={{ transform: `translate(${focus.x}px, ${focus.y}px)` }}
+        >
+          <circle r="55" fill={`url(#${id}-focus-halo)`} />
+          <circle
+            r="31"
+            fill="none"
+            stroke="var(--thread-focus-color)"
+            strokeWidth="1"
+            strokeOpacity=".65"
+          />
+          <circle
+            r="36"
+            fill="none"
+            stroke="var(--thread-focus-color)"
+            strokeWidth=".7"
+            strokeOpacity=".25"
+          />
+        </g>
       )}
       {thread.points
         .filter((point) => point.y !== null)
@@ -114,6 +205,7 @@ export default function ThreadGraphic({
           return (
             <g
               key={point.month}
+              style={{ "--point-color": point.artist.color }}
               className={
                 selected === point.month || highlighted.includes(point.month)
                   ? "thread-point thread-selected"
@@ -155,7 +247,7 @@ export default function ThreadGraphic({
                   )}
                 </>
               )}
-              {(selected === point.month ||
+              {((selected === point.month && !interactive) ||
                 highlighted.includes(point.month)) && (
                 <circle
                   cx={point.x}
@@ -174,9 +266,9 @@ export default function ThreadGraphic({
           <text
             key={month}
             x={44 + i * 83}
-            y="368"
+            y={extended ? 608 : 368}
             textAnchor="middle"
-            className="thread-axis-month"
+            className={`thread-axis-month${selected === i + 1 ? " thread-axis-selected" : ""}`}
             fill="currentColor"
           >
             {month.slice(0, 3)}

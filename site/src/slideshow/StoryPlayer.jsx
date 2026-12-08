@@ -288,12 +288,32 @@ export default function StoryPlayer({
             <button
               className="autoplay-button"
               aria-pressed={autoplay}
+              title={
+                autoplay
+                  ? "Pause autoplay (Space)"
+                  : "Play automatically (Space)"
+              }
               onClick={() => {
                 if (index === slides.length - 1 && elapsed >= DURATION) jump(0);
                 setAutoplay((value) => !value);
               }}
             >
-              {autoplay ? "Pause autoplay" : "Play automatically"}
+              <svg
+                viewBox="0 0 24 24"
+                width="18"
+                height="18"
+                aria-hidden="true"
+                fill="currentColor"
+              >
+                {autoplay ? (
+                  <path d="M7 5h4v14H7zm6 0h4v14h-4z" />
+                ) : (
+                  <path d="m8 5 11 7-11 7z" />
+                )}
+              </svg>
+              <span className="visually-hidden">
+                {autoplay ? "Pause autoplay" : "Play automatically"}
+              </span>
             </button>
             <button
               className="nav-button"
@@ -325,13 +345,13 @@ export default function StoryPlayer({
             )}
           </div>
         </footer>
-        <p className="keyboard-help">
-          {slide.nextLabel && (
-            <span className="next-story">
-              Up next · {slide.nextLabel}
-              <span aria-hidden="true"> / </span>
-            </span>
-          )}
+        <p
+          className={
+            waitingForInteraction && autoplay
+              ? "keyboard-help"
+              : "visually-hidden"
+          }
+        >
           {waitingForInteraction && autoplay && !playing
             ? "Take your time here. Choose Next page when you’re ready."
             : "Use arrow keys or swipe. Space plays or pauses."}

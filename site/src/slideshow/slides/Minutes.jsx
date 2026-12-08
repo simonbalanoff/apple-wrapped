@@ -5,15 +5,18 @@ export default function Minutes({ data }) {
   return (
     <div className="slide-layout minutes-layout">
       <div className="slide-copy">
-        <p className="eyebrow">First, the time you gave it.</p>
+        <p className="eyebrow">Your listening time</p>
         <h1 id="slide-heading" tabIndex={-1}>
-          Music was
+          {data.totals.minutes >= 60
+            ? `About ${format(Math.round(data.totals.minutes / 60))} hours.`
+            : "A little listening."}
           <br />
-          part of your year.
+          All yours.
         </h1>
         <p className="slide-description">
-          That’s {format(Math.round(data.totals.minutes / 60))} hours with your
-          music.
+          {Number.isFinite(data.totals.songs)
+            ? `${format(data.totals.songs)} different songs along the way.`
+            : "From your first play to your last."}
         </p>
       </div>
       <div className="minutes-total">
@@ -22,7 +25,7 @@ export default function Minutes({ data }) {
         </div>
         <p className="stat-unit">minutes of listening.</p>
         <div className="mini-stats">
-          {["songs", "artists", "albums"]
+          {["artists", "albums"]
             .filter((key) => Number.isFinite(data.totals[key]))
             .map((key) => (
               <div key={key}>

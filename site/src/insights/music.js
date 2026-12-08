@@ -431,7 +431,7 @@ export function extraStoryFacts(data) {
       "routine",
       80,
       "{days} {unit} of music in a row.",
-      "Your longest reported listening streak lasted {days} {unit}.",
+      "Your longest listening streak this year.",
       {
         days: format(data.streak.days),
         unit: data.streak.days === 1 ? "day" : "days",

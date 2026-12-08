@@ -14,37 +14,38 @@ export default function RecapPoster({ data }) {
         <span>Apple Wrapped{data.demo ? " · Sample" : ""}</span>
         <strong>{data.year}</strong>
       </div>
-      {thread.eligible ? (
+      {songs.length > 0 && (
+        <div className="poster-sleeves" aria-hidden="true">
+          {songs.map((song, i) => (
+            <Cover item={song} key={song.id || i} />
+          ))}
+        </div>
+      )}
+      <div className="poster-favorites">
+        {artists.length > 0 && (
+          <div className="poster-artists">
+            <span className="poster-label">Your top artists</span>
+            <ol>
+              {artists.map((artist, i) => (
+                <li key={artist.id || i}>
+                  <span>{String(i + 1).padStart(2, "0")}</span>
+                  <strong>{artist.name}</strong>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+        {songs[0] && (
+          <div className="poster-song">
+            <span className="poster-label">Your top song</span>
+            <strong>{songs[0].name}</strong>
+            <span>{songs[0].artist}</span>
+          </div>
+        )}
+      </div>
+      {thread.eligible && (
         <div className="poster-thread" aria-hidden="true">
           <ThreadGraphic thread={thread} miniature />
-        </div>
-      ) : (
-        songs.length > 0 && (
-          <div className="poster-sleeves" aria-hidden="true">
-            {songs.map((song, i) => (
-              <Cover item={song} key={song.id || i} />
-            ))}
-          </div>
-        )
-      )}
-      {artists.length > 0 && (
-        <div className="poster-artists">
-          <span className="poster-label">Your top artists</span>
-          <ol>
-            {artists.map((artist, i) => (
-              <li key={artist.id || i}>
-                <span>{String(i + 1).padStart(2, "0")}</span>
-                <strong>{artist.name}</strong>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
-      {songs[0] && (
-        <div className="poster-song">
-          <span className="poster-label">Your top song</span>
-          <strong>{songs[0].name}</strong>
-          <span>{songs[0].artist}</span>
         </div>
       )}
       <div className="poster-minutes">

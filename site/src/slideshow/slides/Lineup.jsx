@@ -24,12 +24,12 @@ export default function Lineup({ data, notify = () => {}, leadIn }) {
         </p>
         <h1 id="slide-heading" tabIndex={-1}>
           Same time
-          <br />
-          next year?
+          <br /> next year?
         </h1>
         <p className="slide-description">
-          Your favorites, all in one place.
-          <br />A little of this year to keep.
+          Your year, in one card.
+          <br />
+          Save it from the page menu.
         </p>
       </div>
       <RecapPoster data={data} />

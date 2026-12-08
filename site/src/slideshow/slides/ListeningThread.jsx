@@ -6,6 +6,7 @@ import { MONTHS, format } from "../format.js";
 import { usePageActions } from "../PageOptions.jsx";
 import { saveListeningThread } from "../../thread-share.js";
 import "./ListeningThread.css";
+import { useCompactViewport } from "../useCompactViewport.js";
 
 export default function ListeningThread({
   data,
@@ -21,7 +22,11 @@ export default function ListeningThread({
     thread.peak?.month || thread.points[0]?.month || 1,
   );
   const selected = threadMonth || localMonth;
+  const [engaged, setEngaged] = useState(false);
   const plot = useRef(null);
+  const tallPlot = useCompactViewport(
+    "(max-width: 700px) and (min-height: 701px)",
+  );
   const point = thread.points.find((p) => p.month === selected);
   const rawMonth = data.months.find((m) => m.month === selected);
   const minutes =
@@ -29,6 +34,7 @@ export default function ListeningThread({
       ? rawMonth.minutes
       : null;
   const select = (month) => {
+    if (month === selected) return;
     setLocalMonth(month);
     onThreadMonth?.(month);
   };
@@ -107,71 +113,113 @@ export default function ListeningThread({
           </h1>
         </div>
         <p>
-          {thread.artists.length}{" "}
-          {thread.artists.length === 1 ? "artist" : "artists"} led{" "}
-          {thread.points.length} returned months.
-          <br />
-          Height is listening time. Color is the top artist.
+          Height is listening time.
+          <br /> Color is the top artist.
         </p>
       </div>
-      <div className="thread-axis-label">
-        <span>Monthly listening minutes</span>
-        <span>0 — {format(thread.maximum)}</span>
-      </div>
       <div
-        className="thread-scrubber"
-        ref={plot}
-        tabIndex={0}
-        role="slider"
-        aria-label="Monthly listening minutes"
-        aria-valuemin={1}
-        aria-valuemax={12}
-        aria-valuenow={selected}
-        aria-valuetext={valueText}
-        aria-orientation="horizontal"
-        aria-describedby="thread-instructions"
-        onFocus={onPause}
-        onPointerEnter={onPause}
-        onPointerMove={pointer}
-        onPointerDown={(event) => {
-          onPause?.();
-          event.currentTarget.setPointerCapture(event.pointerId);
-          pointer(event);
-        }}
-        onKeyDown={keyboard}
+        className="thread-workspace"
+        data-engaged={engaged}
+        style={{ "--thread-color": point?.artist.color || "#c6b3ee" }}
       >
-        <div aria-hidden="true">
-          <ThreadGraphic thread={thread} selected={selected} />
+        <div className="thread-chart-column">
+          <div className="thread-axis-label">
+            <span>Monthly listening minutes</span>
+            <span>0 — {format(thread.maximum)}</span>
+          </div>
+          <div
+            className="thread-scrubber"
+            ref={plot}
+            tabIndex={0}
+            role="slider"
+            aria-label="Monthly listening minutes"
+            aria-valuemin={1}
+            aria-valuemax={12}
+            aria-valuenow={selected}
+            aria-valuetext={valueText}
+            aria-orientation="horizontal"
+            aria-describedby="thread-instructions"
+            onFocus={() => {
+              setEngaged(true);
+              onPause?.();
+            }}
+            onBlur={() => setEngaged(false)}
+            onPointerEnter={() => {
+              setEngaged(true);
+              onPause?.();
+            }}
+            onPointerLeave={(event) => {
+              if (!event.currentTarget.matches(":focus-visible"))
+                setEngaged(false);
+            }}
+            onPointerMove={pointer}
+            onPointerDown={(event) => {
+              setEngaged(true);
+              onPause?.();
+              event.currentTarget.setPointerCapture(event.pointerId);
+              pointer(event);
+            }}
+            onKeyDown={keyboard}
+          >
+            <div className="thread-plot">
+              <div aria-hidden="true">
+                <ThreadGraphic
+                  thread={thread}
+                  selected={selected}
+                  tall={tallPlot}
+                  interactive
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div
+          className="thread-month-panel"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <div className="thread-card-content" key={selected}>
+            <div className="thread-card-month">
+              <span className="thread-card-dot" aria-hidden="true" />
+              {MONTHS[selected - 1]}
+              <span>{data.year}</span>
+            </div>
+            <div className="thread-card-artist">
+              {point ? (
+                <Cover item={point.artist} />
+              ) : (
+                <div className="thread-empty-cover" aria-hidden="true">
+                  —
+                </div>
+              )}
+              <div>
+                <span>Top artist</span>
+                <strong title={point?.artist.name}>
+                  {point?.artist.name || "Not returned"}
+                </strong>
+              </div>
+            </div>
+            <div className="thread-card-minutes">
+              <strong>{minutes === null ? "—" : format(minutes)}</strong>
+              <span>
+                {minutes === null
+                  ? "Minutes not returned"
+                  : "minutes this month"}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
-      <div className="thread-detail" aria-live="polite" aria-atomic="true">
-        {point ? (
-          <Cover item={point.artist} />
-        ) : (
-          <div className="thread-empty-cover" aria-hidden="true">
-            —
-          </div>
-        )}
-        <div>
-          <span>
-            {MONTHS[selected - 1]} ·{" "}
-            {point ? "your top artist" : "no artist returned"}
-          </span>
-          <strong title={point?.artist.name}>
-            {point?.artist.name || "Not returned"}
-          </strong>
-          <p>
-            {minutes === null
-              ? "Monthly minutes weren’t returned."
-              : `${format(minutes)} total listening minutes this month.`}
-          </p>
-        </div>
-        <div className="thread-summary">
-          <strong>{thread.changes}</strong>
-          <span>
-            {thread.changes === 1 ? "change" : "changes"} of monthly headliner
-          </span>
-        </div>
+      <div className="thread-detail">
+        <p>
+          <strong>{thread.artists.length}</strong>{" "}
+          {thread.artists.length === 1 ? "artist" : "artists"} led{" "}
+          {thread.points.length} returned months.
+        </p>
+        <p>
+          <strong>{thread.changes}</strong>{" "}
+          {thread.changes === 1 ? "change" : "changes"} of monthly headliner.
+        </p>
       </div>
       <p className="thread-footnote" id="thread-instructions">
         Hover or drag across the line. Use arrow keys when focused. Gaps mark

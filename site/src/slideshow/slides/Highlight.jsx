@@ -110,7 +110,7 @@ export default function Highlight({
         <p className="slide-description">
           {renderCopy(copy.body, fact.tokens)}
         </p>
-        {!!fact.metrics.length && (
+        {!!fact.metrics.length && fact.id !== "streak-story" && (
           <div className="highlight-metrics">
             {fact.metrics.map((metric) => (
               <div key={metric.label}>

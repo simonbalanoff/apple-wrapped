@@ -56,17 +56,23 @@ float stars(vec2 p, float time, float layer) {
 // Broad, overlapping currents rather than hard facets. The highlight follows
 // the middle of each veil, keeping this softer than the sharper ribbon folds.
 vec3 silk(vec2 p, vec2 warp, float time, float quiet) {
-  float current = p.y * 1.25 + warp.x * .85 + .24 * sin(p.x * 1.4 + time * .45);
-  float phaseA = current * 2.45 + p.x * .32 - time * .28;
-  float phaseB = current * 1.75 - p.x * .52 + 1.9 + time * .2;
-  float veilA = clamp(.5 + .5 * sin(phaseA), 0.0, 1.0);
-  float veilB = clamp(.5 + .5 * sin(phaseB), 0.0, 1.0);
-  float luminous = pow(veilA, 2.0) * .65 + pow(veilB, 2.0) * .35;
-  float sheen = bell((veilA - .55) * 7.0) * .6 + bell((veilB - .6) * 8.0) * .4;
-  vec3 tint = mix(u_a, u_b, smoothstep(.1, .9, veilB));
-  tint = mix(tint, u_c, (1.0 - veilA) * .55);
-  vec3 material = vec3(.075, .055, .115) + tint * (.26 + luminous * .72 * u_strength * quiet);
-  material += mix(u_accent, u_c, veilB) * sheen * .095 * u_strength * quiet;
+  // Keep the folds in view for every personal seed. Noise wrinkles the fabric,
+  // while three broad currents provide a visible, continuous silhouette.
+  vec2 fabric = p - vec2(u_seed * 8.1, u_seed * 3.4);
+  float wrinkle = (warp.x - .5) * .12;
+  float sweepA = fabric.y + .28 * sin(fabric.x * 1.8 + time * .55 + u_seed * 2.0) + wrinkle;
+  float sweepB = fabric.y - .34 + .24 * cos(fabric.x * 1.35 - time * .42 + .8) - wrinkle;
+  float sweepC = fabric.y + .34 + .19 * sin(fabric.x * 2.2 + time * .32 - 1.2) + wrinkle;
+  float foldA = bell(sweepA * 3.4);
+  float foldB = bell(sweepB * 4.0);
+  float foldC = bell(sweepC * 4.3);
+  float luminous = clamp(foldA * .7 + foldB * .5 + foldC * .38, 0.0, 1.0);
+  float sheen = max(bell((sweepA - .045) * 14.0) * .8,
+                    bell((sweepB + .035) * 16.0) * .65 + bell(sweepC * 17.0) * .4);
+  vec3 tint = mix(u_a, u_b, smoothstep(.1, .9, foldB));
+  tint = mix(tint, u_c, foldC * .55);
+  vec3 material = vec3(.065, .045, .105) + tint * (.2 + luminous * .78 * u_strength * quiet);
+  material += mix(u_accent, u_c, foldB) * sheen * .18 * u_strength * quiet;
   return material;
 }
 void main() {

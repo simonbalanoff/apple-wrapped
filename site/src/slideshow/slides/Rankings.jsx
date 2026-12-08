@@ -67,7 +67,10 @@ export default function Rankings({ data, category = "songs", leadIn }) {
                 ? "minutes"
                 : null;
           return (
-            <li key={item.id || `${item.name}-${index}`}>
+            <li
+              key={item.id || `${item.name}-${index}`}
+              style={{ "--rank-index": index }}
+            >
               <span className="collection-rank">
                 {String(index + 1).padStart(2, "0")}
               </span>

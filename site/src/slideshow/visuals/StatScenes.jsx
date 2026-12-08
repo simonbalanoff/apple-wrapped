@@ -95,8 +95,7 @@ export function StreakCalendar({ data }) {
       )}
       {drawable && (
         <span className="calendar-caption">
-          {format(count)} {count === 1 ? "day" : "days"}. Every one accounted
-          for.
+          Your longest streak, one day at a time.
         </span>
       )}
     </div>

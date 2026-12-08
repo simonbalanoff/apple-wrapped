@@ -1,14 +1,14 @@
 .recap-poster {
   width: 100%;
-  max-width: 350px;
+  max-width: 420px;
   margin: auto;
-  padding: 24px;
-  border-radius: 6px;
+  padding: 28px;
+  border-radius: 18px;
   background:
-    radial-gradient(ellipse at 100% 0%, #90709975, transparent 65%),
+    radial-gradient(ellipse at 100% 0%, #a887aa65, transparent 65%),
     linear-gradient(155deg, #40314e, #292641 75%, #303c59);
   box-shadow: 0 24px 70px #10091c44;
-  border: 1px solid #ffffff20;
+  border: 1px solid #ffffff30;
   text-align: left;
 }
 .poster-masthead {
@@ -18,33 +18,38 @@
   gap: 12px;
 }
 .poster-masthead > span {
-  font-size: 0.7rem;
-  opacity: 0.8;
+  font-size: 0.75rem;
+  color: #e5ddf0;
 }
 .poster-masthead > strong {
-  font-size: 1.6rem;
+  font-size: 1.8rem;
   letter-spacing: -0.06em;
   font-weight: 500;
 }
 .poster-sleeves {
-  display: flex;
-  gap: 8px;
-  margin: 20px 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 22px 0;
 }
 .poster-sleeves .cover {
-  width: calc((100% - 16px) / 3);
+  width: 100%;
   height: auto;
   aspect-ratio: 1;
-  border-radius: 2px;
-  object-fit: cover;
+  border-radius: 7px;
+  box-shadow: 0 7px 16px #110b2930;
+}
+.poster-favorites {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 22px;
 }
 .poster-label {
   display: block;
-  font-size: 0.6rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  opacity: 0.65;
-  margin-bottom: 10px;
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  color: #d2c6df;
+  margin-bottom: 12px;
 }
 .poster-artists ol {
   list-style: none;
@@ -54,83 +59,152 @@
 .poster-artists li {
   display: flex;
   align-items: baseline;
-  gap: 12px;
-  margin-top: 7px;
+  gap: 10px;
+  margin-top: 9px;
 }
 .poster-artists li > span {
-  font-size: 0.6rem;
-  opacity: 0.6;
+  font-size: 0.65rem;
+  color: #c1b7ce;
 }
 .poster-artists li > strong {
   font-size: 0.9rem;
-  line-height: 1.25;
+  line-height: 1.3;
   font-weight: 400;
   overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .poster-artists li:first-child > strong {
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   font-weight: 500;
-}
-.poster-song {
-  border-top: 1px solid #ffffff20;
-  padding-top: 16px;
-  margin-top: 18px;
 }
 .poster-song > strong {
-  display: block;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
   font-weight: 500;
-  font-size: 0.9rem;
-  line-height: 1.3;
+  font-size: 1rem;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 .poster-song > span:last-child {
   display: block;
-  font-size: 0.75rem;
-  opacity: 0.65;
-  margin-top: 5px;
+  font-size: 0.8rem;
+  color: #d2c6df;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.poster-thread {
+  margin: 18px 0 4px;
+}
+.poster-thread .thread-graphic {
+  max-height: 70px;
 }
 .poster-minutes {
   display: flex;
   align-items: baseline;
   gap: 10px;
-  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid #ffffff25;
+  margin-top: 12px;
 }
 .poster-minutes > strong {
-  font-size: 1.6rem;
+  font-size: 2rem;
   font-weight: 500;
   letter-spacing: -0.04em;
 }
 .poster-minutes > span {
-  font-size: 0.65rem;
-  opacity: 0.7;
+  font-size: 0.75rem;
+  color: #d2c6df;
 }
 @media (max-width: 700px) {
   .recap-poster {
-    padding: 18px;
-    max-width: 285px;
+    max-width: 340px;
+    padding: 20px;
+    border-radius: 14px;
   }
   .poster-sleeves {
-    margin: 14px 0;
+    margin: 15px 0;
+    gap: 8px;
+  }
+  .poster-favorites {
+    gap: 16px;
   }
   .poster-artists li {
-    margin-top: 5px;
+    margin-top: 6px;
   }
-  .poster-song {
-    margin-top: 14px;
-    padding-top: 12px;
+  .poster-artists li > strong {
+    font-size: 0.85rem;
   }
-}
-.poster-thread {
-  margin: 8px 0 16px;
-}
-.poster-thread .thread-graphic {
-  max-height: 100px;
-}
-@media (max-height: 700px) and (max-width: 700px) {
+  .poster-artists li:first-child > strong {
+    font-size: 1rem;
+  }
+  .poster-song > strong {
+    font-size: 0.9rem;
+  }
   .poster-thread {
-    margin: 4px 0 10px;
+    margin: 10px 0 0;
   }
   .poster-thread .thread-graphic {
-    max-height: 56px;
+    max-height: 44px;
+  }
+  .poster-minutes > strong {
+    font-size: 1.6rem;
+  }
+}
+@media (max-height: 700px) and (max-width: 700px),
+  (max-height: 600px) and (min-width: 701px) {
+  .recap-poster {
+    padding: 14px 18px;
+    max-width: 300px;
+  }
+  .poster-masthead > strong {
+    font-size: 1.3rem;
+  }
+  .poster-sleeves {
+    margin: 10px 0;
+  }
+  .poster-sleeves .cover {
+    max-height: 62px;
+    width: auto;
+    max-width: 100%;
+  }
+  .poster-artists li {
+    margin-top: 4px;
+  }
+  .poster-artists li > strong {
+    font-size: 0.75rem;
+  }
+  .poster-artists li:first-child > strong {
+    font-size: 0.9rem;
+  }
+  .poster-label {
+    margin-bottom: 7px;
+    font-size: 0.6rem;
+  }
+  .poster-song > strong {
+    font-size: 0.8rem;
+  }
+  .poster-song > span:last-child {
+    font-size: 0.7rem;
+  }
+  .poster-thread {
+    margin: 6px 0 0;
+  }
+  .poster-thread .thread-graphic {
+    max-height: 32px;
+  }
+  .poster-minutes {
+    margin-top: 6px;
+    padding-top: 8px;
+  }
+  .poster-minutes > strong {
+    font-size: 1.4rem;
+  }
+  .poster-minutes > span {
+    font-size: 0.65rem;
   }
 }

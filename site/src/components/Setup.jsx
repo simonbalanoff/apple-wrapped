@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { getSetupState } from "./setup-state.js";
 import { format } from "../slideshow/format.js";
 import RecapPreview from "./RecapPreview.jsx";
@@ -9,6 +10,7 @@ export default function Setup({
   preparing = false,
   onCancelPreparation,
 }) {
+  const [downloaded, setDownloaded] = useState(false);
   const state = preparing ? "preparing" : getSetupState(replay);
   const busy = state === "importing" || preparing;
   const extensionsPage =
@@ -35,6 +37,7 @@ export default function Setup({
         className="setup-panel"
         aria-labelledby="setup-heading"
         data-setup-state={state}
+        key={state}
       >
         {state === "preparing" && (
           <>
@@ -42,7 +45,9 @@ export default function Setup({
               <span className="spinner" aria-hidden="true" />
             </div>
             <h2 id="setup-heading">Preparing your Wrapped…</h2>
-            <p role="status">Choosing pages for your listening stats.</p>
+            <p role="status">
+              Putting your favorites and listening stories in order.
+            </p>
             <button className="text-button" onClick={onCancelPreparation}>
               Cancel
             </button>
@@ -68,8 +73,9 @@ export default function Setup({
               className="button primary"
               href="/apple-wrapped-companion.zip"
               download
+              onClick={() => setDownloaded(true)}
             >
-              Download extension
+              {downloaded ? "Download again" : "Download extension"}
             </a>
             <ol className="install-instructions">
               <li>Unzip the download.</li>
@@ -85,10 +91,12 @@ export default function Setup({
               className="text-button"
               onClick={() => window.location.reload()}
             >
-              Reload page
+              {downloaded ? "I’ve installed it · Reload page" : "Reload page"}
             </button>
             <p className="setup-hint">
-              Already installed? Enable it and reload.
+              {downloaded
+                ? "After installing, reload this page to connect."
+                : "Already installed? Enable it and reload."}
             </p>
           </>
         )}
@@ -125,6 +133,20 @@ export default function Setup({
                 ? "Keep this page open. We’ll let you know when the import finishes."
                 : "Use the Apple Music tab to sign in. This page will update automatically."}
             </p>
+            <div
+              className="import-progress"
+              aria-label={
+                replay.phase === "collecting"
+                  ? "Signed in. Import in progress."
+                  : "Waiting for Apple Music sign-in."
+              }
+            >
+              <span data-current={replay.phase !== "collecting"}>Sign in</span>
+              <i aria-hidden="true" />
+              <span data-current={replay.phase === "collecting"}>
+                Import Replay
+              </span>
+            </div>
             <button className="text-button" onClick={replay.cancel}>
               Cancel import
             </button>
