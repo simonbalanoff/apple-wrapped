@@ -47,7 +47,7 @@ The homepage shares the recap’s visual style and shows only the setup action s
 
 The companion uses the same icon and typography in a quieter charcoal popup.
 
-<img src="docs/images/extension.png" width="320" alt="Apple Wrapped companion with a charcoal background, the shared thread icon, and a lavender Open Apple Wrapped button." />
+<img src="docs/images/extension.png" width="320" alt="Apple Wrapped companion with flowing pastel threads, a clear import status, and a soft ivory Open Apple Wrapped button." />
 
 <img src="docs/images/listening-thread-mobile.jpg" width="320" alt="Phone view of the listening thread, with a readable month panel below the chart." />
 

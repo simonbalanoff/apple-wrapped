@@ -7,38 +7,150 @@
     <link rel="icon" type="image/png" href="icons/icon-16.png" />
     <link rel="stylesheet" href="companion.css" />
   </head>
-  <body>
+  <body data-state="idle">
     <header class="popup-header">
       <div class="brand">
-        <img src="icons/icon-48.png" width="36" height="36" alt="" />
+        <img src="icons/icon-48.png" width="32" height="32" alt="" />
         <div><strong>Apple Wrapped</strong><span>Browser companion</span></div>
       </div>
-      <span class="local"><i></i> On-device</span>
+      <a
+        class="privacy-shortcut"
+        href="privacy.html"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Privacy and permissions"
+      >
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3 5 6v5c0 4.5 3 7.5 7 10 4-2.5 7-5.5 7-10V6l-7-3Z" />
+          <path d="m9 12 2 2 4-4" />
+        </svg>
+      </a>
     </header>
     <main>
-      <div class="record" aria-hidden="true">
-        <div class="record-label">
-          <img src="icons/icon-48.png" width="38" height="38" alt="" />
+      <section class="hero" aria-labelledby="heading">
+        <svg
+          class="thread-art"
+          viewBox="0 0 180 140"
+          fill="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient
+              id="silk-a"
+              x1="30"
+              y1="10"
+              x2="150"
+              y2="190"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop stop-color="#a5d9d0" />
+              <stop offset=".48" stop-color="#91b9df" />
+              <stop offset="1" stop-color="#d9b3df" />
+            </linearGradient>
+            <linearGradient
+              id="silk-b"
+              x1="140"
+              y1="0"
+              x2="40"
+              y2="200"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop stop-color="#c5bee8" />
+              <stop offset=".48" stop-color="#e5b8d3" />
+              <stop offset="1" stop-color="#acd4d0" />
+            </linearGradient>
+            <linearGradient
+              id="silk-c"
+              x1="130"
+              y1="20"
+              x2="65"
+              y2="180"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop stop-color="#92b6d3" />
+              <stop offset=".5" stop-color="#c5caea" />
+              <stop offset="1" stop-color="#a9cbbb" />
+            </linearGradient>
+          </defs>
+          <g class="thread-strands" stroke-linecap="round">
+            <path
+              class="strand strand-back"
+              d="M-16 82C28 82 33 20 81 30S125 124 195 83"
+              stroke="url(#silk-c)"
+              stroke-width="15"
+            />
+            <path
+              class="strand strand-middle"
+              d="M-15 71C36 71 45 130 95 110S133 17 195 58"
+              stroke="url(#silk-b)"
+              stroke-width="17"
+            />
+            <path
+              class="strand strand-front"
+              d="M-18 92C45 111 30 51 84 56S145 108 198 75"
+              stroke="url(#silk-a)"
+              stroke-width="11"
+            />
+            <path
+              d="M-18 89C45 108 30 48 84 53S145 105 198 72"
+              stroke="#ffffff"
+              stroke-opacity=".25"
+              stroke-width="1"
+            />
+          </g>
+        </svg>
+        <div class="hero-copy">
+          <p class="eyebrow">Apple Music Replay</p>
+          <h1 id="heading">Your year,<br />in music.</h1>
         </div>
-      </div>
-      <p class="eyebrow">Made for your Replay</p>
-      <h1>Your music.<br />A different perspective.</h1>
-      <p id="import-state" class="import-state" role="status" hidden></p>
-      <button id="open">
-        <span>Open Apple Wrapped</span><span aria-hidden="true">↗</span>
-      </button>
+      </section>
+      <section class="connection" aria-labelledby="connection-heading">
+        <div class="connection-meta">
+          <span class="connection-signal" aria-hidden="true"></span
+          ><span id="state-label">Ready when you are</span
+          ><span id="year" class="year"></span>
+        </div>
+        <div
+          class="connection-copy"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <h2 id="connection-heading">Start with your Replay.</h2>
+          <p id="connection-description">
+            Open Apple Wrapped to connect your Apple Music and bring your
+            listening stats over.
+          </p>
+        </div>
+        <button id="open" type="button">
+          <span id="open-label">Open Apple Wrapped</span
+          ><svg
+            class="button-arrow"
+            viewBox="0 0 20 20"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M4 10h12m-5-5 5 5-5 5" /></svg
+          ><span class="button-spinner" aria-hidden="true"></span>
+        </button>
+      </section>
       <p id="status" class="error" role="alert" hidden></p>
     </main>
-    <footer class="privacy">
-      <strong>Your sign-in stays with Apple.</strong>
-      <p>
-        When you connect, the extension uses your Apple sign-in cookie locally
-        to read Replay. Only listening stats go to Apple Wrapped.
-      </p>
+    <footer>
+      <div class="privacy-note">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <rect x="4.5" y="8.5" width="11" height="8" rx="2" />
+          <path d="M7 8.5V6a3 3 0 0 1 6 0v2.5M10 12v1.5" />
+        </svg>
+        <p>
+          Your Apple sign-in cookie is used locally.<br />Only listening stats
+          go to Apple Wrapped.
+        </p>
+      </div>
       <div class="footer-links">
         <a href="privacy.html" target="_blank" rel="noopener noreferrer"
-          >Privacy & permissions ↗</a
-        ><span>Independent project</span>
+          >Privacy & permissions <span aria-hidden="true">↗</span></a
+        ><span>Independent of Apple</span>
       </div>
     </footer>
     <script type="module" src="companion.js"></script>

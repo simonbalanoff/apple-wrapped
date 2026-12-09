@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Apple Wrapped \u2014 Apple Music companion",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Import your Apple Music Replay into a personal listening story. An independent companion for Apple Wrapped.",
   "permissions": ["scripting", "storage", "cookies"],
   "host_permissions": ["https://music.apple.com/*", "http://localhost:3000/*"],
