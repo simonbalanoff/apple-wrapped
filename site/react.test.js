@@ -62,20 +62,25 @@ test("homepage waits for extension detection before showing installation", () =>
   );
   assert.doesNotMatch(
     html,
-    /Download extension|Connect Apple Music|Start my Wrapped/,
+    /Add to Chrome|Download extension|Connect Apple Music|Start my Wrapped/,
   );
 });
 test("only the missing step is rendered", () => {
   const base = { data: null, phase: "idle", checking: false, connected: false };
   const install = render(Setup, { replay: base });
-  assert.match(install, /Download extension/);
+  assert.match(install, /Add to Chrome/);
+  assert.match(
+    install,
+    /href="https:\/\/chromewebstore\.google\.com\/detail\/chafecjagalfefhiomphmckalfahjckd"/,
+  );
+  assert.match(install, /Install manually instead/);
   assert.doesNotMatch(install, /Load unpacked/);
   assert.doesNotMatch(install, /Connect Apple Music|Start my Wrapped/);
   const connect = render(Setup, { replay: { ...base, connected: true } });
   assert.match(connect, /Connect Apple Music/);
   assert.doesNotMatch(
     connect,
-    /Download extension|Load unpacked|Start my Wrapped/,
+    /Add to Chrome|Download extension|Load unpacked|Start my Wrapped/,
   );
   const error = render(Setup, {
     replay: {
@@ -96,7 +101,7 @@ test("saved data shows only the start option, including without an extension", (
   assert.doesNotMatch(html, /46,000|Your number one|preview-thread/);
   assert.doesNotMatch(
     html,
-    /Download extension|Connect Apple Music|Checking the extension|Preview with sample data/,
+    /Add to Chrome|Download extension|Connect Apple Music|Checking the extension|Preview with sample data/,
   );
   assert.doesNotMatch(html, /class="story-player/);
 });
@@ -119,7 +124,7 @@ test("in-progress import takes priority over saved data", () => {
     assert.match(html, /Cancel import/);
     assert.doesNotMatch(
       html,
-      /Start my Wrapped|Download extension|Preview with sample data/,
+      /Start my Wrapped|Add to Chrome|Download extension|Preview with sample data/,
     );
   }
 });
